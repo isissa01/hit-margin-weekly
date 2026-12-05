@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: '0 13 * * 2' # Tuesdays 13:00 UTC (9 AM ET): full run, hiring index + newsletter draft
     - cron: '0 14 * * *' # Daily 14:00 UTC: refresh jobs + paid featured listings, site only
+  push: # merging an article PR (or any content/code change) redeploys the site
+    branches: [main]
+    paths: ['content/**', 'src/**', 'scripts/build-site.mjs', 'config.json', 'assets/**', 'data/learning.json']
   workflow_dispatch:
     inputs:
       draft:

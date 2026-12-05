@@ -8,6 +8,7 @@ import { jobPath, companyPath, categoryPath, toolsPath, url } from './paths.mjs'
 import { parseLocation } from './location.mjs';
 import { plainText, slugify } from './ats.mjs';
 import { TOOLS, KIND_LABEL, computeToolStats } from './tools.mjs';
+import { buildArticles, articlesBox, articlePath, ARTICLE_CSS } from './articles.mjs';
 
 const ASSETS = fileURLToPath(new URL('../assets/site', import.meta.url));
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -188,26 +189,26 @@ footer .giant{font:900 min(19.5vw,292px)/.78 var(--disp);color:var(--sig);text-t
 .nlhero .wrap{grid-template-columns:1fr}footer .cols3{grid-template-columns:1fr}.mast .wrap{flex-wrap:wrap}.article{padding-right:0}}
 @media(max-width:600px){.wrap{padding:0 16px}.strip .wrap,.mast .wrap{padding-left:16px;padding-right:16px}.row{grid-template-columns:34px minmax(0,1fr) 40px;gap:10px}.row .lo,.row .go{display:none}.brand b{font-size:28px}nav.main a.nl i{display:none}.sec h2{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.ticker .tape,.rise>*{animation:none;opacity:1;transform:none}}
-`;
+` + ARTICLE_CSS;
 
-function layout({ cfg, title, description, path, body, jsonLd, hero = '', ticker = '' }) {
+function layout({ cfg, title, description, path, body, jsonLd, hero = '', ticker = '', ogType = 'website', ogImage = '', extraHead = '' }) {
     const canonical = url(cfg.siteUrl, path);
     const today = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>${/\/(thanks|welcome|404)\.html$/.test(path) ? '<meta name="robots" content="noindex">' : ''}<meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonical)}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${esc(url(cfg.siteUrl, '/og.png'))}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="${ogType}"><meta property="og:image" content="${esc(ogImage || url(cfg.siteUrl, '/og.png'))}"><meta property="og:site_name" content="Hit Margin"><meta name="twitter:card" content="summary_large_image">${extraHead}
 <meta name="theme-color" content="#FFD400"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${FONTS}">
 <link rel="stylesheet" href="/styles.css">${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 </head><body>
 <div class="strip k"><div class="wrap"><span>${today} · <b>Refreshed daily</b> from studio career pages</span><a href="/newsletter.html">Hit Margin Weekly, free every Tuesday →</a></div></div>
 <header class="mast"><div class="wrap"><a class="brand" href="/" aria-label="Hit Margin Jobs home">${MARK()}<span><b>Hit Margin</b><small class="k">Jobs · Games &amp; Entertainment</small></span></a>
-<nav class="main k"><a class="nl" href="/"><i>01</i>Jobs</a><a class="nl" href="/companies/"><i>02</i>Companies</a><a class="nl" href="/hiring-index.html"><i>03</i>Hiring index</a><a class="nl" href="/tools/"><i>04</i>Tools</a><a class="nl" href="/newsletter.html"><i>05</i>Newsletter</a><a class="btn sm" href="/post-a-job.html">Post a job</a></nav></div></header>
+<nav class="main k"><a class="nl" href="/"><i>01</i>Jobs</a><a class="nl" href="/companies/"><i>02</i>Companies</a><a class="nl" href="/hiring-index.html"><i>03</i>Hiring index</a><a class="nl" href="/tools/"><i>04</i>Tools</a><a class="nl" href="/articles/"><i>05</i>Analysis</a><a class="nl" href="/newsletter.html"><i>06</i>Newsletter</a><a class="btn sm" href="/post-a-job.html">Post a job</a></nav></div></header>
 ${ticker}${hero}
 <main><div class="wrap">${body}</div></main>
 <footer><div class="wrap"><div class="cols3"><div><h4 class="k">About the board</h4><p>Hit Margin Jobs lists openings published on games and entertainment companies' own career pages, refreshed daily. We don't repost from aggregators, and you always apply on the employer's site.</p></div>
-<div><h4 class="k">Browse</h4><ul><li><a href="/">Latest jobs</a></li><li><a href="/companies/">Companies</a></li><li><a href="/hiring-index.html">Hiring index</a></li><li><a href="/tools/">Tools studios ask for</a></li></ul></div>
-<div><h4 class="k">Hit Margin</h4><ul><li><a href="/newsletter.html">The newsletter</a></li><li><a href="${esc(cfg.youtubeSubscribeUrl ?? cfg.youtubeChannelUrl)}" rel="noopener">Subscribe on YouTube</a></li><li><a href="/post-a-job.html">Feature a job</a></li></ul></div></div>
+<div><h4 class="k">Browse</h4><ul><li><a href="/">Latest jobs</a></li><li><a href="/companies/">Companies</a></li><li><a href="/hiring-index.html">Hiring index</a></li><li><a href="/tools/">Tools studios ask for</a></li><li><a href="/articles/">Analysis</a></li></ul></div>
+<div><h4 class="k">Hit Margin</h4><ul><li><a href="/newsletter.html">The newsletter</a></li><li><a href="${esc(cfg.youtubeSubscribeUrl ?? cfg.youtubeChannelUrl)}" rel="noopener">Subscribe on YouTube</a></li><li><a href="/post-a-job.html">Feature a job</a></li><li><a href="/about.html">About &amp; methods</a></li></ul></div></div>
 <div class="giant" aria-hidden="true">Hit Margin</div></div></footer>
 </body></html>`;
 }
@@ -286,7 +287,10 @@ export function jobMarkupOk(j) {
     return Boolean(parseLocation(j.location, j.workplace).country);
 }
 
-export function buildSite({ jobs, companies, index, cfg, outDir }) {
+export function buildSite({ jobs, companies, index, cfg, outDir, articles = [] }) {
+    // Article lookups used to cross-link the board with the analysis section.
+    const toolGuide = new Map(articles.filter((a) => a.type === 'tool').flatMap((a) => a.tools.slice(0, 1).map((t) => [t, a])));
+    const articlesWhere = (pred, k = 4) => articles.filter(pred).slice(0, k);
     rmSync(outDir, { recursive: true, force: true });
     const pages = [];
     // Project sites live under a subpath (e.g. /hit-margin-weekly); prefix every root-relative link.
@@ -333,7 +337,7 @@ export function buildSite({ jobs, companies, index, cfg, outDir }) {
     const homeBody = `<div class="cols"><section class="left" id="jobs"><div class="sec"><h2>Latest <em>openings</em></h2><span class="k" id="count">${n(jobs.length)} roles</span></div>${filters}
 <div class="rows" id="list">${sorted.slice(0, 60).map((j, i) => jobRow(j, i + 1)).join('')}</div>
 <div class="more"><span class="k" id="more">Showing the 60 newest of ${n(jobs.length)}</span><a class="btn sm paper" href="#jobs" id="top">Back to top ↑</a></div></section>
-<aside>${sheetBox(cfg)}${barsBox}${catBox}${hireBox}</aside></div>
+<aside>${sheetBox(cfg)}${articlesBox('Latest analysis', articles.slice(0, 4), esc)}${barsBox}${catBox}${hireBox}</aside></div>
 <script>
 const idx=fetch('/jobs-index.json').then(r=>r.json());const $=id=>document.getElementById(id);
 function e(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -383,7 +387,7 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
         const hero = `<section class="wrap"><div class="ph rise"><span class="k">${c.sector === 'games' ? 'Games' : 'Entertainment'} · <a href="https://${esc(c.companySite)}" rel="nofollow noopener" style="text-decoration:underline">${esc(c.companySite)}</a></span><h1>${esc(c.company)} <span class="serif">is hiring</span></h1></div>
 <div class="facts"><div><span class="k">Open roles</span><b>${list.length}</b></div><div><span class="k">Week change</span>${change}</div><div><span class="k">Remote-friendly</span><b>${remote}</b></div><div><span class="k">Biggest department</span><b>${esc(cats[0]?.[0] ?? '')}</b></div></div></section>`;
         const body = `<div class="cols"><section class="left"><div class="sec"><h2>Open <em>roles</em></h2><span class="k">${list.length} listed</span></div><div class="rows">${[...list].sort(byPinThenDate).map((j, i) => jobRow(j, i + 1)).join('')}</div></section>
-<aside>${sheetBox(cfg)}<div class="box"><div class="hd k"><span>By department</span><span>${cats.length}</span></div><div class="bd leader">${cats.map(([k, cnt]) => `<a href="${categoryPath(k)}">${esc(k)}<span>${cnt}</span></a>`).join('')}</div></div></aside></div>`;
+<aside>${sheetBox(cfg)}${articlesBox(`About ${c.company}`, articlesWhere((a) => a.company === slug, 3), esc)}<div class="box"><div class="hd k"><span>By department</span><span>${cats.length}</span></div><div class="bd leader">${cats.map(([k, cnt]) => `<a href="${categoryPath(k)}">${esc(k)}<span>${cnt}</span></a>`).join('')}</div></div></aside></div>`;
         write(companyPath(slug), layout({ cfg, title: `${c.company} Jobs (${list.length} open roles) | Hit Margin Jobs`, description: `${list.length} open jobs at ${c.company}, updated daily from ${c.company}'s career page. ${cats.slice(0, 3).map(([k, cnt]) => `${k}: ${cnt}`).join(', ')}.`, path: companyPath(slug), body, hero, ticker }));
     }
     const companyRows = topCompanies.map(([slug, list], i) => { const r = rowBySlug[slug]; return `<tr><td><span class="no">${String(i + 1).padStart(2, '0')}</span></td><td><a href="${companyPath(slug)}"><b>${esc(list[0].company)}</b></a></td><td class="k">${list[0].sector === 'games' ? 'Games' : 'Entertainment'}</td><td style="width:32%"><span class="bar" style="width:${Math.max(4, Math.round((list.length / maxOpen) * 100))}%"></span></td><td class="n">${list.length}</td><td class="n">${r?.net == null ? '–' : `<span class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net}</span>`}</td></tr>`; }).join('');
@@ -410,7 +414,7 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
         const comps = new Set(list.map((j) => j.companySlug)).size;
         write(categoryPath(cat), layout({ cfg, title: `${cat} Jobs in Games & Entertainment (${list.length}) | Hit Margin Jobs`, description: `${list.length} ${cat.toLowerCase()} jobs at game studios and entertainment companies, updated daily.`, path: categoryPath(cat), ticker,
             hero: `<section class="wrap"><div class="ph rise"><span class="k">Department · ${list.length} roles at ${comps} companies</span><h1>${esc(cat)}</h1></div></section>`,
-            body: `<div class="cols"><section class="left"><div class="rows">${list.map((j, i) => jobRow(j, i + 1)).join('')}</div></section><aside>${sheetBox(cfg)}${toolsBox(cat)}${catBox}</aside></div>` }));
+            body: `<div class="cols"><section class="left"><div class="rows">${list.map((j, i) => jobRow(j, i + 1)).join('')}</div></section><aside>${sheetBox(cfg)}${toolsBox(cat)}${articlesBox(`${cat} analysis`, articlesWhere((a) => a.category === cat, 3), esc)}${catBox}</aside></div>` }));
     }
 
     // ---- Tools studios ask for ---------------------------------------------------------
@@ -421,6 +425,9 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
     const dataMonth = new Date(index.date || Date.now()).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
     const affiliates = cfg.affiliates ?? {};
     const toolLink = (t) => {
+        // A tool with a guide article links to the guide (data + where to learn it) instead of the vendor.
+        const guide = toolGuide.get(t.id);
+        if (guide) return `<a class="tool" href="${articlePath(guide.slug)}">${esc(t.name)}</a> <span class="k" style="color:var(--mute)">Guide</span>`;
         const aff = typeof affiliates[t.id] === 'string' && affiliates[t.id].trim();
         return `<a class="tool" href="${esc(aff || t.site)}" rel="${aff ? 'sponsored nofollow noopener' : 'noopener'}" target="_blank">${esc(t.name)}</a>`;
     };
@@ -473,7 +480,7 @@ ${toolTable(top, 1, top[0].count, see)}
 ${more.length ? `<div class="sec" style="margin-top:44px"><h2>Also <em>named</em></h2><span class="k">Ranks 11–${10 + more.length}</span></div>${toolTable(more, 11, top[0].count, see)}` : ''}
 <div class="btns"><a class="btn" href="${categoryPath(cat)}">Browse ${n(s.total)} ${esc(cat)} jobs →</a></div>
 ${method(`Counted from ${n(s.total)} open ${esc(cat.toLowerCase())} job descriptions at ${s.companies} companies on ${esc(dataDate)}. Percentages are the share of those ${n(s.total)} postings that name the tool.`)}</section>
-<aside>${sheetBox(cfg)}${otherDepts(cat)}</aside></div>` }));
+<aside>${sheetBox(cfg)}${articlesBox('Tool guides & analysis', articlesWhere((a) => a.category === cat || a.tools.some((t) => top.some((r) => r.tool.id === t)), 4), esc)}${otherDepts(cat)}</aside></div>` }));
     }
 
     // ---- Hiring index -----------------------------------------------------------------
@@ -515,13 +522,41 @@ ${method(`Counted from ${n(s.total)} open ${esc(cat.toLowerCase())} job descript
 <div><b>02</b><h3>Live within a day</h3><p>The listing is pinned and tagged Featured within one business day.</p></div>
 <div><b>03</b><h3>30 days, no renewal</h3><p>It's a one-time charge. After 30 days the listing drops back into the normal order.</p></div></div><div class="btns" style="margin-top:30px">${buy}</div>` }));
 
+    // ---- Analysis (articles) + About ---------------------------------------------------
+    cfg._jobCount = jobs.length;
+    const companyName = Object.fromEntries([...bySlug.entries()].map(([s, l]) => [s, l[0].company]));
+    buildArticles({
+        cfg, articles, write, layout, esc, n, sheetBox, subscribeForm, ticker,
+        fmtDate: (d) => fmtDate(/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T12:00:00` : d), // plain dates: avoid the UTC-midnight day shift
+        writeRaw: (path, text) => { mkdirSync(dirname(`${outDir}${path}`), { recursive: true }); writeFileSync(`${outDir}${path}`, text); },
+        // "On the board" links: the live pages an article draws on.
+        links: (a) => [
+            ...(a.company && bySlug.has(a.company) ? [{ href: companyPath(a.company), label: `${companyName[a.company]} jobs`, meta: String(bySlug.get(a.company).length) }] : []),
+            ...(a.category && catCount[a.category] ? [{ href: categoryPath(a.category), label: `${a.category} jobs`, meta: String(catCount[a.category]) }] : []),
+            ...(a.category && toolCats.includes(a.category) ? [{ href: toolsPath(a.category), label: `Top tools: ${a.category}` }] : []),
+            ...(a.tools.length ? [{ href: toolsPath(), label: 'Tools studios ask for' }] : []),
+            { href: '/hiring-index.html', label: 'Hiring index' },
+        ],
+    });
+    write('/about.html', layout({ cfg, title: 'About Hit Margin: Methods, Sources & Corrections', description: 'How Hit Margin collects job data, counts tools, writes its analysis and handles corrections.', path: '/about.html',
+        jsonLd: { '@context': 'https://schema.org', '@type': 'Organization', name: 'Hit Margin', url: cfg.siteUrl, logo: url(cfg.siteUrl, '/logo-512.png'), sameAs: [cfg.youtubeChannelUrl] },
+        hero: `<section class="wrap"><div class="ph rise"><span class="k">About</span><h1>Follow <span class="serif">the</span> money</h1><p>Hit Margin is a YouTube channel, a weekly newsletter and a job board about the business behind games, movies and the studios that make them.</p></div></section>`,
+        body: `<div class="cols"><section class="left"><div class="prose" style="padding-top:26px">
+<h2 id="what">What we do</h2><p>We explain who gets paid when a game or movie hits, and who doesn't. The videos follow one number at a time: a box office total, a sales record, a budget. The newsletter covers the week's deals, earnings and layoffs. The job board and its data show who is hiring and what they ask for.</p>
+<h2 id="data">Where the job data comes from</h2><p>Every listing is read from the employer's own career page, ${n(jobs.length)} open roles at ${bySlug.size} companies as of today. We don't copy listings from other job boards. The board refreshes daily. The hiring index compares one week's count with the last.</p><p>A posting that comes down can mean the role was filled, paused or cut. We treat changes in the count as a signal, not as proof of layoffs.</p>
+<h2 id="articles">How the analysis is written</h2><p>Data reports are built from our own counts. The figures and tables are computed by code from the job data, and the text around them is drafted with AI from those figures only. An editor reads every article before it is published. Video explainers are adapted from the scripts of our videos, which are fact-checked against the sources listed under each article.</p><p>Every figure from outside our data links to its source. Estimates are labeled as estimates, with the assumptions stated.</p>
+<h2 id="affiliates">Affiliate links</h2><p>Some links to courses and software may be affiliate links. If you buy through one, Hit Margin may earn a commission at no extra cost to you. Rankings of tools come only from job-posting counts. Learning resources are ranked on stated criteria, and a commission never changes the order.</p>
+<h2 id="corrections">Corrections</h2><p>If we get something wrong, we fix it and note the change on the article. Spot an error? Reply to any issue of the newsletter or comment on the video.</p>
+</div></section><aside>${sheetBox(cfg)}<div class="box ytbox"><div class="hd k"><span>Hit Margin on YouTube</span></div><div class="bd"><h3>Watch <span class="serif">the</span> money</h3><p>Video breakdowns of who gets paid.</p><a class="btn ink" href="${esc(cfg.youtubeSubscribeUrl ?? cfg.youtubeChannelUrl)}" rel="noopener">Subscribe on YouTube →</a></div></div></aside></div>` }));
+
+    const articleMod = new Map(articles.map((a) => [articlePath(a.slug), a.updated]));
     // ---- Assets + SEO plumbing --------------------------------------------------------
     writeFileSync(`${outDir}/styles.css`, CSS);
     writeFileSync(`${outDir}/favicon.svg`, MARK('').replace('<svg class=""', '<svg xmlns="http://www.w3.org/2000/svg"'));
     if (existsSync(ASSETS)) for (const f of readdirSync(ASSETS)) copyFileSync(join(ASSETS, f), join(outDir, f));
     writeFileSync(`${outDir}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${url(cfg.siteUrl, '/sitemap.xml')}\n`);
     write('/404.html', layout({ cfg, title: 'Job not found | Hit Margin Jobs', description: 'This job is no longer listed.', path: '/404.html', body: `<div class="note"><span class="k">Error 404</span><h1>This one <span class="serif">closed.</span></h1><p>The job was filled or taken down by the employer.</p><div class="btns"><a class="btn" href="/">Browse open roles →</a></div></div>` }));
-    writeFileSync(`${outDir}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => !/\/(thanks|welcome|404)\.html$/.test(p)).map((p) => `<url><loc>${esc(url(cfg.siteUrl, p))}</loc><lastmod>${index.date}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+    writeFileSync(`${outDir}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => !/\/(thanks|welcome|404)\.html$/.test(p)).map((p) => `<url><loc>${esc(url(cfg.siteUrl, p))}</loc><lastmod>${articleMod.get(p) ?? index.date}</lastmod></url>`).join('\n')}\n</urlset>\n`);
     return { pages: pages.length, withMarkup, jobs: jobs.length };
 }
 

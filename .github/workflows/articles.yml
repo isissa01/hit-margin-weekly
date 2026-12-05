@@ -1,0 +1,76 @@
+name: Daily article draft
+
+# Drafts one data article a day and opens a pull request. Nothing is published until the PR is merged;
+# merging pushes to main, which triggers the site deploy in weekly.yml.
+on:
+  schedule:
+    - cron: '0 11 * * *' # 11:00 UTC (6-7 AM ET)
+  workflow_dispatch:
+    inputs:
+      type:
+        description: 'Article type (blank = weekday rotation)'
+        type: choice
+        options: ['', tool, company, department, hiring]
+        default: ''
+      subject:
+        description: 'Optional subject id (tool id, company slug or department name)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: article-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch jobs (no index change)
+        run: node scripts/fetch-jobs.mjs --no-index
+
+      - name: Subjects already waiting in open PRs
+        id: skip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip=$(gh pr list --state open --label article --json body --jq '.[].body' | sed -n 's/^Subject: //p' | paste -sd, -)
+          echo "list=$skip" >> "$GITHUB_OUTPUT"
+
+      - name: Draft article
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SKIP_SUBJECTS: ${{ steps.skip.outputs.list }}
+        run: |
+          args=()
+          if [ -n "${{ inputs.type }}" ]; then args+=(--type "${{ inputs.type }}"); fi
+          if [ -n "${{ inputs.subject }}" ]; then args+=(--subject "${{ inputs.subject }}"); fi
+          node scripts/draft-article.mjs "${args[@]}"
+
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=$(node -p "require('./output/article-meta.json').file")
+          title=$(node -p "require('./output/article-meta.json').title")
+          flags=$(node -p "require('./output/article-meta.json').flags")
+          branch="article/$(date -u +%F)-$(basename "$file" .md | cut -c12-60)"
+          git config user.name "hit-margin-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add "$file"
+          git commit -m "Article draft: $title"
+          git push -u origin "$branch"
+          gh label create article --color FFD400 --description "Daily article draft" 2>/dev/null || true
+          label=article
+          if [ "$flags" != "0" ]; then gh label create needs-check --color C8251A 2>/dev/null || true; label="article,needs-check"; fi
+          gh pr create --base main --head "$branch" --title "Article: $title" --body-file output/article-pr.md --label "$label"

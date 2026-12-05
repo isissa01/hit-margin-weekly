@@ -15,7 +15,7 @@ Write like a sharp human editor, not an AI:
 Facts: use ONLY the facts in the story text you are given. Never add numbers, names, dates, budgets, causes or claims that are not in that text. Copy every figure exactly as written in the source (same number and unit). If a story's text is thin, say less rather than guess. Interpretation must follow from the stated facts; if it would need a fact you don't have (a budget, a margin, a reason), skip it.`;
 
 // Post-check for slop that slips through the prompt. Each hit becomes a review flag.
-const SLOP = /\b(delve|dive in|landscape|unprecedented|game[- ]changer|testament|pivotal|marks a|underscor\w*|highlighting|showcasing|robust|leverag\w*|navigat\w*|foster\w*|elevat\w*|realm|in today's|worth noting|at the end of the day|to put that in perspective|here's the thing|the reality is|the truth is)\b|—|!/i;
+export const SLOP = /\b(delve|dive in|landscape|unprecedented|game[- ]changer|testament|pivotal|marks a|underscor\w*|highlighting|showcasing|robust|leverag\w*|navigat\w*|foster\w*|elevat\w*|realm|in today's|worth noting|at the end of the day|to put that in perspective|here's the thing|the reality is|the truth is)\b|—|!/i;
 
 function storyBlock(items) {
     return items.map((s, i) => `[${i}] (${s.source}, ${s.publishedAt?.slice(0, 10) ?? 'recent'}) ${s.title}\n    ${s.summary}`).join('\n');
