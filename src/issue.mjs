@@ -65,7 +65,17 @@ Return JSON:
   ]
 }
 Rules: the bigNumber story must NOT also appear in "stories" (pick ${maxStories} other stories). Do not invent amounts like "millions" or "billions" that are not in the text. Leave whyItMatters empty on at least two stories rather than padding.`;
-    const out = await generateJson(prompt, { system: VOICE });
+    // Gemini occasionally returns a wrapped array or drops fields. Retry, then fail loudly
+    // so a half-empty issue never becomes a Kit draft.
+    let out;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        let raw = await generateJson(prompt, { system: VOICE, temperature: attempt === 1 ? 0.4 : 0.6 });
+        if (Array.isArray(raw)) raw = raw[0] ?? {};
+        if (raw?.issue && !raw.subject) raw = raw.issue;
+        if (raw?.subject && Array.isArray(raw.stories) && raw.stories.length >= 3) { out = raw; break; }
+        console.error(`Attempt ${attempt}: AI output incomplete (keys: ${Object.keys(raw ?? {}).join(', ') || 'none'}, stories: ${raw?.stories?.length ?? 0}).`);
+    }
+    if (!out) throw new Error('AI draft was incomplete after 3 attempts. No Kit draft created.');
     const flags = [];
     const stories = (out.stories ?? []).filter((s) => candidates[s.storyIndex] && s.storyIndex !== out.bigNumber?.storyIndex).slice(0, maxStories).map((s) => {
         const src = candidates[s.storyIndex];

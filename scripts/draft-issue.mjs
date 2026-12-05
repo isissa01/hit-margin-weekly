@@ -36,7 +36,7 @@ const md = renderMarkdown(issue, cfg);
 const html = renderEmailHtml(issue, cfg);
 writeFileSync(`${dir}/issue.json`, JSON.stringify(issue, null, 2));
 writeFileSync(`${dir}/issue.md`, md);
-writeFileSync(`${dir}/email.html`, `<!doctype html><meta charset="utf-8"><title>${issue.subject}</title><body style="background:#f1f5f9;padding:24px"><div style="background:#fff;padding:24px;max-width:660px;margin:auto;border-radius:12px">${html}</div></body>`);
+writeFileSync(`${dir}/email.html`, `<!doctype html><meta charset="utf-8"><title>${issue.subject}</title><body style="background:#faf7f2;padding:24px"><div style="background:#fff;padding:24px;max-width:660px;margin:auto;border-radius:12px">${html}</div></body>`);
 
 const review = [
     `# Review: ${issue.subject}`, '',
