@@ -12,7 +12,8 @@ import { buildArticles, articlesBox, articlePath, ARTICLE_CSS } from './articles
 import { analyticsHead } from './analytics.mjs';
 
 const ASSETS = fileURLToPath(new URL('../assets/site', import.meta.url));
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const httpUrl = (u) => (/^https?:\/\//i.test(String(u ?? '').trim()) ? String(u).trim() : '#');
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 const n = (x) => Number(x ?? 0).toLocaleString('en-US');
 const pad = (i) => String(i).padStart(3, '0');
@@ -192,10 +193,28 @@ footer .giant{font:900 min(19.5vw,292px)/.78 var(--disp);color:var(--sig);text-t
 @media(prefers-reduced-motion:reduce){.ticker .tape,.rise>*{animation:none;opacity:1;transform:none}}
 ` + ARTICLE_CSS;
 
+// Security policy as meta tags (GitHub Pages can't send headers). Allows only the services the site uses:
+// Google Analytics/Tag Manager, Microsoft Clarity, Google Fonts, YouTube thumbnails + nocookie embeds, Kit form posts.
+// 'unsafe-inline' scripts are still needed for the small inline scripts and the YouTube thumbnail fallback.
+const CSP = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.clarity.ms",
+    "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com",
+    "img-src 'self' data: https://i.ytimg.com https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    'frame-src https://www.youtube-nocookie.com',
+    "form-action 'self' https://app.kit.com https://*.kit.com https://*.convertkit.com",
+    "base-uri 'self'",
+    "object-src 'none'",
+    'upgrade-insecure-requests',
+].join('; ');
+const CSP_META = `<meta http-equiv="Content-Security-Policy" content="${CSP}"><meta name="referrer" content="strict-origin-when-cross-origin">`;
+
 function layout({ cfg, title, description, path, body, jsonLd, hero = '', ticker = '', ogType = 'website', ogImage = '', extraHead = '' }) {
     const canonical = url(cfg.siteUrl, path);
     const today = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${CSP_META}
 <title>${esc(title)}</title>${/\/(thanks|welcome|404)\.html$/.test(path) ? '<meta name="robots" content="noindex">' : ''}<meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonical)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="${ogType}"><meta property="og:image" content="${esc(ogImage || url(cfg.siteUrl, '/og.png'))}"><meta property="og:site_name" content="Hit Margin"><meta name="twitter:card" content="summary_large_image">${extraHead}
 <meta name="theme-color" content="#FFD400"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo-512.png">
@@ -361,7 +380,7 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
         if (ok) withMarkup++;
         const more = (bySlug.get(j.companySlug) ?? []).filter((x) => x.id !== j.id).slice(0, 6);
         const salary = j.salaryText ?? (j.salary?.min ? `${j.salary.currency} ${j.salary.min.toLocaleString('en-US')}${j.salary.max ? `–${j.salary.max.toLocaleString('en-US')}` : ''}${j.salary.interval ? ` ${j.salary.interval}` : ''}` : '');
-        const apply = `<a class="btn" href="${esc(j.url)}" rel="nofollow noopener" target="_blank" data-apply="1" data-company="${esc(j.company)}" data-category="${esc(j.category ?? '')}" data-featured="${j.featured ? 'yes' : 'no'}">Apply on ${esc(j.company)}'s site →</a>`;
+        const apply = `<a class="btn" href="${esc(httpUrl(j.url))}" rel="${j.featured ? 'sponsored nofollow noopener' : 'nofollow noopener'}" target="_blank" data-apply="1" data-company="${esc(j.company)}" data-category="${esc(j.category ?? '')}" data-featured="${j.featured ? 'yes' : 'no'}">Apply on ${esc(j.company)}'s site →</a>`;
         const hero = `<section class="wrap"><div class="ph rise"><span class="k"><a href="${companyPath(j.companySlug)}" style="text-decoration:underline">${esc(j.company)}</a> · ${esc(j.category)}</span><h1 style="font-size:clamp(46px,6vw,96px)">${esc(j.title)}</h1></div>
 <div class="facts"><div><span class="k">Location</span><b>${esc(j.location)}${loc.remote ? ' · Remote' : ''}</b></div><div><span class="k">Posted</span><b>${esc(fmtDate(j.postedAt) || 'Recently')}</b></div><div><span class="k">Type</span><b>${esc(j.employmentType || 'See listing')}</b></div><div><span class="k">Pay</span><b>${esc(salary || 'Not listed')}</b></div></div></section>`;
         const body = `<div class="cols"><article class="left article"><div class="applybar">${apply}<span class="k">Opens the employer's own careers page</span></div>

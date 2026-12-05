@@ -14,10 +14,9 @@ on:
         type: boolean
         default: true
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+# Least privilege: the build job (which handles untrusted job-board data) can only push data commits;
+# only the small deploy job can publish to Pages.
+permissions: {}
 
 concurrency:
   group: weekly
@@ -26,9 +25,8 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: write
     env:
       # Weekly = the Tuesday cron or a manual run with "draft" ticked. Everything else is a site-only refresh.
       WEEKLY: ${{ (github.event_name == 'schedule' && github.event.schedule == '0 13 * * 2') || (github.event_name == 'workflow_dispatch' && inputs.draft) }}
@@ -80,11 +78,21 @@ jobs:
           git diff --staged --quiet || git commit -m "Data: $(date -u +%F)"
           git push
 
-      - uses: actions/configure-pages@v5
-
       - uses: actions/upload-pages-artifact@v3
         with:
           path: output/site
+
+  deploy:
+    needs: run
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
 
       - id: deploy
         uses: actions/deploy-pages@v4

@@ -174,7 +174,8 @@ export function renderMarkdown(issue, cfg) {
     return L.join('\n');
 }
 
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const safe = (u) => (/^https?:\/\//i.test(String(u ?? '').trim()) ? String(u).trim() : '#');
 
 export function renderEmailHtml(issue, cfg) {
     const S = {
@@ -194,7 +195,7 @@ export function renderEmailHtml(issue, cfg) {
     H.push(`<h2 style="${S.h2}">The money this week</h2>`);
     for (const s of issue.stories) {
         H.push(`<h3 style="${S.h3}">${esc(s.headline)}</h3>`, `<p style="${S.p}">${esc(s.summary)}${s.whyItMatters ? ` ${esc(s.whyItMatters)}` : ''}</p>`,
-            `<p style="${S.small}">Source: <a style="${S.a}" href="${esc(s.link)}">${esc(s.source)}</a></p>`);
+            `<p style="${S.small}">Source: <a style="${S.a}" href="${esc(safe(s.link))}">${esc(s.source)}</a></p>`);
     }
     const h = issue.hiring;
     H.push(`<h2 style="${S.h2}">${esc(h.title)}</h2>`, `<p style="${S.p}">${esc(h.lead)}</p>`, '<ul style="padding-left:20px;margin:0 0 10px">',
@@ -203,7 +204,7 @@ export function renderEmailHtml(issue, cfg) {
     if (h.note) H.push(`<p style="${S.small}"><i>${esc(h.note)}</i></p>`);
     if (issue.video?.url) H.push(`<h2 style="${S.h2}">New on the channel</h2>`, `<p style="${S.p}"><a style="${S.a}" href="${esc(issue.video.url)}"><b>${esc(issue.video.title)}</b></a>${issue.video.oneLiner ? `: ${esc(issue.video.oneLiner)}` : ''}</p>`);
     H.push(`<h2 style="${S.h2}">Jobs worth a look</h2>`, '<ul style="padding-left:20px;margin:0 0 10px">',
-        ...issue.jobs.map((j) => `<li style="${S.p}"><a style="${S.a}" href="${esc(j.link)}">${esc(j.title)}</a> at <b>${esc(j.company)}</b> <span style="color:#64748b">(${esc(j.location)})</span>${j.sponsored ? ' <b style="color:#16a34a">Featured</b>' : ''}</li>`), '</ul>',
+        ...issue.jobs.map((j) => `<li style="${S.p}"><a style="${S.a}" href="${esc(safe(j.link))}">${esc(j.title)}</a> at <b>${esc(j.company)}</b> <span style="color:#64748b">(${esc(j.location)})</span>${j.sponsored ? ' <b style="color:#16a34a">Featured</b>' : ''}</li>`), '</ul>',
         `<p style="${S.p}"><a style="${S.a}" href="${esc(cfg.siteUrl)}"><b>See all ${issue.totalJobs.toLocaleString('en-US')} open roles →</b></a></p>`);
     if (cfg.postAJobUrl) H.push(`<p style="${S.small}">Hiring? <a style="${S.a}" href="${esc(cfg.postAJobUrl)}">Feature your job here for $${cfg.featuredJobPriceUsd}</a>.</p>`);
     if (cfg.youtubeSubscribeUrl) H.push(`<p style="${S.small}">Hit Margin is also a YouTube channel about who gets paid when a game or movie hits. <a style="${S.a}" href="${esc(cfg.youtubeSubscribeUrl)}"><b>Subscribe on YouTube</b></a>.</p>`);

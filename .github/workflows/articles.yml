@@ -50,10 +50,13 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SKIP_SUBJECTS: ${{ steps.skip.outputs.list }}
+          # Inputs go through env vars, never straight into the script, so they can't inject shell commands.
+          IN_TYPE: ${{ inputs.type }}
+          IN_SUBJECT: ${{ inputs.subject }}
         run: |
           args=()
-          if [ -n "${{ inputs.type }}" ]; then args+=(--type "${{ inputs.type }}"); fi
-          if [ -n "${{ inputs.subject }}" ]; then args+=(--subject "${{ inputs.subject }}"); fi
+          if [ -n "$IN_TYPE" ]; then args+=(--type "$IN_TYPE"); fi
+          if [ -n "$IN_SUBJECT" ]; then args+=(--subject "$IN_SUBJECT"); fi
           node scripts/draft-article.mjs "${args[@]}"
 
       - name: Open pull request

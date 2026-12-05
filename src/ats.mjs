@@ -41,24 +41,32 @@ export function decodeEntities(s) {
 
 const ALLOWED = new Set(['p', 'br', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'h2', 'h3', 'h4', 'a', 'blockquote']);
 
-/** Keep basic formatting tags only; drop scripts, styles, attributes (except safe hrefs). */
+/**
+ * Keep basic formatting tags only; drop scripts, styles, attributes (except safe hrefs).
+ * Whitelisted tags are rebuilt by us and parked as placeholders; everything else is then escaped,
+ * so an unclosed tag ("<img src=x onerror=..." with no ">") or "<!--" ends up as harmless text.
+ */
 export function sanitizeHtml(html) {
-    return decodeEntities(html)
-        .replace(/<(script|style|iframe|object|embed|form)[\s\S]*?<\/\1>/gi, '')
-        .replace(/<\/?([a-z0-9]+)([^>]*)>/gi, (m, tag, attrs) => {
+    const kept = [];
+    const keep = (s) => `\u0001${kept.push(s) - 1}\u0001`;
+    const out = decodeEntities(html)
+        .replace(/[\u0001]/g, '')
+        .replace(/<(script|style|iframe|object|embed|form|noscript|template|svg|math)\b[\s\S]*?<\/\1\s*>/gi, '')
+        .replace(/<!--[\s\S]*?-->/g, '')
+        .replace(/<\/?([a-z0-9]+)([^<>]*)>/gi, (m, tag, attrs) => {
             const t = tag.toLowerCase();
-            const mapped = t === 'h1' ? 'h3' : t === 'div' || t === 'span' ? '' : t;
-            if (!ALLOWED.has(mapped)) return mapped === '' ? '' : '';
-            const closing = m.startsWith('</');
-            if (closing) return `</${mapped}>`;
+            const mapped = t === 'h1' ? 'h3' : t;
+            if (!ALLOWED.has(mapped)) return t === 'div' || t === 'p' ? ' ' : '';
+            if (m.startsWith('</')) return keep(`</${mapped}>`);
             if (mapped === 'a') {
-                const href = /href\s*=\s*"(https?:[^"]+)"/i.exec(attrs)?.[1];
-                return href ? `<a href="${href.replace(/"/g, '')}" rel="nofollow noopener" target="_blank">` : '<a>';
+                const href = /href\s*=\s*"(https?:\/\/[^"]+)"/i.exec(attrs)?.[1];
+                return keep(href ? `<a href="${href.replace(/[&"'<>]/g, (c) => ({ '&': '&amp;', '"': '', "'": '', '<': '', '>': '' })[c])}" rel="nofollow noopener" target="_blank">` : '<a>');
             }
-            return `<${mapped}>`;
+            return keep(`<${mapped}>`);
         })
-        .replace(/(<p>\s*<\/p>|<br>\s*){2,}/g, '<br>')
-        .trim();
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\u0001(\d+)\u0001/g, (_, i) => kept[Number(i)]);
+    return out.replace(/(<p>\s*<\/p>|<br>\s*){2,}/g, '<br>').trim();
 }
 
 export function plainText(html, max = 300) {
@@ -212,7 +220,7 @@ export async function fetchAllJobs(companies, { concurrency = 6, log = console.e
         try {
             const raw = await ADAPTERS[c.ats](c);
             const cs = companySlug(c);
-            const jobs = raw.filter((j) => j.title && j.url && !isPlaceholder(j.title)).map((j) => ({
+            const jobs = raw.filter((j) => j.title && /^https?:\/\//i.test(String(j.url ?? '')) && !isPlaceholder(j.title)).map((j) => ({
                 id: `${c.ats}-${c.slug}-${j.rawId}`.toLowerCase().replace(/[^a-z0-9-]/g, ''),
                 company: c.name,
                 companySlug: cs,

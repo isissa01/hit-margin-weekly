@@ -304,6 +304,7 @@ Return JSON:
             if (bad.length) flags.push(`${where}: number(s) ${bad.join(', ')} not in the data.`);
             const hit = SLOP.exec(t ?? '') ?? /\b(unlock|master(ing)?|journey|whether you're|look no further|ever-evolving|fast-paced|crucial|essential)\b|\?/i.exec(t ?? '');
             if (hit) flags.push(`${where}: uses "${hit[0]}".`);
+            if (/<[a-z!\/]|javascript:|data:text/i.test(t ?? '')) flags.push(`${where}: contains HTML or a script link (it will show as plain text).`);
         }
         if ((out.title ?? '').length > 75) flags.push(`Title is ${out.title.length} characters (aim for under 70).`);
         if (!best || flags.length < best.flags.length) best = { out, flags };

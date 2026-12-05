@@ -3,7 +3,17 @@
 // and raw HTML blocks (a line starting with "<" is passed through until the next blank line).
 // Also parses a simple front-matter block:  ---\nkey: value\nlist:\n- item\n---
 
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+// The only raw HTML articles may contain: a stat strip of <div><b>figure</b><span>label</span></div> cells.
+// It is parsed and rebuilt with escaped text; any other HTML in an article renders as plain text.
+const STAT_CELL = /<div><b>([^<>]*)<\/b><span>([^<>]*)<\/span><\/div>/g;
+function statBlock(src) {
+    const s = src.replace(/\s+/g, ' ').trim();
+    if (!/^<div class="stat">(\s*<div><b>[^<>]*<\/b><span>[^<>]*<\/span><\/div>\s*)+<\/div>$/.test(s)) return null;
+    const un = (t) => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    return `<div class="stat">${[...s.matchAll(STAT_CELL)].map((m) => `<div><b>${esc(un(m[1]))}</b><span>${esc(un(m[2]))}</span></div>`).join('')}</div>`;
+}
 
 export function slugifyHeading(s) {
     return String(s).toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
@@ -14,7 +24,7 @@ export function inline(text) {
     let s = esc(text);
     const codes = [];
     s = s.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
-    s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g, (_, label, href) => {
+    s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/(?![\/\\]))[^\s)]+)\)/g, (_, label, href) => {
         const ext = /^https?:/.test(href);
         return `<a href="${href}"${ext ? ' rel="noopener" target="_blank"' : ''}>${label}</a>`;
     });
@@ -33,10 +43,10 @@ export function renderMarkdown(md) {
     while (i < lines.length) {
         const line = lines[i];
         if (!line.trim()) { i++; continue; }
-        if (/^<[a-zA-Z!]/.test(line.trim())) { // raw HTML block
+        if (/^<[a-zA-Z!]/.test(line.trim())) { // HTML block: only the stat strip is allowed, else shown as text
             const buf = [];
             while (i < lines.length && lines[i].trim()) buf.push(lines[i++]);
-            out.push(buf.join('\n'));
+            out.push(statBlock(buf.join('\n')) ?? `<p>${esc(buf.join(' '))}</p>`);
             continue;
         }
         const h = /^(#{2,4})\s+(.*)$/.exec(line);

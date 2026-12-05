@@ -28,13 +28,19 @@ export function loadArticles(dir, { now = new Date(), includeDrafts = false } = 
         if (!data.title || !data.date) continue;
         if (!includeDrafts && (data.draft === 'true' || data.date > today)) continue;
         const slug = data.slug || f.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
+        // Front matter ends up in file paths, URLs and inline JS: reject anything unexpected.
+        const bad = !/^[a-z0-9][a-z0-9-]{0,120}$/.test(slug) ? 'slug'
+            : data.video && !/^[A-Za-z0-9_-]{11}$/.test(data.video) ? 'video id'
+            : !/^\d{4}-\d{2}-\d{2}$/.test(data.date) || (data.updated && !/^\d{4}-\d{2}-\d{2}$/.test(data.updated)) ? 'date'
+            : data.image && !/^\/[A-Za-z0-9/_.-]+$/.test(data.image) ? 'image path' : '';
+        if (bad) { console.warn(`Skipped ${f}: bad ${bad} in front matter.`); continue; }
         const { html, toc } = renderMarkdown(body);
         const words = body.replace(/<[^>]+>|\|[-: |]+\||[#*>|`]/g, ' ').split(/\s+/).filter(Boolean).length;
         out.push({
             file: f, slug, title: data.title, dek: data.dek ?? '', date: data.date, updated: data.updated || data.date,
             type: TYPE_LABEL[data.type] ? data.type : 'analysis', tags: list(data.tags), video: data.video || '',
             tools: list(data.tools), category: data.category || '', company: data.company || '', subject: data.subject || '',
-            sources: list(data.sources).map((s) => { const [label, href] = s.split(/\s+\|\s+/); return { label: label.trim(), url: (href ?? '').trim() }; }),
+            sources: list(data.sources).map((s) => { const [label, href] = s.split(/\s+\|\s+/); const u = (href ?? '').trim(); return { label: label.trim(), url: /^https?:\/\//i.test(u) ? u : '' }; }),
             image: data.image || '', html, toc, words, readMin: Math.max(2, Math.round(words / 230)),
         });
     }
@@ -54,7 +60,7 @@ function ytEmbed(id, title, esc) {
     return `<figure class="yt" data-id="${esc(id)}"><img src="https://i.ytimg.com/vi/${esc(id)}/maxresdefault.jpg" onerror="this.onerror=null;this.src='${ytThumb(esc(id))}'" alt="${esc(title)}" loading="eager" width="1280" height="720"><button type="button" aria-label="Play the video: ${esc(title)}"><span>▶</span><em class="k">Watch the video</em></button></figure>`;
 }
 
-const YT_SCRIPT = `<script>document.querySelectorAll('.yt').forEach(f=>f.querySelector('button').addEventListener('click',()=>{f.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+f.dataset.id+'?autoplay=1&rel=0" title="YouTube video" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe>'}))</script>`;
+const YT_SCRIPT = `<script>document.querySelectorAll('.yt').forEach(f=>f.querySelector('button').addEventListener('click',()=>{if(!/^[\\w-]{11}$/.test(f.dataset.id))return;f.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+f.dataset.id+'?autoplay=1&rel=0" title="YouTube video" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe>'}))</script>`;
 
 export function articleCard(a, esc, fmtDate, i) {
     return `<a class="arow" href="${articlePath(a.slug)}"><span class="no">${String(i).padStart(2, '0')}</span><span class="at"><em class="k">${esc(TYPE_LABEL[a.type])}</em><b>${esc(a.title)}</b>${a.dek ? `<i>${esc(a.dek)}</i>` : ''}</span><span class="ad k">${esc(fmtDate(a.date))}<br>${a.readMin} min</span></a>`;
