@@ -9,6 +9,7 @@ import { parseLocation } from './location.mjs';
 import { plainText, slugify } from './ats.mjs';
 import { TOOLS, KIND_LABEL, computeToolStats } from './tools.mjs';
 import { buildArticles, articlesBox, articlePath, ARTICLE_CSS } from './articles.mjs';
+import { analyticsHead } from './analytics.mjs';
 
 const ASSETS = fileURLToPath(new URL('../assets/site', import.meta.url));
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -199,7 +200,7 @@ function layout({ cfg, title, description, path, body, jsonLd, hero = '', ticker
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="${ogType}"><meta property="og:image" content="${esc(ogImage || url(cfg.siteUrl, '/og.png'))}"><meta property="og:site_name" content="Hit Margin"><meta name="twitter:card" content="summary_large_image">${extraHead}
 <meta name="theme-color" content="#FFD400"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${FONTS}">
-<link rel="stylesheet" href="/styles.css">${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
+<link rel="stylesheet" href="/styles.css">${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}${analyticsHead(cfg)}
 </head><body>
 <div class="strip k"><div class="wrap"><span>${today} · <b>Refreshed daily</b> from studio career pages</span><a href="/newsletter.html">Hit Margin Weekly, free every Tuesday →</a></div></div>
 <header class="mast"><div class="wrap"><a class="brand" href="/" aria-label="Hit Margin Jobs home">${MARK()}<span><b>Hit Margin</b><small class="k">Jobs · Games &amp; Entertainment</small></span></a>
@@ -360,7 +361,7 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
         if (ok) withMarkup++;
         const more = (bySlug.get(j.companySlug) ?? []).filter((x) => x.id !== j.id).slice(0, 6);
         const salary = j.salaryText ?? (j.salary?.min ? `${j.salary.currency} ${j.salary.min.toLocaleString('en-US')}${j.salary.max ? `–${j.salary.max.toLocaleString('en-US')}` : ''}${j.salary.interval ? ` ${j.salary.interval}` : ''}` : '');
-        const apply = `<a class="btn" href="${esc(j.url)}" rel="nofollow noopener" target="_blank">Apply on ${esc(j.company)}'s site →</a>`;
+        const apply = `<a class="btn" href="${esc(j.url)}" rel="nofollow noopener" target="_blank" data-apply="1" data-company="${esc(j.company)}" data-category="${esc(j.category ?? '')}" data-featured="${j.featured ? 'yes' : 'no'}">Apply on ${esc(j.company)}'s site →</a>`;
         const hero = `<section class="wrap"><div class="ph rise"><span class="k"><a href="${companyPath(j.companySlug)}" style="text-decoration:underline">${esc(j.company)}</a> · ${esc(j.category)}</span><h1 style="font-size:clamp(46px,6vw,96px)">${esc(j.title)}</h1></div>
 <div class="facts"><div><span class="k">Location</span><b>${esc(j.location)}${loc.remote ? ' · Remote' : ''}</b></div><div><span class="k">Posted</span><b>${esc(fmtDate(j.postedAt) || 'Recently')}</b></div><div><span class="k">Type</span><b>${esc(j.employmentType || 'See listing')}</b></div><div><span class="k">Pay</span><b>${esc(salary || 'Not listed')}</b></div></div></section>`;
         const body = `<div class="cols"><article class="left article"><div class="applybar">${apply}<span class="k">Opens the employer's own careers page</span></div>
@@ -550,6 +551,7 @@ ${method(`Counted from ${n(s.total)} open ${esc(cat.toLowerCase())} job descript
 <h2 id="articles">How the analysis is written</h2><p>Data reports are built from our own counts. The figures and tables are computed by code from the job data, and the text around them is drafted with AI from those figures only. An editor reads every article before it is published. Video explainers are adapted from the scripts of our videos, which are fact-checked against the sources listed under each article.</p><p>Every figure from outside our data links to its source. Estimates are labeled as estimates, with the assumptions stated.</p>
 <h2 id="affiliates">Affiliate links</h2><p>Some links to courses and software may be affiliate links. If you buy through one, Hit Margin may earn a commission at no extra cost to you. Rankings of tools come only from job-posting counts. Learning resources are ranked on stated criteria, and a commission never changes the order.</p>
 <h2 id="corrections">Corrections</h2><p>If we get something wrong, we fix it and note the change on the article. Spot an error? Reply to any issue of the newsletter or comment on the video.</p>
+<h2 id="privacy">Privacy and analytics</h2><p>We use Google Analytics to count visits and see which pages and links people use, such as newsletter signups and clicks to apply for a job. It sets cookies. We run no ads and don't sell data. Visitors in the EU, EEA, UK and Switzerland are only counted with cookies if they accept; otherwise Google gets a cookieless signal with no identifiers. Newsletter signups go to our email provider, Kit, and featured-job payments go to Stripe. We don't see card details.</p>
 </div></section><aside>${sheetBox(cfg)}<div class="box ytbox"><div class="hd k"><span>Hit Margin on YouTube</span></div><div class="bd"><h3>Watch <span class="serif">the</span> money</h3><p>Video breakdowns of who gets paid.</p><a class="btn ink" href="${esc(cfg.youtubeSubscribeUrl ?? cfg.youtubeChannelUrl)}" rel="noopener">Subscribe on YouTube →</a></div></div></aside></div>` }));
 
     const articleMod = new Map(articles.map((a) => [articlePath(a.slug), a.updated]));
