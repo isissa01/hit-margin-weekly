@@ -1,0 +1,20 @@
+{
+    "brand": "Hit Margin Weekly",
+    "tagline": "The business behind games, movies and studios, in five minutes a week.",
+    "siteUrl": "https://isissa01.github.io/hit-margin-weekly",
+    "siteUrlNote": "Placeholder until the domain/hosting is chosen. Every link in the site and newsletter is built from this value.",
+    "youtubeChannelUrl": "https://www.youtube.com/@HitMargin",
+    "youtubeChannelId": "UCUPgIKR1lHKYf-bbEXzjbgA",
+    "youtubeNote": "Newest video is pulled automatically from the channel's public RSS feed at draft time.",
+    "latestVideo": { "title": "", "url": "", "oneLiner": "" },
+    "kitSubscribeFormUrl": "",
+    "postAJobUrl": "",
+    "featuredJobPriceUsd": 99,
+    "issue": {
+        "maxStories": 6,
+        "featuredJobs": 6,
+        "sendDay": "Tuesday",
+        "sendHourLocal": 9,
+        "timezone": "America/New_York"
+    }
+}

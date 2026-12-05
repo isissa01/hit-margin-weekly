@@ -1,0 +1,550 @@
+{
+  "fetchedAt": "2026-12-05T09:45:58.801Z",
+  "status": [
+    {
+      "feed": "Variety",
+      "ok": true,
+      "items": 10,
+      "fresh": 10
+    },
+    {
+      "feed": "GamesIndustry.biz",
+      "ok": true,
+      "items": 100,
+      "fresh": 41
+    },
+    {
+      "feed": "Deadline",
+      "ok": true,
+      "items": 12,
+      "fresh": 12
+    },
+    {
+      "feed": "The Hollywood Reporter",
+      "ok": true,
+      "items": 10,
+      "fresh": 10
+    },
+    {
+      "feed": "Boxoffice Pro",
+      "ok": false,
+      "error": "HTTP 403"
+    },
+    {
+      "feed": "TheWrap",
+      "ok": true,
+      "items": 10,
+      "fresh": 10
+    },
+    {
+      "feed": "VGC",
+      "ok": true,
+      "items": 10,
+      "fresh": 10
+    },
+    {
+      "feed": "PocketGamer.biz",
+      "ok": true,
+      "items": 50,
+      "fresh": 50
+    },
+    {
+      "feed": "Game Developer",
+      "ok": true,
+      "items": 50,
+      "fresh": 15
+    }
+  ],
+  "items": [
+    {
+      "title": "French indie Runes Studio announces €2m funding round to co-invest in games and \"benefit from their success\"",
+      "link": "https://www.gamesindustry.biz/french-indie-runes-studio-announces-2m-funding-round-to-co-invest-in-games-and-benefit-from-their-success",
+      "publishedAt": "2026-12-01T10:00:50.000Z",
+      "summary": "French indie developer Runes Studio has received a &euro;2m investment to support it taking an ownership stake of its pipeline of upcoming projects, with a view to shipping one game per year until 2031. The projects include a strategy title under licence from Endless Space developer Amplitude Studios and an original survival crafting game being produced in partnership with Twin Sails Interactive (now part of Plug In Digital ) along with the previously-announced sandbox title Wardens of Avalon being published in Q1 by Dotemu label The Arcade Crew. Read more",
+      "categories": [
+        "funding",
+        "Publishing",
+        "Runes Studio"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 16
+    },
+    {
+      "title": "YouTube to Demonetize AI-Generated Music Across Platform, Introduce Tool to Detect Vocal Deepfakes",
+      "link": "https://variety.com/2026/music/news/youtube-demonetize-ai-music-1236966009/",
+      "publishedAt": "2026-12-04T21:43:11.000Z",
+      "summary": "YouTube plans to demonetize AI-generated music across much of its platform, Variety has learned, dealing a blow to a wave of AI-powered tracks as record labels and platforms seek to curb the risk of revenue loss from the rise of “slop” tunes. Fully AI-generated tracks will be removed from its subscription royalty pool, according to two […]",
+      "categories": [
+        "News",
+        "AI Music",
+        "YouTube"
+      ],
+      "source": "Variety",
+      "sector": "entertainment",
+      "score": 15
+    },
+    {
+      "title": "Playtika to lay off 15% of employees",
+      "link": "https://www.pocketgamer.biz/playtika-to-lay-off-15-of-employees/",
+      "publishedAt": "2026-12-03T14:10:00.000Z",
+      "summary": "Playtika has revealed plans to lay off another 15% of its workforce, with the latest cuts expected to affect around 400 employees. As reported by CalcalisTech, this is the second major round of job cuts announced by the Israeli mobile games company in 2026. ... [ MORE ]",
+      "categories": [
+        "News"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 14
+    },
+    {
+      "title": "Exel by Merak opens applications for fourth gaming accelerator cohort",
+      "link": "https://www.pocketgamer.biz/exel-by-merak-opens-applications-for-fourth-gaming-accelerator-cohort/",
+      "publishedAt": "2026-12-03T10:39:00.000Z",
+      "summary": "Saudi-based gaming accelerator Exel by Merak has opened applications for its fourth cohort just days after 21 startups graduated from its third. Applications close on December 31st, and selected startups can receive up to $150,000 in cash investment and $150,000 in strategic in-kind support. ... [ MORE ]",
+      "categories": [
+        "News"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 14
+    },
+    {
+      "title": "There is money for games. Just not necessarily for your game",
+      "link": "https://www.pocketgamer.biz/there-is-money-for-games-just-not-necessarily-for-your-game/",
+      "publishedAt": "2026-12-02T12:56:00.000Z",
+      "summary": "Money, Honestly is a new monthly column series about money for games: who has it, what they want in return, and why the same studio can get a yes from one and a polite no from the next. Insights come from Kadri Harma, an investor, entrepreneur and ecosystem builder. She founded GameFounders, is a venture partner at Sisu Game Ventures and was previously CEO of Nine66, part of Savvy Games Group. ... [ MORE ]",
+      "categories": [
+        "Features"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 14
+    },
+    {
+      "title": "When fast conversions give ad algorithms the wrong signals",
+      "link": "https://www.pocketgamer.biz/when-fast-conversions-give-ad-algorithms-the-wrong-signals/",
+      "publishedAt": "2026-12-01T14:00:00.000Z",
+      "summary": "Two players install the same mobile game after seeing an ad. One makes a small in-app purchase within an hour. The other plays for a week before spending anything, but eventually makes a much larger purchase. On day one, the first player looks like the better acquisition. The second hasn't generated any revenue. ... [ MORE ]",
+      "categories": [
+        "Features"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 13
+    },
+    {
+      "title": "CD Projekt Red's Witcher IP experiences 44% revenue growth in Q3",
+      "link": "https://www.gamesindustry.biz/cd-projekt-reds-witcher-ip-experiences-44-revenue-growth-in-q3",
+      "publishedAt": "2026-11-30T13:09:10.000Z",
+      "summary": "While CD Projekt Red saw drops in both sales revenue and net profit during its third quarter, the developer recorded a 44% increase in game revenue for The Witcher IP in the run up to the launch of The Witcher 3: Wild Hunt remaster and the announcement of its third expansion, Songs of the Past. Read more",
+      "categories": [
+        "CD Projekt RED",
+        "Financials"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 12
+    },
+    {
+      "title": "Ad revenue and player spending decline at Huuuge Games but D2C reaches record high",
+      "link": "https://www.pocketgamer.biz/ad-revenue-and-player-spending-decline-at-huuuge-games-but-d2c-reaches-record-high/",
+      "publishedAt": "2026-12-01T14:29:00.000Z",
+      "summary": "Huuuge Games generated $51.8 million in revenue during the third quarter of its 2026 fiscal year, marking a 7% decline year-over-year. Gross profit was also down by just shy of 1%, falling to $42.2m, although both sums grew on a quarter-over-quarter basis. According to the company&rsquo;s latest financials, revenue was up almost 2% compared to Q2 and gross profit was up almost 3%. Adjusted EBITDA also grew Y/Y and Q/Q, hitting $22.1m, up 3% and 12% respectively. ... [ MORE ]",
+      "categories": [
+        "Data"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 12
+    },
+    {
+      "title": "Fenris Creations cuts Reykjavík team and proposes London layoffs",
+      "link": "https://www.pocketgamer.biz/fenris-creations-cuts-reykjavk-team-and-proposes-london-layoffs/",
+      "publishedAt": "2026-12-01T13:15:00.000Z",
+      "summary": "Eve Online developer Fenris Creations is reducing its team in Reykjav&iacute;k and proposing job cuts at its London studio. The developer shared the news in a post, saying the proposed changes in London are subject to consultation and no final decisions have been made. ... [ MORE ]",
+      "categories": [
+        "News"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 12
+    },
+    {
+      "title": "Activision acquires Methodical Games to develop next Halo title",
+      "link": "https://www.gamedeveloper.com/business/activision-acquires-methodical-games-to-develop-next-halo-title",
+      "publishedAt": "2026-12-03T20:30:00.000Z",
+      "summary": "Despite numerous layoffs and studio divestitures, Xbox has acquired Methodical Games to lead development on a future Halo game.",
+      "categories": [],
+      "source": "Game Developer",
+      "sector": "games",
+      "score": 12
+    },
+    {
+      "title": "Media publisher Future says its gaming brands are \"in transition\" as it posts £202m loss",
+      "link": "https://www.gamesindustry.biz/media-publisher-future-says-its-gaming-brands-are-in-transition-as-it-posts-202m-loss",
+      "publishedAt": "2026-12-03T16:11:20.000Z",
+      "summary": "Future PLC, the publisher of PC Gamer, GamesRadar+, Edge and Retro Gamer, has classified those brands as \"in transition\" as it announced a &pound;202.2m loss in its full-year results and the divestment of its B2B business. It highlighted PC Gamer as an exemplar of its updated strategy of focusing on \"human-originated expert content,\" in the face of declining traffic referrals from Google. Read more",
+      "categories": [
+        "Future plc",
+        "Media"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 11
+    },
+    {
+      "title": "Machina Games raises $5.25m seed round to develop puzzle games",
+      "link": "https://www.pocketgamer.biz/machina-games-raises-525m-seed-round-to-develop-puzzle-games/",
+      "publishedAt": "2026-12-04T15:48:00.000Z",
+      "summary": "Machina Games has raised $5.25 million in seed funding from E2VC, Arcadia and Play Ventures to develop and launch new mobile puzzle games. The Istanbul and London-based studio will use the investment to take its strongest concepts from prototype through launch and live operations. ... [ MORE ]",
+      "categories": [
+        "News"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 11
+    },
+    {
+      "title": "November 2026 mobile game charts: Honor of Kings dethroned, PUBG Mobile Flash flies high, and mobile’s 'worst' month in seven years",
+      "link": "https://www.pocketgamer.biz/november-2026-mobile-game-charts/",
+      "publishedAt": "2026-12-03T15:48:00.000Z",
+      "summary": "Below you can see the latest top games and companies by downloads and revenue for November 2026, as well as the big stories and trends from the last month. Data is provided by AppMagic. Check out profiles of the world's top publishers in the Top 50 Mobile Game Makers 2026 list. Meet them in person at events like Pocket Gamer Connects London 2027 on January 18th and 19th. ... [ MORE ]",
+      "categories": [
+        "Data"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 10
+    },
+    {
+      "title": "The Mobile Mavens' games of the year 2026",
+      "link": "https://www.pocketgamer.biz/the-mobile-mavens-games-of-the-year-2026/",
+      "publishedAt": "2026-12-03T15:40:00.000Z",
+      "summary": "As 2026 draws to a close, we're kicking off our end-of-year Mobile Mavens series, where industry experts share their thoughts on topics ranging from the biggest trends to standout companies of the year. We're starting with the games themselves. Be it a new release or an established favourite that keeps them coming back for more. We asked our Mavens which mobile games they've enjoyed the most this year. ... [ MORE ]",
+      "categories": [
+        "Industry Voices"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 10
+    },
+    {
+      "title": "Report: Xbox is close to finalizing a sale of Arkane Lyon",
+      "link": "https://www.gamedeveloper.com/business/report-a-mysterious-buyer-is-set-to-acquire-arkane-lyon-from-xbox",
+      "publishedAt": "2026-12-01T21:13:48.000Z",
+      "summary": "A report indicates that the deal will allow Arkane to finish Marvel's Blade, which will ship day one on Xbox Game Pass.",
+      "categories": [],
+      "source": "Game Developer",
+      "sector": "games",
+      "score": 10
+    },
+    {
+      "title": "Rockstar employees share thoughts on unsuccessful union recognition vote",
+      "link": "https://www.gamedeveloper.com/business/rockstar-employees-vote-against-union-recognition-with-arguments-on-both-sides",
+      "publishedAt": "2026-11-30T16:55:06.000Z",
+      "summary": "Rockstar employees who voted “nay” on union recognition expressed frustration over IWGB statements about their employer.",
+      "categories": [],
+      "source": "Game Developer",
+      "sector": "games",
+      "score": 10
+    },
+    {
+      "title": "Playtika reduces headcount by 15% for second time this year, around 375 jobs at risk",
+      "link": "https://www.gamesindustry.biz/playtika-reduces-headcount-by-15-for-second-time-this-year-around-375-jobs-at-risk",
+      "publishedAt": "2026-12-04T12:15:50.000Z",
+      "summary": "Mobile developer Playtika has announced further layoffs, putting an estimated 375 jobs at risk. Read more",
+      "categories": [
+        "Layoffs",
+        "Mobile",
+        "playtika"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 9
+    },
+    {
+      "title": "Niko Partners: Asia and MENA player spending forecast to grow 4.5% to $92.8bn in 2026",
+      "link": "https://www.gamesindustry.biz/niko-partners-asia-and-mena-player-spending-forecast-to-grow-45-to-928bn-in-2026",
+      "publishedAt": "2026-12-01T15:12:30.000Z",
+      "summary": "The Asia and MENA games markets are forecast to generate $92.8 billion in player spending in 2026, up 4.5% year-on-year, with the player base expected to grow 3.4% to 1.76 billion. Read more",
+      "categories": [
+        "Asia",
+        "Data",
+        "MENA",
+        "Niko Partners"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 9
+    },
+    {
+      "title": "'Sunrise On The Reaping' Harvesting No. 1 With $21M; 'Violent Night 2' $13M+ WW Opening - Box Office Update",
+      "link": "https://deadline.com/2026/12/box-office-violent-night-2-hunger-games-1237240635/",
+      "publishedAt": "2026-12-05T00:35:00.000Z",
+      "summary": "FRIDAY PM: Not a glamorous weekend, but that's to be expected - and once again, exhibition can bow down to Lionsgate for the holding power of The Hunger Games: Sunrise on the Reaping, which is filing a third weekend of $21M at 3,592 theaters, -63%, after a $6M+ third Friday. That third weekend looks to […]",
+      "categories": [
+        "News",
+        "The Hunger Games: Sunrise on the Reaping",
+        "Violent Night 2"
+      ],
+      "source": "Deadline",
+      "sector": "entertainment",
+      "score": 9
+    },
+    {
+      "title": "How Disney Became Vexed by 'Hexed'",
+      "link": "https://www.hollywoodreporter.com/movies/movie-features/hexed-disney-movie-bombed-1236769759/",
+      "publishedAt": "2026-12-04T21:51:39.000Z",
+      "summary": "A last-minute creative overhaul couldn't save a movie, which opened to just $32 million over a long holiday weekend and highlights the challenges of launching original animated movies.",
+      "categories": [
+        "Movie Features",
+        "Movies",
+        "hexed",
+        "Walt Disney Animation"
+      ],
+      "source": "The Hollywood Reporter",
+      "sector": "entertainment",
+      "score": 9
+    },
+    {
+      "title": "Industry green shoots, Angry Birds expands, Monster Hunter hits $20m and building 007 First Light | Week in Views",
+      "link": "https://www.pocketgamer.biz/week-in-views-007-first-light-industry-greenshoots-angry-birds-monster-hunter-outlanders/",
+      "publishedAt": "2026-12-04T18:00:00.000Z",
+      "summary": "The games industry moves quickly and while stories may come and go there are some that we just can't let go of&hellip; So, to give those particularly thorny topics a further going over we've created a weekly digest where the members of the PocketGamer.biz team share their thoughts and go that little bit deeper on some of the more interesting things that have happened in mobile gaming in the past week. ... [ MORE ]",
+      "categories": [
+        "Industry Voices"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 9
+    },
+    {
+      "title": "Who is buying and investing (and who isn't) in games in 2026",
+      "link": "https://www.pocketgamer.biz/who-is-buying-and-investing-and-who-isnt-in-games-in-2026/",
+      "publishedAt": "2026-12-03T15:50:00.000Z",
+      "summary": "The volume of games industry M&A has recovered this year from 2024 and 2025 in what is &ldquo;almost a reset&rdquo; in how buyers and sellers view the market, says Aream & Co MD Kartik Prabhakara. Speaking at the Wiggin Games Summit, Prabhakara provided data that showed $100m+ content deals are recovering, though remain well below their peak. H2 2026 has so far seen 10 deals, while H1 also saw 10. By comparison, H2 2025 saw three deals and H1 2025 had five - figures that were worse in 2024. ... [ MORE ]",
+      "categories": [
+        "News"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 9
+    },
+    {
+      "title": "Candy Crush Saga crosses $15bn in lifetime in-app revenue",
+      "link": "https://www.pocketgamer.biz/candy-crush-saga-crosses-15bn-in-lifetime-in-app-revenue/",
+      "publishedAt": "2026-12-03T11:39:00.000Z",
+      "summary": "Candy Crush Saga has generated an estimated $15 billion in lifetime gross in-app purchase revenue on the App Store and Google Play. That's according to estimates by market intelligence firm Sensor Tower, with lead gaming insights analyst Sam Aune revealing that the title reached the milestone on November 23rd, 2026. ... [ MORE ]",
+      "categories": [
+        "News"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 9
+    },
+    {
+      "title": "Twitch CEO Dan Clancy to step down after nearly four years",
+      "link": "https://www.pocketgamer.biz/twitch-ceo-dan-clancy-to-step-down-after-nearly-four-years/",
+      "publishedAt": "2026-12-03T11:10:00.000Z",
+      "summary": "Twitch CEO Dan Clancy has announced he will step down from his role after nearly four years in charge of the livestreaming platform and seven years at the company. Clancy shared the news in a blog post addressed to the Twitch community, saying he would remain CEO until his successor joins the company. He will then stay on to support the new leader during the transition. ... [ MORE ]",
+      "categories": [
+        "News"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 9
+    },
+    {
+      "title": "Hot Five: Monopoly Go surpasses $8bn, Tencent’s earnings fall 11%, and how GTA 6 is impacting mobile",
+      "link": "https://www.pocketgamer.biz/hot-five-monopoly-go-surpasses-8bn-tencents-earnings-fall-11-and-how-gta-6-is-impacting-mobile/",
+      "publishedAt": "2026-11-30T12:31:00.000Z",
+      "summary": "To help get you primed and ready for another week in mobile gaming, we&rsquo;ve curated the biggest stories you need to know from the last seven days. 1) October 2026 mobile game charts: Top Lords takes off, Tencent falls 11% and AI listens in ... [ MORE ]",
+      "categories": [
+        "Features"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 9
+    },
+    {
+      "title": "Steam's slop problem won't be solved by an algorithm | Opinion",
+      "link": "https://www.gamesindustry.biz/steams-slop-problem-wont-be-solved-by-an-algorithm-opinion",
+      "publishedAt": "2026-12-04T11:10:00.000Z",
+      "summary": "Back in October, I wrote about the \"slop grenade\" problem facing digital storefronts &ndash; the flood of AI-generated games that was overwhelming the input channels of platforms like Steam, which had shown little sign of having a workable plan to actually deal with all of it. The trigger for that column was criticism of the recent Steam Next Fest, which had turned out to be riddled with lazily churned out titles stuffed with AI assets. This week, the grenade went off; Valve has cancelled February's Next Fest entirely . Read more",
+      "categories": [
+        "AI",
+        "Discoverability",
+        "Steam"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "Jobs roundup: December 2026 | Twin Harbour Interactive appoints Philip Brook as CEO",
+      "link": "https://www.gamesindustry.biz/jobs-roundup-december-2026-twin-harbour-interactive-appoints-philip-brook-as-ceo",
+      "publishedAt": "2026-12-04T08:51:30.000Z",
+      "summary": "It can be difficult keeping track of the various comings and goings in the games industry, which is why we compile them in semi-regular round-ups. Read more",
+      "categories": [
+        "Business",
+        "Jobs",
+        "Jobs roundup"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "The old ways of doing things in the games industry are dying – studio collectives offer an alternative path forward",
+      "link": "https://www.gamesindustry.biz/the-old-ways-of-doing-things-in-the-games-industry-are-dying-studio-collectives-offer-an-alternative-path-forward",
+      "publishedAt": "2026-12-03T15:51:40.000Z",
+      "summary": "It's dangerous to go alone. As an independent game studio, life is precarious, with the studio's continued existence depending largely on the success of the next game, while access to funding is never guaranteed. Read more",
+      "categories": [
+        "Development",
+        "Indie Asylum",
+        "Isle of Strays",
+        "Nova Assembly"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "Dino Patti: \"Playdead's lawyers were ruthless bulldogs, and I have a notebook full of lies, exaggerations and attempts to confuse the judge\"",
+      "link": "https://www.gamesindustry.biz/dino-patti-playdeads-lawyers-were-ruthless-bulldogs-and-i-have-a-notebook-full-of-lies-exaggerations-and-attempts-to-confuse-the-judge",
+      "publishedAt": "2026-12-03T14:58:20.000Z",
+      "summary": "After three days in court last week, Playdead co-founder Dino Patti shared his account of the IP lawsuit brought against him by co-founder and creative director Arnt Jensen. Read more",
+      "categories": [
+        "Lawsuit",
+        "Playdead"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "Drop Duchy publisher The Arcade Crew folds into parent Dotemu to \"benefit from the large audience Dotemu has grown\"",
+      "link": "https://www.gamesindustry.biz/drop-duchy-publisher-the-arcade-crew-folds-into-parent-dotemu-to-benefit-from-the-large-audience-dotemu-has-grown",
+      "publishedAt": "2026-12-02T16:00:00.000Z",
+      "summary": "French developer and publisher Dotemu is bringing its indie label The Arcade Crew into its main company portfolio, combining new indie releases and the firm's stable of licenced titles under a single brand. All staff of The Arcade Crew will join Dotemu, with no layoffs. Read more",
+      "categories": [
+        "Development",
+        "DotEmu",
+        "Publishing",
+        "The Arcade Crew"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "Publishers should create charity bundles to raise money for laid-off game developers | Opinion",
+      "link": "https://www.gamesindustry.biz/publishers-should-create-charity-bundles-to-raise-money-for-laid-off-game-developers-opinion",
+      "publishedAt": "2026-12-02T14:00:00.000Z",
+      "summary": "For much of my adult life, I found myself lucky enough to be doing something I genuinely loved doing. I spent over 20 years helping to create one of the largest gaming franchises in the world, Call of Duty. I worked alongside some incredibly talented people, and together, we built worlds that millions of people all over the world explored. Read more",
+      "categories": [
+        "Charity",
+        "Layoffs"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "Xbox reportedly finds buyer for Arkane Studios following consultation period",
+      "link": "https://www.gamesindustry.biz/xbox-reportedly-finds-buyer-for-arkane-studios-following-consultation-period",
+      "publishedAt": "2026-12-02T11:09:40.000Z",
+      "summary": "Xbox has reportedly found a buyer for Arkane Studios, after beginning a consultation period in July 2026 as part of broader restructuring. Read more",
+      "categories": [
+        "Arkane Lyon",
+        "Arkane Studios",
+        "Microsoft",
+        "Xbox Game Studios"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "Fenris Creations reduces headcount in Reykjavik, similar plans proposed for London studio",
+      "link": "https://www.gamesindustry.biz/fenris-creations-reduces-headcount-in-reykjavik-similar-plans-proposed-for-london-studio",
+      "publishedAt": "2026-12-01T10:48:00.000Z",
+      "summary": "Eve Online developer Fenris Creations has announced layoffs to put itself on \"sustainable footing\" amidst continued uncertainty in the games industry. Read more",
+      "categories": [
+        "Fenris Creations",
+        "Layoffs"
+      ],
+      "source": "GamesIndustry.biz",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "New release roundup: Petit Planet, My Hero Ultra Rumble, Tacet, and more",
+      "link": "https://www.pocketgamer.biz/new-release-roundup-petit-planet-my-hero-ultra-rumble-tacet-and-more/",
+      "publishedAt": "2026-12-04T15:46:00.000Z",
+      "summary": "While the deals and the stats of the gaming world are important, nothing would happen without the research, funding and, of course, development that goes into making a great game. So here&rsquo;s a collection of the most exciting new mobile games right now, the developers and publishers behind them, and why, exactly, they've made the cut. ... [ MORE ]",
+      "categories": [
+        "Features"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "Miniclip CEO Saad Choudri confirmed for PGC London",
+      "link": "https://www.pocketgamer.biz/miniclip-ceo-saad-choudri-confirmed-for-pgc-london/",
+      "publishedAt": "2026-12-03T13:03:00.000Z",
+      "summary": "Miniclip CEO Saad Choudri will speak at Pocket Gamer Connects London in January, adding another luminary to our star-studded roster of speakers. Since becoming CEO in late 2021, Choudri has taken Miniclip beyond mobile into PC, console and hybrid casual games, and led major acquisitions including SYBO and Easybrain. ... [ MORE ]",
+      "categories": [
+        "News"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "December 2026's Movers and Shakers: SciPlay, Scopely, Outfit7, Take-Two, Apple, and more",
+      "link": "https://www.pocketgamer.biz/december-2026s-movers-and-shakers/",
+      "publishedAt": "2026-12-02T15:24:00.000Z",
+      "summary": "To keep you up to date with the latest movers and shakers in the mobile games industry, we've put together a regular roundup of the latest hires, promotions and, in some cases, exits. If you've recently joined a company or bagged a big promotion, or you're an employer that's just made a hire, drop us an email at news@pocketgamer.biz. ... [ MORE ]",
+      "categories": [
+        "Features"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "Tamatem signs Xsolla deal to explore payments in Azerbaijan and Central Asia",
+      "link": "https://www.pocketgamer.biz/tamatem-signs-xsolla-deal-to-explore-payments-in-azerbaijan-and-central-asia/",
+      "publishedAt": "2026-11-30T15:01:00.000Z",
+      "summary": "Tamatem Games has signed an agreement with Xsolla to explore bringing its Tamatem Plus payment solutions to Azerbaijan and Central Asia. The agreement follows a visit to Baku, Azerbaijan, by Tamatem&rsquo;s leadership and marks another step in the company&rsquo;s international expansion. The partners will assess opportunities to support game developers, publishers and digital businesses in the region. ... [ MORE ]",
+      "categories": [
+        "News"
+      ],
+      "source": "PocketGamer.biz",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "PlayerUnknown Productions, from PUBG: Battlegrounds creator Brendan Greene, files for bankruptcy",
+      "link": "https://www.gamedeveloper.com/business/playerunknown-productions-from-pubg-creator-brendan-greene-files-for-bankruptcy",
+      "publishedAt": "2026-12-04T17:00:06.000Z",
+      "summary": "The independent studio started by Greene after PUBG's success appears to have filed for bankruptcy and subsequently closed down.",
+      "categories": [],
+      "source": "Game Developer",
+      "sector": "games",
+      "score": 7
+    },
+    {
+      "title": "Activision QA testers win a victory with a ratified union contract",
+      "link": "https://www.gamedeveloper.com/production/activision-qa-testers-win-a-victory-with-a-ratified-union-contract",
+      "publishedAt": "2026-12-03T19:30:00.000Z",
+      "summary": "The three-year contract improves pay and working conditions, which the union hopes sends a message to other game studios.",
+      "categories": [],
+      "source": "Game Developer",
+      "sector": "games",
+      "score": 7
+    }
+  ]
+}

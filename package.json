@@ -1,0 +1,16 @@
+{
+    "name": "hit-margin-weekly",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Hit Margin Weekly: business of games & entertainment newsletter + job board. Weekly pipeline: jobs -> hiring index -> news -> draft issue -> site.",
+    "type": "module",
+    "engines": { "node": ">=20" },
+    "scripts": {
+        "jobs": "node scripts/fetch-jobs.mjs",
+        "news": "node scripts/fetch-news.mjs",
+        "site": "node scripts/build-site.mjs",
+        "issue": "node scripts/draft-issue.mjs",
+        "weekly": "node scripts/fetch-jobs.mjs && node scripts/fetch-news.mjs && node scripts/build-site.mjs && node scripts/draft-issue.mjs",
+        "test": "node --test tests/"
+    }
+}

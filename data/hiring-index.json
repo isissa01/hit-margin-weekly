@@ -1,0 +1,541 @@
+{
+  "baseline": true,
+  "totalOpen": 2506,
+  "prevTotalOpen": null,
+  "added": null,
+  "closed": null,
+  "rows": [
+    {
+      "companySlug": "roblox",
+      "open": 257,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Roblox",
+      "net": null
+    },
+    {
+      "companySlug": "ubisoft",
+      "open": 240,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Ubisoft",
+      "net": null
+    },
+    {
+      "companySlug": "sony-interactive-entertainment",
+      "open": 202,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Sony Interactive Entertainment",
+      "net": null
+    },
+    {
+      "companySlug": "riot-games",
+      "open": 193,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Riot Games",
+      "net": null
+    },
+    {
+      "companySlug": "xsolla",
+      "open": 185,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Xsolla",
+      "net": null
+    },
+    {
+      "companySlug": "scopely",
+      "open": 162,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Scopely",
+      "net": null
+    },
+    {
+      "companySlug": "epic-games",
+      "open": 119,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Epic Games",
+      "net": null
+    },
+    {
+      "companySlug": "spotify",
+      "open": 110,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Spotify",
+      "net": null
+    },
+    {
+      "companySlug": "hasbro",
+      "open": 89,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Hasbro",
+      "net": null
+    },
+    {
+      "companySlug": "roku",
+      "open": 86,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Roku",
+      "net": null
+    },
+    {
+      "companySlug": "2k",
+      "open": 83,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "2K",
+      "net": null
+    },
+    {
+      "companySlug": "crunchyroll",
+      "open": 80,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Crunchyroll",
+      "net": null
+    },
+    {
+      "companySlug": "krafton",
+      "open": 69,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Krafton",
+      "net": null
+    },
+    {
+      "companySlug": "nintendo-of-america",
+      "open": 64,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Nintendo of America",
+      "net": null
+    },
+    {
+      "companySlug": "cd-projekt-red",
+      "open": 55,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "CD PROJEKT RED",
+      "net": null
+    },
+    {
+      "companySlug": "twitch",
+      "open": 53,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Twitch",
+      "net": null
+    },
+    {
+      "companySlug": "larian-studios",
+      "open": 47,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Larian Studios",
+      "net": null
+    },
+    {
+      "companySlug": "thatgamecompany",
+      "open": 40,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "thatgamecompany",
+      "net": null
+    },
+    {
+      "companySlug": "seatgeek",
+      "open": 37,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "SeatGeek",
+      "net": null
+    },
+    {
+      "companySlug": "take-two-interactive",
+      "open": 36,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Take-Two Interactive",
+      "net": null
+    },
+    {
+      "companySlug": "discord",
+      "open": 32,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Discord",
+      "net": null
+    },
+    {
+      "companySlug": "kabam",
+      "open": 31,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Kabam",
+      "net": null
+    },
+    {
+      "companySlug": "keywords-studios",
+      "open": 28,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Keywords Studios",
+      "net": null
+    },
+    {
+      "companySlug": "supercell",
+      "open": 27,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Supercell",
+      "net": null
+    },
+    {
+      "companySlug": "vox-media",
+      "open": 21,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Vox Media",
+      "net": null
+    },
+    {
+      "companySlug": "substack",
+      "open": 21,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Substack",
+      "net": null
+    },
+    {
+      "companySlug": "tubi",
+      "open": 19,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Tubi",
+      "net": null
+    },
+    {
+      "companySlug": "patreon",
+      "open": 18,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Patreon",
+      "net": null
+    },
+    {
+      "companySlug": "naughty-dog",
+      "open": 13,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Naughty Dog",
+      "net": null
+    },
+    {
+      "companySlug": "jam-city",
+      "open": 12,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Jam City",
+      "net": null
+    },
+    {
+      "companySlug": "a24",
+      "open": 12,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "A24",
+      "net": null
+    },
+    {
+      "companySlug": "people-can-fly",
+      "open": 10,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "People Can Fly",
+      "net": null
+    },
+    {
+      "companySlug": "insomniac-games",
+      "open": 7,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Insomniac Games",
+      "net": null
+    },
+    {
+      "companySlug": "fandom",
+      "open": 7,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Fandom",
+      "net": null
+    },
+    {
+      "companySlug": "crystal-dynamics",
+      "open": 6,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Crystal Dynamics",
+      "net": null
+    },
+    {
+      "companySlug": "digital-extremes",
+      "open": 6,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Digital Extremes",
+      "net": null
+    },
+    {
+      "companySlug": "fubo",
+      "open": 6,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Fubo",
+      "net": null
+    },
+    {
+      "companySlug": "spotter",
+      "open": 5,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Spotter",
+      "net": null
+    },
+    {
+      "companySlug": "iheartmedia",
+      "open": 4,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "iHeartMedia",
+      "net": null
+    },
+    {
+      "companySlug": "turtle-rock-studios",
+      "open": 3,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Turtle Rock Studios",
+      "net": null
+    },
+    {
+      "companySlug": "gardens",
+      "open": 3,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Gardens",
+      "net": null
+    },
+    {
+      "companySlug": "dude-perfect",
+      "open": 3,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Dude Perfect",
+      "net": null
+    },
+    {
+      "companySlug": "bungie",
+      "open": 2,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Bungie",
+      "net": null
+    },
+    {
+      "companySlug": "bandai-namco",
+      "open": 1,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Bandai Namco",
+      "net": null
+    },
+    {
+      "companySlug": "avalanche-studios",
+      "open": 1,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Avalanche Studios",
+      "net": null
+    },
+    {
+      "companySlug": "skydance",
+      "open": 1,
+      "prevOpen": null,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Skydance",
+      "net": null
+    }
+  ],
+  "categories": [
+    [
+      "Engineering",
+      912
+    ],
+    [
+      "Art & Animation",
+      216
+    ],
+    [
+      "Marketing & Community",
+      172
+    ],
+    [
+      "Data & Analytics",
+      155
+    ],
+    [
+      "Business, Sales & Partnerships",
+      154
+    ],
+    [
+      "Game & Product Design",
+      141
+    ],
+    [
+      "People & Operations",
+      129
+    ],
+    [
+      "Product Management",
+      125
+    ],
+    [
+      "Production & Project Management",
+      100
+    ],
+    [
+      "Finance & Legal",
+      95
+    ],
+    [
+      "Other",
+      93
+    ],
+    [
+      "Internships & Early Career",
+      85
+    ],
+    [
+      "QA & Testing",
+      45
+    ],
+    [
+      "Customer & Player Support",
+      31
+    ],
+    [
+      "Writing & Narrative",
+      22
+    ],
+    [
+      "Localization",
+      19
+    ],
+    [
+      "Audio",
+      12
+    ]
+  ],
+  "date": "2026-12-05",
+  "comparedTo": null
+}
