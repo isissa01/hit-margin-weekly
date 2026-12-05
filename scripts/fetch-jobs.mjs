@@ -20,6 +20,12 @@ const unique = jobs.filter((j) => (seen.has(j.id) ? false : seen.add(j.id)));
 
 writeFileSync(`${root}/data/jobs.json`, JSON.stringify({ fetchedAt: new Date().toISOString(), failed, jobs: unique }));
 
+// Daily site refreshes pass --no-index so the hiring index stays week-over-week.
+if (process.argv.includes('--no-index')) {
+    console.error(`\n${unique.length} jobs from ${companies.length - failed.length}/${companies.length} companies (snapshot and index unchanged).`);
+    process.exit(0);
+}
+
 const snapDir = `${root}/data/snapshots`;
 const before = listSnapshots(snapDir).filter((f) => f < `${today}.json`);
 saveSnapshot(snapDir, today, unique);

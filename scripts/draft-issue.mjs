@@ -5,12 +5,13 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { ROOT, loadConfig, loadEnv } from '../src/env.mjs';
 import { draftStories, hiringSection, featuredJobs, renderMarkdown, renderEmailHtml, latestVideo } from '../src/issue.mjs';
 import { createKitDraft } from '../src/kit.mjs';
+import { loadFeatured, applyFeatured } from '../src/featured.mjs';
 
 loadEnv();
 const cfg = loadConfig();
 const date = new Date().toISOString().slice(0, 10);
 const news = JSON.parse(readFileSync(`${ROOT}/data/news.json`, 'utf8'));
-const { jobs } = JSON.parse(readFileSync(`${ROOT}/data/jobs.json`, 'utf8'));
+const jobs = applyFeatured(JSON.parse(readFileSync(`${ROOT}/data/jobs.json`, 'utf8')).jobs, loadFeatured(ROOT));
 const index = JSON.parse(readFileSync(`${ROOT}/data/hiring-index.json`, 'utf8'));
 
 console.error(`Drafting from ${news.items.length} stories and ${jobs.length} jobs…`);
@@ -19,7 +20,7 @@ const issue = {
     date,
     ...ai,
     hiring: hiringSection(index, cfg.siteUrl),
-    jobs: featuredJobs(jobs, cfg.issue.featuredJobs, cfg.siteUrl),
+    jobs: featuredJobs(jobs, cfg.issue.featuredJobs, cfg.siteUrl, jobs.filter((j) => j.featured)),
     totalJobs: jobs.length,
     video: null,
 };

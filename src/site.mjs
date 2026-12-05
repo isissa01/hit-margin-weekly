@@ -105,6 +105,7 @@ aside>*{margin-top:28px}
 .row .lo{font-size:13.5px;line-height:1.35;color:var(--ink2)}.row .ca{font:500 11px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.04em}
 .row .ag{font:600 12px var(--mono);text-align:right}.row .go{font:600 18px var(--mono);opacity:0;transform:translateX(-8px);transition:.15s}
 .row .rm{display:inline-block;margin-left:6px;background:var(--sig);color:var(--ink);font:600 10px var(--mono);padding:2px 5px;vertical-align:1px}
+.row.fe{background:#FFF3B0}
 .row .ft{display:inline-block;margin-left:8px;background:var(--ink);color:var(--sig);font:600 10px var(--mono);padding:2px 6px;vertical-align:2px}
 .row:hover{background:var(--ink);color:var(--paper)}.row:hover .no,.row:hover .ti em{color:var(--sig)}.row:hover .lo{color:#d8d2c4}.row:hover .go{opacity:1;transform:none;color:var(--sig)}
 .row .ag.new{color:var(--up)}.row:hover .ag.new{color:var(--sig)}
@@ -194,12 +195,12 @@ function layout({ cfg, title, description, path, body, jsonLd, hero = '', ticker
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${FONTS}">
 <link rel="stylesheet" href="/styles.css">${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 </head><body>
-<div class="strip k"><div class="wrap"><span>${today} · <b>Refreshed weekly</b> from studio career pages</span><a href="/newsletter.html">Hit Margin Weekly, free every Tuesday →</a></div></div>
+<div class="strip k"><div class="wrap"><span>${today} · <b>Refreshed daily</b> from studio career pages</span><a href="/newsletter.html">Hit Margin Weekly, free every Tuesday →</a></div></div>
 <header class="mast"><div class="wrap"><a class="brand" href="/" aria-label="Hit Margin Jobs home">${MARK()}<span><b>Hit Margin</b><small class="k">Jobs · Games &amp; Entertainment</small></span></a>
 <nav class="main k"><a class="nl" href="/"><i>01</i>Jobs</a><a class="nl" href="/companies/"><i>02</i>Companies</a><a class="nl" href="/hiring-index.html"><i>03</i>Hiring index</a><a class="nl" href="/newsletter.html"><i>04</i>Newsletter</a><a class="btn sm" href="/post-a-job.html">Post a job</a></nav></div></header>
 ${ticker}${hero}
 <main><div class="wrap">${body}</div></main>
-<footer><div class="wrap"><div class="cols3"><div><h4 class="k">About the board</h4><p>Hit Margin Jobs lists openings published on games and entertainment companies' own career pages, refreshed weekly. We don't repost from aggregators, and you always apply on the employer's site.</p></div>
+<footer><div class="wrap"><div class="cols3"><div><h4 class="k">About the board</h4><p>Hit Margin Jobs lists openings published on games and entertainment companies' own career pages, refreshed daily. We don't repost from aggregators, and you always apply on the employer's site.</p></div>
 <div><h4 class="k">Browse</h4><ul><li><a href="/">Latest jobs</a></li><li><a href="/companies/">Companies</a></li><li><a href="/hiring-index.html">Hiring index</a></li></ul></div>
 <div><h4 class="k">Hit Margin</h4><ul><li><a href="/newsletter.html">The newsletter</a></li><li><a href="${esc(cfg.youtubeChannelUrl)}" rel="noopener">YouTube channel</a></li><li><a href="/post-a-job.html">Feature a job</a></li></ul></div></div>
 <div class="giant" aria-hidden="true">Hit Margin</div></div></footer>
@@ -221,7 +222,7 @@ function sheetBox(cfg, title = 'The weekly sheet') {
 function jobRow(j, i) {
     const loc = parseLocation(j.location, j.workplace);
     const age = ageShort(j.postedAt);
-    return `<a class="row" href="${jobPath(j)}"><span class="no">${pad(i)}</span><span class="ti"><b>${esc(j.title)}${j.featured ? '<span class="ft">Featured</span>' : ''}</b><em>${esc(j.company)}</em></span><span class="lo">${esc(j.location)}${loc.remote ? '<span class="rm">Remote</span>' : ''}</span><span class="ca">${esc(j.category)}</span><span class="ag${age === 'NEW' ? ' new' : ''}">${age}</span><span class="go">→</span></a>`;
+    return `<a class="row${j.featured ? ' fe' : ''}" href="${jobPath(j)}"><span class="no">${pad(i)}</span><span class="ti"><b>${esc(j.title)}${j.featured ? '<span class="ft">Featured</span>' : ''}</b><em>${esc(j.company)}</em></span><span class="lo">${esc(j.location)}${loc.remote ? '<span class="rm">Remote</span>' : ''}</span><span class="ca">${esc(j.category)}</span><span class="ag${age === 'NEW' ? ' new' : ''}">${age}</span><span class="go">→</span></a>`;
 }
 
 function tickerHtml(index, nameToSlug) {
@@ -297,7 +298,9 @@ export function buildSite({ jobs, companies, index, cfg, outDir }) {
         if (!bySlug.has(j.companySlug)) bySlug.set(j.companySlug, []);
         bySlug.get(j.companySlug).push(j);
     }
-    const sorted = [...jobs].sort((a, b) => Date.parse(b.postedAt ?? 0) - Date.parse(a.postedAt ?? 0));
+    // Paid featured listings stay pinned above everything else, then newest first.
+    const byPinThenDate = (a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || Date.parse(b.postedAt ?? 0) - Date.parse(a.postedAt ?? 0);
+    const sorted = [...jobs].sort(byPinThenDate);
     const categories = [...new Set(jobs.map((j) => j.category))].sort();
     const catCount = Object.fromEntries(categories.map((c) => [c, jobs.filter((j) => j.category === c).length]));
     const remoteCount = jobs.filter((j) => parseLocation(j.location, j.workplace).remote).length;
@@ -315,7 +318,7 @@ export function buildSite({ jobs, companies, index, cfg, outDir }) {
     // ---- Home -------------------------------------------------------------------------
     const hero = `<section class="wrap"><div class="hero"><div class="lead rise"><span class="k">The job board for the business of play · Est. 2026</span>
 <h1>Who's <span class="hl">hiring</span><span class="serif">in games &amp; entertainment</span>this week.</h1>
-<p class="dek">${n(jobs.length)} open roles at ${bySlug.size} studios, publishers, streamers and media companies, pulled straight from their own career pages every week. Nothing reposted, nothing behind a paywall.</p>
+<p class="dek">${n(jobs.length)} open roles at ${bySlug.size} studios, publishers, streamers and media companies, pulled straight from their own career pages every day. Nothing reposted, nothing behind a paywall.</p>
 <form class="search" id="hform"><input id="hq" placeholder="Try animator, Riot, producer or remote" aria-label="Search jobs"><button type="submit">Search →</button></form>
 <div class="pop"><span class="k">Popular</span>${['Engineering', 'Art & Animation', 'Game & Product Design', 'Marketing & Community'].filter((c) => categories.includes(c)).map((c) => `<a href="${categoryPath(c)}">${esc(c)}</a>`).join('')}</div></div>
 <div class="ledger-stats rise"><div><span class="k">Open roles</span><b>${n(jobs.length)}</b></div><div><span class="k">Companies tracked</span><b>${bySlug.size}</b></div><div><span class="k">Posted in the last 7 days</span><b>${n(newThisWeek)}</b></div><div class="yel"><span class="k">Remote-friendly</span><b>${n(remoteCount)}</b></div></div></div></section>`;
@@ -329,16 +332,16 @@ export function buildSite({ jobs, companies, index, cfg, outDir }) {
 <script>
 const idx=fetch('/jobs-index.json').then(r=>r.json());const $=id=>document.getElementById(id);
 function e(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function row(j,i){return '<a class="row" href="'+j.p+'"><span class="no">'+String(i+1).padStart(3,'0')+'</span><span class="ti"><b>'+e(j.t)+'</b><em>'+e(j.c)+'</em></span><span class="lo">'+e(j.l)+(j.r?'<span class="rm">Remote</span>':'')+'</span><span class="ca">'+e(j.k)+'</span><span class="ag'+(j.a==='NEW'?' new':'')+'">'+e(j.a)+'</span><span class="go">→</span></a>'}
+function row(j,i){return '<a class="row'+(j.f?' fe':'')+'" href="'+j.p+'"><span class="no">'+String(i+1).padStart(3,'0')+'</span><span class="ti"><b>'+e(j.t)+(j.f?'<span class="ft">Featured</span>':'')+'</b><em>'+e(j.c)+'</em></span><span class="lo">'+e(j.l)+(j.r?'<span class="rm">Remote</span>':'')+'</span><span class="ca">'+e(j.k)+'</span><span class="ag'+(j.a==='NEW'?' new':'')+'">'+e(j.a)+'</span><span class="go">→</span></a>'}
 function render(rows){$('list').innerHTML=rows.slice(0,200).map(row).join('')||'<p class="k" style="padding:30px 0">No matching jobs. Try a broader search.</p>';$('count').textContent=rows.length.toLocaleString('en-US')+' roles';$('more').textContent=rows.length>200?'Showing 200 of '+rows.length.toLocaleString('en-US')+'. Narrow your search.':'Showing all '+rows.length.toLocaleString('en-US')}
 async function run(){const all=await idx;const q=$('q').value.toLowerCase().trim(),c=$('cat').value,s=$('sec').value,r=$('rem').value;render(all.filter(j=>(!q||(j.t+' '+j.c+' '+j.l).toLowerCase().includes(q))&&(!c||j.k===c)&&(!s||j.s===s)&&(!r||j.r)))}
 ['q','cat','sec','rem'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',run));
 $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').value.trim();if(/^remote$/i.test(v)){$('rem').value='1';$('q').value=''}else $('q').value=v;run();$('jobs').scrollIntoView({behavior:'smooth'})});
 </script>`;
-    write('/', layout({ cfg, title: 'Games & Entertainment Jobs: Studios, Publishers, Streamers | Hit Margin Jobs', description: `${jobs.length} open jobs at ${bySlug.size} game studios and entertainment companies, from their own career pages. Updated weekly.`, path: '/', body: homeBody, hero, ticker }));
+    write('/', layout({ cfg, title: 'Games & Entertainment Jobs: Studios, Publishers, Streamers | Hit Margin Jobs', description: `${jobs.length} open jobs at ${bySlug.size} game studios and entertainment companies, from their own career pages. Updated daily.`, path: '/', body: homeBody, hero, ticker }));
     writeFileSync(`${outDir}/jobs-index.json`, JSON.stringify(sorted.map((j) => {
         const loc = parseLocation(j.location, j.workplace);
-        return { t: j.title, c: j.company, l: j.location, k: j.category, s: j.sector, r: loc.remote ? 1 : 0, a: ageShort(j.postedAt), p: base + jobPath(j) };
+        return { t: j.title, c: j.company, l: j.location, k: j.category, s: j.sector, r: loc.remote ? 1 : 0, a: ageShort(j.postedAt), p: base + jobPath(j), ...(j.featured ? { f: 1 } : {}) };
     })));
 
     // ---- Job pages --------------------------------------------------------------------
@@ -374,12 +377,12 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
         const change = r && r.net != null ? `<b class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net} vs last week</b>` : '<b>Baseline week</b>';
         const hero = `<section class="wrap"><div class="ph rise"><span class="k">${c.sector === 'games' ? 'Games' : 'Entertainment'} · <a href="https://${esc(c.companySite)}" rel="nofollow noopener" style="text-decoration:underline">${esc(c.companySite)}</a></span><h1>${esc(c.company)} <span class="serif">is hiring</span></h1></div>
 <div class="facts"><div><span class="k">Open roles</span><b>${list.length}</b></div><div><span class="k">Week change</span>${change}</div><div><span class="k">Remote-friendly</span><b>${remote}</b></div><div><span class="k">Biggest department</span><b>${esc(cats[0]?.[0] ?? '')}</b></div></div></section>`;
-        const body = `<div class="cols"><section class="left"><div class="sec"><h2>Open <em>roles</em></h2><span class="k">${list.length} listed</span></div><div class="rows">${[...list].sort((a, b) => Date.parse(b.postedAt ?? 0) - Date.parse(a.postedAt ?? 0)).map((j, i) => jobRow(j, i + 1)).join('')}</div></section>
+        const body = `<div class="cols"><section class="left"><div class="sec"><h2>Open <em>roles</em></h2><span class="k">${list.length} listed</span></div><div class="rows">${[...list].sort(byPinThenDate).map((j, i) => jobRow(j, i + 1)).join('')}</div></section>
 <aside>${sheetBox(cfg)}<div class="box"><div class="hd k"><span>By department</span><span>${cats.length}</span></div><div class="bd leader">${cats.map(([k, cnt]) => `<a href="${categoryPath(k)}">${esc(k)}<span>${cnt}</span></a>`).join('')}</div></div></aside></div>`;
-        write(companyPath(slug), layout({ cfg, title: `${c.company} Jobs (${list.length} open roles) | Hit Margin Jobs`, description: `${list.length} open jobs at ${c.company}, updated weekly from ${c.company}'s career page. ${cats.slice(0, 3).map(([k, cnt]) => `${k}: ${cnt}`).join(', ')}.`, path: companyPath(slug), body, hero, ticker }));
+        write(companyPath(slug), layout({ cfg, title: `${c.company} Jobs (${list.length} open roles) | Hit Margin Jobs`, description: `${list.length} open jobs at ${c.company}, updated daily from ${c.company}'s career page. ${cats.slice(0, 3).map(([k, cnt]) => `${k}: ${cnt}`).join(', ')}.`, path: companyPath(slug), body, hero, ticker }));
     }
     const companyRows = topCompanies.map(([slug, list], i) => { const r = rowBySlug[slug]; return `<tr><td><span class="no">${String(i + 1).padStart(2, '0')}</span></td><td><a href="${companyPath(slug)}"><b>${esc(list[0].company)}</b></a></td><td class="k">${list[0].sector === 'games' ? 'Games' : 'Entertainment'}</td><td style="width:32%"><span class="bar" style="width:${Math.max(4, Math.round((list.length / maxOpen) * 100))}%"></span></td><td class="n">${list.length}</td><td class="n">${r?.net == null ? '–' : `<span class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net}</span>`}</td></tr>`; }).join('');
-    write('/companies/', layout({ cfg, title: 'Game Studios & Entertainment Companies Hiring Now | Hit Margin Jobs', description: `${bySlug.size} games and entertainment companies and their open roles, updated weekly.`, path: '/companies/', ticker,
+    write('/companies/', layout({ cfg, title: 'Game Studios & Entertainment Companies Hiring Now | Hit Margin Jobs', description: `${bySlug.size} games and entertainment companies and their open roles, updated daily.`, path: '/companies/', ticker,
         hero: `<section class="wrap"><div class="ph rise"><span class="k">Directory · ${bySlug.size} companies</span><h1>Who's <span class="serif">on the</span> board</h1><p>Every studio, publisher, streamer and media company we track, ranked by open roles.</p></div></section>`,
         body: `<table><thead><tr><th>#</th><th>Company</th><th>Sector</th><th>Share of roles</th><th class="n">Open</th><th class="n">Week</th></tr></thead><tbody>${companyRows}</tbody></table>` }));
 
@@ -387,7 +390,7 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
     for (const cat of categories) {
         const list = sorted.filter((j) => j.category === cat);
         const comps = new Set(list.map((j) => j.companySlug)).size;
-        write(categoryPath(cat), layout({ cfg, title: `${cat} Jobs in Games & Entertainment (${list.length}) | Hit Margin Jobs`, description: `${list.length} ${cat.toLowerCase()} jobs at game studios and entertainment companies, updated weekly.`, path: categoryPath(cat), ticker,
+        write(categoryPath(cat), layout({ cfg, title: `${cat} Jobs in Games & Entertainment (${list.length}) | Hit Margin Jobs`, description: `${list.length} ${cat.toLowerCase()} jobs at game studios and entertainment companies, updated daily.`, path: categoryPath(cat), ticker,
             hero: `<section class="wrap"><div class="ph rise"><span class="k">Department · ${list.length} roles at ${comps} companies</span><h1>${esc(cat)}</h1></div></section>`,
             body: `<div class="cols"><section class="left"><div class="rows">${list.map((j, i) => jobRow(j, i + 1)).join('')}</div></section><aside>${sheetBox(cfg)}${catBox}</aside></div>` }));
     }
@@ -425,7 +428,11 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
         hero: `<section class="wrap"><div class="ph rise"><span class="k">For employers</span><h1>$${cfg.featuredJobPriceUsd} <span class="serif">for</span> 30 days</h1><p>Your listing already appears here for free if it's on your company's public career page. Featuring it puts it first.</p></div></section>`,
         body: `<div class="issue" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>01</b><h3>Top of the board</h3><p>Pinned above every other listing on the home page and its department page for 30 days, with a Featured tag.</p></div>
 <div><b>02</b><h3>In the newsletter</h3><p>Included in the "Jobs worth a look" section of Hit Margin Weekly.</p></div>
-<div><b>03</b><h3>On Google Jobs</h3><p>Marked up with JobPosting data so it can show in Google's job search.</p></div></div><div class="btns" style="margin-top:30px">${buy}</div>` }));
+<div><b>03</b><h3>Applicants go to you</h3><p>Every Apply button links straight to your own careers page. No applicant tracking on our side, no extra fees.</p></div></div>
+<div class="sec" style="margin-top:44px"><h2>How <em>it works</em></h2><span class="k">Three steps</span></div>
+<div class="issue" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>01</b><h3>Pay by card</h3><p>Secure Stripe checkout. Paste the link to the job on your careers page and its title.</p></div>
+<div><b>02</b><h3>Live within a day</h3><p>The listing is pinned and tagged Featured within one business day.</p></div>
+<div><b>03</b><h3>30 days, no renewal</h3><p>It's a one-time charge. After 30 days the listing drops back into the normal order.</p></div></div><div class="btns" style="margin-top:30px">${buy}</div>` }));
 
     // ---- Assets + SEO plumbing --------------------------------------------------------
     writeFileSync(`${outDir}/styles.css`, CSS);

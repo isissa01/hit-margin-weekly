@@ -132,7 +132,7 @@ export function hiringSection(index, siteUrl) {
 /** Pick recent jobs from different companies and categories. */
 export function featuredJobs(jobs, n, siteUrl, sponsored = []) {
     const weekAgo = Date.now() - 10 * 864e5;
-    const recent = jobs.filter((j) => j.postedAt && Date.parse(j.postedAt) >= weekAgo && j.category !== 'Other')
+    const recent = jobs.filter((j) => !j.featured && j.postedAt && Date.parse(j.postedAt) >= weekAgo && j.category !== 'Other')
         .sort((a, b) => Date.parse(b.postedAt) - Date.parse(a.postedAt));
     const picked = [];
     const usedCompanies = new Set();
@@ -145,7 +145,8 @@ export function featuredJobs(jobs, n, siteUrl, sponsored = []) {
             picked.push(j); usedCompanies.add(j.companySlug); usedCats.add(j.category);
         }
     }
-    return [...sponsored, ...picked].slice(0, n).map((j) => ({
+    // Paid listings always run, even if that pushes the list past n.
+    return [...sponsored, ...picked].slice(0, Math.max(n, sponsored.length)).map((j) => ({
         title: j.title, company: j.company, location: j.location, category: j.category,
         link: url(siteUrl, jobPath(j)), sponsored: sponsored.includes(j),
     }));

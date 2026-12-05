@@ -2,7 +2,8 @@ name: Weekly pipeline
 
 on:
   schedule:
-    - cron: '0 13 * * 2' # Tuesdays 13:00 UTC (9 AM ET)
+    - cron: '0 13 * * 2' # Tuesdays 13:00 UTC (9 AM ET): full run, hiring index + newsletter draft
+    - cron: '0 14 * * *' # Daily 14:00 UTC: refresh jobs + paid featured listings, site only
   workflow_dispatch:
     inputs:
       draft:
@@ -25,6 +26,9 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      # Weekly = the Tuesday cron or a manual run with "draft" ticked. Everything else is a site-only refresh.
+      WEEKLY: ${{ (github.event_name == 'schedule' && github.event.schedule == '0 13 * * 2') || (github.event_name == 'workflow_dispatch' && inputs.draft) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -32,38 +36,45 @@ jobs:
         with:
           node-version: 22
 
-      - name: Fetch jobs (writes snapshots + hiring index)
-        run: node scripts/fetch-jobs.mjs
+      - name: Fetch jobs (weekly also writes snapshots + hiring index)
+        run: node scripts/fetch-jobs.mjs ${{ env.WEEKLY != 'true' && '--no-index' || '' }}
+
+      - name: Sync paid featured listings from Stripe
+        continue-on-error: true
+        run: node scripts/sync-featured.mjs
+        env:
+          STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
 
       - name: Fetch news
+        if: env.WEEKLY == 'true'
         run: node scripts/fetch-news.mjs
 
       - name: Build site
         run: node scripts/build-site.mjs
 
       - name: Draft issue (Kit draft, no send)
-        if: github.event_name == 'schedule' || inputs.draft
+        if: env.WEEKLY == 'true'
         run: node scripts/draft-issue.mjs
         env:
           KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
       - name: Upload issue for review
-        if: github.event_name == 'schedule' || inputs.draft
+        if: env.WEEKLY == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: issue-draft
           path: output/issues/
           if-no-files-found: error
 
-      - name: Commit hiring index and snapshots
+      - name: Commit data
         continue-on-error: true
         run: |
           git pull --rebase --autostash origin main || true
           git config user.name "hit-margin-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/snapshots data/hiring-index.json
-          git diff --staged --quiet || git commit -m "Weekly data: $(date -u +%F)"
+          git add data/snapshots data/hiring-index.json data/featured.json
+          git diff --staged --quiet || git commit -m "Data: $(date -u +%F)"
           git push
 
       - uses: actions/configure-pages@v5
