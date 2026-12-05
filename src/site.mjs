@@ -70,6 +70,13 @@ aside{position:sticky;top:16px;display:flex;flex-direction:column;gap:18px}aside
 .signup{background:var(--night);color:#f5efe6;border-radius:var(--r);padding:24px;position:relative;overflow:hidden}
 .signup:before{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(232,163,23,.35),transparent 70%)}
 .signup b{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:600;display:block;position:relative}.signup p{color:#bdb4a7;font-size:14px;position:relative}
+.sub{position:relative;display:flex;gap:8px;flex-wrap:wrap}.sub input{flex:1 1 180px;min-width:0;padding:11px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font:inherit;outline:none}
+.sub input::placeholder{color:#8f877b}.sub input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,163,23,.2)}
+.signup .fine,.fine{position:relative;font-size:12.5px;color:#8f877b;margin:10px 0 0}
+.card .sub input{background:#fff;color:var(--ink);border-color:var(--line)}.card .sub input::placeholder{color:#a39b90}
+.sub.big input{font-size:16px;padding:14px 16px}.sub.big .btn{padding:14px 24px}
+.hero .fine{font-size:13px;color:#8f877b;margin:12px 0 0}.hero .sub{max-width:580px}
+.center{max-width:620px;margin:20px auto;text-align:center}.center .btns{justify-content:center}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);font-size:14.5px}
 th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}tbody tr:hover{background:#fbf8f3}td a{font-weight:500}td a:hover{color:#9a6a00}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
@@ -89,7 +96,7 @@ const avatar = (name) => `<div class="av" style="--h:${hue(name)}">${esc(String(
 function layout({ cfg, title, description, path, body, jsonLd, hero = '' }) {
     const canonical = url(cfg.siteUrl, path);
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonical)}">
+<title>${esc(title)}</title>${/\/(thanks|welcome|404)\.html$/.test(path) ? '<meta name="robots" content="noindex">' : ''}<meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonical)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap">
@@ -102,9 +109,16 @@ function layout({ cfg, title, description, path, body, jsonLd, hero = '' }) {
 </body></html>`;
 }
 
+// Native Kit form: posts straight to Kit, which redirects to /thanks.html (set in the Kit form settings).
+function subscribeForm(cfg, { big = false } = {}) {
+    if (!cfg.kitFormId) return '<a class="btn gold" href="/newsletter.html">Get it free →</a>';
+    return `<form class="sub${big ? ' big' : ''}" action="https://app.kit.com/forms/${cfg.kitFormId}/subscriptions" method="post">
+<input type="email" name="email_address" placeholder="you@email.com" aria-label="Email address" required autocomplete="email"><button class="btn gold" type="submit">Subscribe</button></form>
+<p class="fine">Free, one email a week. Unsubscribe in one click.</p>`;
+}
+
 function signupBox(cfg) {
-    const href = cfg.kitSubscribeFormUrl || '/newsletter.html';
-    return `<div class="signup"><b>Hit Margin Weekly</b><p>${esc(cfg.tagline)} Plus who's hiring and who's cutting, from this board's data.</p><a class="btn gold" href="${esc(href)}">Get it free →</a></div>`;
+    return `<div class="signup"><b>Hit Margin Weekly</b><p>${esc(cfg.tagline)} Plus who's hiring and who's cutting, from this board's data.</p>${subscribeForm(cfg)}</div>`;
 }
 
 function jobRow(j, cfg) {
@@ -271,12 +285,22 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
     write('/hiring-index.html', layout({ cfg, title: 'Games & Entertainment Hiring Index: Who Is Hiring and Who Is Cutting | Hit Margin', description: 'Weekly count of open roles at game studios and entertainment companies, with week-over-week changes.', path: '/hiring-index.html', body: idxBody }));
 
     // ---- Newsletter + post a job ------------------------------------------------------
-    const subscribe = cfg.kitSubscribeFormUrl
-        ? `<a class="btn gold" href="${esc(cfg.kitSubscribeFormUrl)}">Subscribe free →</a>`
-        : '<p class="meta"><i>Signup form goes live with the first issue.</i></p>';
-    write('/newsletter.html', layout({ cfg, title: 'Hit Margin Weekly: The Business of Games & Entertainment Newsletter', description: cfg.tagline, path: '/newsletter.html', body: `<div class="page-h"><span class="eyebrow">Free newsletter</span><h1>Hit Margin Weekly</h1><p>${esc(cfg.tagline)}</p></div><div class="card prose">
-<ul><li><b>The money this week:</b> the deals, layoffs, earnings and box office numbers that matter, explained plainly, with a source on every figure.</li><li><b>Who's hiring, who's pulling back:</b> our own week-over-week count of open roles at ${bySlug.size} studios and media companies.</li><li><b>Jobs worth a look:</b> fresh roles from this board.</li></ul>
-<p>Free, every week, five minutes. From the team behind the Hit Margin YouTube channel.</p>${subscribe}</div>` }));
+    const nlHero = `<div class="hero" style="grid-template-columns:1.3fr 1fr"><div><span class="eyebrow">Free · Every Tuesday</span><h1>The money behind games, movies <em>and the studios that make them.</em></h1>
+<p>Who got paid, who got cut and who's hiring, in five minutes. Every figure links to its source.</p>${subscribeForm(cfg, { big: true })}</div>
+<div class="stats"><div><b>6</b><span>Business stories</span></div><div><b>${n(jobs.length)}</b><span>Roles tracked</span></div><div><b>${bySlug.size}</b><span>Companies indexed</span></div><div><b>5 min</b><span>To read</span></div></div></div>`;
+    write('/newsletter.html', layout({ cfg, title: 'Hit Margin Weekly: The Business of Games & Entertainment Newsletter', description: cfg.tagline, path: '/newsletter.html', hero: nlHero, body: `<div class="grid2"><div class="card prose"><h2>What's in each issue</h2>
+<p><b>The money this week.</b> Six deals, layoffs, earnings reports and box office results, each in two or three plain sentences with the source linked.</p>
+<p><b>The big number.</b> One figure from the week and who it lands on.</p>
+<p><b>Who's hiring, who's pulling back.</b> Our own week-over-week count of open roles at ${bySlug.size} studios and media companies, from the data behind this job board.</p>
+<p><b>Jobs worth a look.</b> Six fresh roles from the board, across companies and disciplines.</p>
+<p style="margin-bottom:0">Written by <a style="text-decoration:underline" href="${esc(cfg.youtubeChannelUrl)}" rel="noopener">Hit Margin</a>, the YouTube channel about who actually gets paid when a game or movie hits.</p></div>
+<aside><div class="signup"><b>Get the next issue</b><p>It goes out Tuesday morning.</p>${subscribeForm(cfg)}</div></aside></div>` }));
+    write('/thanks.html', layout({ cfg, title: 'Check your inbox | Hit Margin Weekly', description: 'Confirm your subscription to Hit Margin Weekly.', path: '/thanks.html', body: `<div class="card center" style="padding:44px 32px"><span class="eyebrow" style="color:#9a6a00">One more step</span><h1 style="font-size:36px;margin:0 0 12px">Check your inbox</h1>
+<p class="meta" style="font-size:16px">We sent you a confirmation email from Hit Margin. Click the button in it and you're subscribed. If it isn't there in a minute, check Promotions or Spam.</p>
+<div class="btns" style="margin-top:22px"><a class="btn" href="/">Browse jobs while you wait</a></div></div>` }));
+    write('/welcome.html', layout({ cfg, title: "You're subscribed | Hit Margin Weekly", description: 'Welcome to Hit Margin Weekly.', path: '/welcome.html', body: `<div class="card center" style="padding:44px 32px"><span class="eyebrow" style="color:#9a6a00">Confirmed</span><h1 style="font-size:36px;margin:0 0 12px">You're in</h1>
+<p class="meta" style="font-size:16px">The next issue lands Tuesday morning. Add our address to your contacts so it doesn't end up in Promotions.</p>
+<div class="btns" style="margin-top:22px"><a class="btn gold" href="/">Browse ${n(jobs.length)} jobs</a><a class="btn" href="/hiring-index.html">See the hiring index</a><a class="btn" href="${esc(cfg.youtubeChannelUrl)}" rel="noopener">Watch Hit Margin</a></div></div>` }));
     const buy = cfg.postAJobUrl ? `<a class="btn" href="${esc(cfg.postAJobUrl)}">Feature a job for $${cfg.featuredJobPriceUsd}</a>` : '<p class="meta"><i>Checkout link coming soon.</i></p>';
     write('/post-a-job.html', layout({ cfg, title: 'Post a Job to Game & Entertainment Talent | Hit Margin Jobs', description: `Feature your games or entertainment job at the top of Hit Margin Jobs and in Hit Margin Weekly for $${cfg.featuredJobPriceUsd}.`, path: '/post-a-job.html', body: `<div class="page-h"><span class="eyebrow">For employers</span><h1>Feature a job</h1></div><div class="card prose">
 <p>Your listing already appears here for free if it's on your company's public career page. Featuring it gets it seen first:</p>
@@ -286,7 +310,7 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
     // ---- SEO plumbing -----------------------------------------------------------------
     writeFileSync(`${outDir}/styles.css`, CSS);
     writeFileSync(`${outDir}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${url(cfg.siteUrl, '/sitemap.xml')}\n`);
-    writeFileSync(`${outDir}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${esc(url(cfg.siteUrl, p))}</loc><lastmod>${index.date}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+    writeFileSync(`${outDir}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => !/\/(thanks|welcome|404)\.html$/.test(p)).map((p) => `<url><loc>${esc(url(cfg.siteUrl, p))}</loc><lastmod>${index.date}</lastmod></url>`).join('\n')}\n</urlset>\n`);
     write('/404.html', layout({ cfg, title: 'Job not found | Hit Margin Jobs', description: 'This job is no longer listed.', path: '/404.html', body: '<div class="card"><h1 style="margin-top:0">This job is gone</h1><p>It was filled or taken down by the employer. <a href="/">Browse open roles →</a></p></div>' }));
     return { pages: pages.length, withMarkup, jobs: jobs.length };
 }

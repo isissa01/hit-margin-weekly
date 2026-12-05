@@ -3,7 +3,12 @@ name: Weekly pipeline
 on:
   schedule:
     - cron: '0 13 * * 2' # Tuesdays 13:00 UTC (9 AM ET)
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: 'Create the newsletter draft in Kit (untick to only refresh the site)'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -37,12 +42,14 @@ jobs:
         run: node scripts/build-site.mjs
 
       - name: Draft issue (Kit draft, no send)
+        if: github.event_name == 'schedule' || inputs.draft
         run: node scripts/draft-issue.mjs
         env:
           KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
       - name: Upload issue for review
+        if: github.event_name == 'schedule' || inputs.draft
         uses: actions/upload-artifact@v4
         with:
           name: issue-draft

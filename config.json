@@ -7,7 +7,8 @@
     "youtubeChannelId": "UCUPgIKR1lHKYf-bbEXzjbgA",
     "youtubeNote": "Newest video is pulled automatically from the channel's public RSS feed at draft time.",
     "latestVideo": { "title": "", "url": "", "oneLiner": "" },
-    "kitSubscribeFormUrl": "",
+    "kitFormId": 10289113,
+    "kitSubscribeFormUrl": "https://hit-margin.kit.com/fb41f3d7e5",
     "postAJobUrl": "",
     "featuredJobPriceUsd": 99,
     "issue": {
