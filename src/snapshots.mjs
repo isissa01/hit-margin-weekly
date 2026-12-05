@@ -48,6 +48,7 @@ export function hiringIndex(current, prev, companies) {
     return {
         baseline: !prev,
         totalOpen: current.length,
+        companiesTracked: companies.length,
         prevTotalOpen: prev ? prev.length : null,
         added: prev ? current.filter((j) => !prevIds.has(j.id)).length : null,
         closed: prev ? prev.filter((j) => !curIds.has(j.id)).length : null,

@@ -86,7 +86,7 @@ export function hiringSection(index, siteUrl) {
         const top = [...index.rows].sort((a, b) => b.open - a.open).slice(0, 5);
         return {
             title: "Who's hiring",
-            lead: `We now track ${fmt(index.totalOpen)} open roles at ${index.rows.length} games and entertainment companies, straight from their own career pages. Next week this becomes a week-over-week index: who added roles, who quietly pulled them.`,
+            lead: `We now track ${fmt(index.totalOpen)} open roles at ${index.companiesTracked ?? index.rows.length} games and entertainment companies, straight from their own career pages. Next week this becomes a week-over-week index: who added roles, who quietly pulled them.`,
             rows: top.map((r) => ({ company: r.company, text: `${fmt(r.open)} open roles`, link: url(siteUrl, companyPath(r.companySlug)) })),
             categories: index.categories.slice(0, 4).map(([k, n]) => `${k}: ${fmt(n)}`),
         };
@@ -95,7 +95,7 @@ export function hiringSection(index, siteUrl) {
     const shrinking = [...index.rows].filter((r) => r.net < 0).sort((a, b) => a.net - b.net).slice(0, 3);
     return {
         title: "Who's hiring, who's pulling back",
-        lead: `${fmt(index.totalOpen)} open roles this week across ${index.rows.length} companies (${index.totalOpen >= index.prevTotalOpen ? '+' : ''}${fmt(index.totalOpen - index.prevTotalOpen)} vs. last week). ${fmt(index.added)} new postings, ${fmt(index.closed)} taken down.`,
+        lead: `${fmt(index.totalOpen)} open roles this week across ${index.companiesTracked ?? index.rows.length} companies (${index.totalOpen >= index.prevTotalOpen ? '+' : ''}${fmt(index.totalOpen - index.prevTotalOpen)} vs. last week). ${fmt(index.added)} new postings, ${fmt(index.closed)} taken down.`,
         rows: [
             ...growing.map((r) => ({ company: r.company, text: `+${r.net} roles (now ${r.open})${r.newTitles[0] ? `, incl. ${r.newTitles[0]}` : ''}`, link: url(siteUrl, companyPath(r.companySlug)) })),
             ...shrinking.map((r) => ({ company: r.company, text: `${r.net} roles (now ${r.open})`, link: url(siteUrl, companyPath(r.companySlug)) })),
