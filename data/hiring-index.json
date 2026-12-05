@@ -1,6 +1,6 @@
 {
   "baseline": true,
-  "totalOpen": 2506,
+  "totalOpen": 2505,
   "companiesTracked": 48,
   "prevTotalOpen": null,
   "added": null,
@@ -98,7 +98,7 @@
     },
     {
       "companySlug": "roku",
-      "open": 86,
+      "open": 85,
       "prevOpen": null,
       "added": 0,
       "closed": 0,
@@ -526,7 +526,7 @@
     ],
     [
       "Writing & Narrative",
-      22
+      21
     ],
     [
       "Localization",
