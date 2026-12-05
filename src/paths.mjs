@@ -9,4 +9,5 @@ export function jobSlug(job) {
 export const jobPath = (job) => `/jobs/${jobSlug(job)}.html`;
 export const companyPath = (slug) => `/companies/${slug}.html`;
 export const categoryPath = (cat) => `/categories/${slugify(cat)}.html`;
+export const toolsPath = (cat) => (cat ? `/tools/${slugify(cat)}.html` : '/tools/');
 export const url = (siteUrl, path) => `${siteUrl.replace(/\/$/, '')}${path}`;

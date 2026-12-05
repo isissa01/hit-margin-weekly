@@ -4,6 +4,7 @@
     "siteUrl": "https://thehitmargin.com",
     "siteUrlNote": "Every link in the site and newsletter is built from this value. DNS at Namecheap points to GitHub Pages.",
     "youtubeChannelUrl": "https://www.youtube.com/@HitMargin",
+    "youtubeSubscribeUrl": "https://www.youtube.com/@HitMargin?sub_confirmation=1",
     "youtubeChannelId": "UCUPgIKR1lHKYf-bbEXzjbgA",
     "youtubeNote": "Newest video is pulled automatically from the channel's public RSS feed at draft time.",
     "latestVideo": { "title": "", "url": "", "oneLiner": "" },
@@ -12,6 +13,8 @@
     "postAJobUrl": "https://buy.stripe.com/4gM28q45g3Q9a1G35bbwk00",
     "stripePaymentLinkId": "plink_1UjOvVCfz0LuOl1H97JoxVoN",
     "featuredJobPriceUsd": 99,
+    "affiliatesNote": "Tool id (see src/tools.mjs) -> affiliate URL for the /tools/ pages. Empty or missing = link the official site with rel=noopener. A filled URL is rendered with rel=\"sponsored nofollow noopener\". Rankings never depend on this list.",
+    "affiliates": {},
     "issue": {
         "maxStories": 6,
         "featuredJobs": 6,

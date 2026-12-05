@@ -170,6 +170,7 @@ export function renderMarkdown(issue, cfg) {
     L.push('## Jobs worth a look', '', ...issue.jobs.map((j) => `- [${j.title}](${j.link}) at **${j.company}** (${j.location})${j.sponsored ? ' *Featured*' : ''}`), '');
     L.push(`[See all ${issue.totalJobs.toLocaleString('en-US')} open roles](${cfg.siteUrl})`, '');
     if (cfg.postAJobUrl) L.push(`Hiring? [Feature your job here for $${cfg.featuredJobPriceUsd}](${cfg.postAJobUrl}).`, '');
+    if (cfg.youtubeSubscribeUrl) L.push(`Hit Margin is also a YouTube channel about who gets paid when a game or movie hits. [Subscribe on YouTube](${cfg.youtubeSubscribeUrl}).`, '');
     return L.join('\n');
 }
 
@@ -205,6 +206,7 @@ export function renderEmailHtml(issue, cfg) {
         ...issue.jobs.map((j) => `<li style="${S.p}"><a style="${S.a}" href="${esc(j.link)}">${esc(j.title)}</a> at <b>${esc(j.company)}</b> <span style="color:#64748b">(${esc(j.location)})</span>${j.sponsored ? ' <b style="color:#16a34a">Featured</b>' : ''}</li>`), '</ul>',
         `<p style="${S.p}"><a style="${S.a}" href="${esc(cfg.siteUrl)}"><b>See all ${issue.totalJobs.toLocaleString('en-US')} open roles →</b></a></p>`);
     if (cfg.postAJobUrl) H.push(`<p style="${S.small}">Hiring? <a style="${S.a}" href="${esc(cfg.postAJobUrl)}">Feature your job here for $${cfg.featuredJobPriceUsd}</a>.</p>`);
+    if (cfg.youtubeSubscribeUrl) H.push(`<p style="${S.small}">Hit Margin is also a YouTube channel about who gets paid when a game or movie hits. <a style="${S.a}" href="${esc(cfg.youtubeSubscribeUrl)}"><b>Subscribe on YouTube</b></a>.</p>`);
     const masthead = `<p style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#9a6a00;font-weight:700;margin:0 0 18px">Hit Margin Weekly</p>`;
     return `<div style="max-width:620px;margin:0 auto;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif">${masthead}${H.join('\n')}</div>`;
 }

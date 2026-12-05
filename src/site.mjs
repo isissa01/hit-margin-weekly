@@ -4,9 +4,10 @@
 import { mkdirSync, writeFileSync, rmSync, existsSync, copyFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { jobPath, companyPath, categoryPath, url } from './paths.mjs';
+import { jobPath, companyPath, categoryPath, toolsPath, url } from './paths.mjs';
 import { parseLocation } from './location.mjs';
 import { plainText, slugify } from './ats.mjs';
+import { TOOLS, KIND_LABEL, computeToolStats } from './tools.mjs';
 
 const ASSETS = fileURLToPath(new URL('../assets/site', import.meta.url));
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -153,6 +154,10 @@ th{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color
 td{font-size:15px}td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}td .no{font:500 12px var(--mono);color:var(--mute)}
 tbody tr:hover{background:var(--ink);color:var(--paper)}tbody tr:hover .no{color:var(--sig)}tbody tr:hover .up,tbody tr:hover .down{color:var(--sig)}
 td .bar{display:inline-block;height:9px;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 8px);vertical-align:middle}
+td a.tool{font-weight:600;text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:3px;text-underline-offset:2px}
+td a.see{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}td a.see:hover{color:var(--sig)}
+.disc{margin:22px 0 6px;color:var(--mute);text-transform:none;letter-spacing:.02em;line-height:1.5}
+.method{max-width:760px;font-size:15px;color:var(--ink2)}.method p{margin:12px 0}
 
 /* newsletter hero */
 .nlhero{background:var(--sig);border-bottom:2px solid var(--ink)}
@@ -197,12 +202,12 @@ function layout({ cfg, title, description, path, body, jsonLd, hero = '', ticker
 </head><body>
 <div class="strip k"><div class="wrap"><span>${today} · <b>Refreshed daily</b> from studio career pages</span><a href="/newsletter.html">Hit Margin Weekly, free every Tuesday →</a></div></div>
 <header class="mast"><div class="wrap"><a class="brand" href="/" aria-label="Hit Margin Jobs home">${MARK()}<span><b>Hit Margin</b><small class="k">Jobs · Games &amp; Entertainment</small></span></a>
-<nav class="main k"><a class="nl" href="/"><i>01</i>Jobs</a><a class="nl" href="/companies/"><i>02</i>Companies</a><a class="nl" href="/hiring-index.html"><i>03</i>Hiring index</a><a class="nl" href="/newsletter.html"><i>04</i>Newsletter</a><a class="btn sm" href="/post-a-job.html">Post a job</a></nav></div></header>
+<nav class="main k"><a class="nl" href="/"><i>01</i>Jobs</a><a class="nl" href="/companies/"><i>02</i>Companies</a><a class="nl" href="/hiring-index.html"><i>03</i>Hiring index</a><a class="nl" href="/tools/"><i>04</i>Tools</a><a class="nl" href="/newsletter.html"><i>05</i>Newsletter</a><a class="btn sm" href="/post-a-job.html">Post a job</a></nav></div></header>
 ${ticker}${hero}
 <main><div class="wrap">${body}</div></main>
 <footer><div class="wrap"><div class="cols3"><div><h4 class="k">About the board</h4><p>Hit Margin Jobs lists openings published on games and entertainment companies' own career pages, refreshed daily. We don't repost from aggregators, and you always apply on the employer's site.</p></div>
-<div><h4 class="k">Browse</h4><ul><li><a href="/">Latest jobs</a></li><li><a href="/companies/">Companies</a></li><li><a href="/hiring-index.html">Hiring index</a></li></ul></div>
-<div><h4 class="k">Hit Margin</h4><ul><li><a href="/newsletter.html">The newsletter</a></li><li><a href="${esc(cfg.youtubeChannelUrl)}" rel="noopener">YouTube channel</a></li><li><a href="/post-a-job.html">Feature a job</a></li></ul></div></div>
+<div><h4 class="k">Browse</h4><ul><li><a href="/">Latest jobs</a></li><li><a href="/companies/">Companies</a></li><li><a href="/hiring-index.html">Hiring index</a></li><li><a href="/tools/">Tools studios ask for</a></li></ul></div>
+<div><h4 class="k">Hit Margin</h4><ul><li><a href="/newsletter.html">The newsletter</a></li><li><a href="${esc(cfg.youtubeSubscribeUrl ?? cfg.youtubeChannelUrl)}" rel="noopener">Subscribe on YouTube</a></li><li><a href="/post-a-job.html">Feature a job</a></li></ul></div></div>
 <div class="giant" aria-hidden="true">Hit Margin</div></div></footer>
 </body></html>`;
 }
@@ -386,13 +391,89 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
         hero: `<section class="wrap"><div class="ph rise"><span class="k">Directory · ${bySlug.size} companies</span><h1>Who's <span class="serif">on the</span> board</h1><p>Every studio, publisher, streamer and media company we track, ranked by open roles.</p></div></section>`,
         body: `<table><thead><tr><th>#</th><th>Company</th><th>Sector</th><th>Share of roles</th><th class="n">Open</th><th class="n">Week</th></tr></thead><tbody>${companyRows}</tbody></table>` }));
 
+    // ---- Tool counts (feed the category asides and the /tools/ pages) -------------------
+    const toolStats = computeToolStats(jobs, { minMentions: 3 });
+    const toolCats = categories
+        .filter((c) => c !== 'Other')
+        .filter((c) => toolStats.byCategory[c].total >= 25 && toolStats.byCategory[c].tools.length >= 5)
+        .sort((a, b) => toolStats.byCategory[b].total - toolStats.byCategory[a].total);
+    const toolsBox = (cat) => {
+        const s = toolStats.byCategory[cat];
+        if (!toolCats.includes(cat)) return '';
+        const top = s.tools.slice(0, 5);
+        return `<div class="box"><div class="hd k"><span>Tools this department asks for</span><span>Top 5</span></div><div class="bd"><div class="bars">${top.map((r, i) => `<a href="${toolsPath(cat)}"><span class="no">${String(i + 1).padStart(2, '0')}</span><b>${esc(r.tool.name)}</b><em>${Math.round(r.pct)}%</em><i style="--w:${Math.max(6, Math.round((r.count / top[0].count) * 100))}%"></i></a>`).join('')}</div><p style="margin:14px 0 0"><a class="btn sm paper" href="${toolsPath(cat)}">Full tools ranking →</a></p></div></div>`;
+    };
+
     // ---- Category pages ---------------------------------------------------------------
     for (const cat of categories) {
         const list = sorted.filter((j) => j.category === cat);
         const comps = new Set(list.map((j) => j.companySlug)).size;
         write(categoryPath(cat), layout({ cfg, title: `${cat} Jobs in Games & Entertainment (${list.length}) | Hit Margin Jobs`, description: `${list.length} ${cat.toLowerCase()} jobs at game studios and entertainment companies, updated daily.`, path: categoryPath(cat), ticker,
             hero: `<section class="wrap"><div class="ph rise"><span class="k">Department · ${list.length} roles at ${comps} companies</span><h1>${esc(cat)}</h1></div></section>`,
-            body: `<div class="cols"><section class="left"><div class="rows">${list.map((j, i) => jobRow(j, i + 1)).join('')}</div></section><aside>${sheetBox(cfg)}${catBox}</aside></div>` }));
+            body: `<div class="cols"><section class="left"><div class="rows">${list.map((j, i) => jobRow(j, i + 1)).join('')}</div></section><aside>${sheetBox(cfg)}${toolsBox(cat)}${catBox}</aside></div>` }));
+    }
+
+    // ---- Tools studios ask for ---------------------------------------------------------
+    // Rankings come only from posting counts. Links go to the vendor's site, or to an affiliate URL when one is set in
+    // config.json "affiliates" (then marked rel="sponsored").
+    // index.date is a plain YYYY-MM-DD; format it in UTC so a local build doesn't show the day before.
+    const dataDate = new Date(index.date || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    const dataMonth = new Date(index.date || Date.now()).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const affiliates = cfg.affiliates ?? {};
+    const toolLink = (t) => {
+        const aff = typeof affiliates[t.id] === 'string' && affiliates[t.id].trim();
+        return `<a class="tool" href="${esc(aff || t.site)}" rel="${aff ? 'sponsored nofollow noopener' : 'noopener'}" target="_blank">${esc(t.name)}</a>`;
+    };
+    const pct = (x) => (x >= 10 ? Math.round(x) : x.toFixed(1)).toString().replace(/\.0$/, '') + '%';
+    const disclosure = '<p class="k disc">Some tool links may be affiliate links. If you buy through them, Hit Margin may earn a commission at no cost to you. Rankings come only from job-posting counts and are never paid.</p>';
+    const toolTable = (rows, startRank, max, seeCell) => `<table><thead><tr><th>#</th><th>Tool</th><th>Kind</th><th>Share of postings</th><th class="n">Jobs</th><th class="n">%</th>${seeCell ? '<th></th>' : ''}</tr></thead><tbody>${rows.map((r, i) => `<tr><td><span class="no">${String(startRank + i).padStart(2, '0')}</span></td><td>${toolLink(r.tool)}</td><td class="k">${esc(KIND_LABEL[r.tool.kind] ?? r.tool.kind)}</td><td style="width:28%"><span class="bar" style="width:${Math.max(3, Math.round((r.count / max) * 100))}%"></span></td><td class="n">${n(r.count)}</td><td class="n">${pct(r.pct)}</td>${seeCell ? `<td class="n">${seeCell}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+    const method = (scope) => `<div class="sec" style="margin-top:44px"><h2>How <em>we count</em></h2><span class="k">Methodology</span></div><div class="method">
+<p>${scope} A tool counts once per posting when its name appears in the job title or description. Paragraphs a company repeats across most of its postings, like its "About us" section, are left out, so an engine maker's company blurb doesn't count as every one of its jobs asking for its engine.</p>
+<p>A mention is not a requirement. Some postings list a tool as required, some as a nice-to-have, and some name it once in passing. Tools named in fewer than 3 postings are not ranked. We match ${TOOLS.length} tools by name, so a tool we don't track, or one a posting describes without naming, isn't counted.</p>
+<p>Counts refresh with the board. Postings come from each company's own career page.</p></div>`;
+    const otherDepts = (current) => `<div class="box"><div class="hd k"><span>Tools by department</span><span>${toolCats.length}</span></div><div class="bd leader">${toolCats.filter((c) => c !== current).map((c) => `<a href="${toolsPath(c)}">${esc(c)}<span>${toolStats.byCategory[c].total}</span></a>`).join('')}<p style="margin:14px 0 0"><a class="btn sm paper" href="${toolsPath()}">All departments →</a></p></div></div>`;
+    const itemList = (name, rows) => ({ '@context': 'https://schema.org', '@type': 'ItemList', name, itemListOrder: 'https://schema.org/ItemListOrderDescending', numberOfItems: rows.length, itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.tool.name })) });
+
+    const ov = toolStats.overall;
+    const ovTop = ov.tools.slice(0, 25);
+    if (ovTop.length) {
+        const deptRows = toolCats.map((c) => {
+            const s = toolStats.byCategory[c];
+            return `<tr><td><a href="${toolsPath(c)}"><b>${esc(c)}</b></a></td><td class="n">${n(s.total)}</td><td>${s.tools.slice(0, 3).map((r) => `${esc(r.tool.name)} <span class="k">${pct(r.pct)}</span>`).join(' · ')}</td><td class="n"><a class="see" href="${toolsPath(c)}">Top ${Math.min(10, s.tools.length)} →</a></td></tr>`;
+        }).join('');
+        write(toolsPath(), layout({ cfg, ticker,
+            title: `Top Tools Game & Entertainment Studios Ask For (${dataMonth} data) | Hit Margin`,
+            description: `The software, engines and languages named most often in ${n(ov.total)} open job postings at ${ov.companies} game studios and entertainment companies: ${ovTop.slice(0, 4).map((r) => r.tool.name).join(', ')} and more. Counted ${dataDate}.`,
+            path: toolsPath(),
+            jsonLd: itemList('Tools named most often in games and entertainment job postings', ovTop),
+            hero: `<section class="wrap"><div class="ph rise"><span class="k">Tools index · Counted ${esc(dataDate)}</span><h1>The tools <span class="serif">studios</span> ask for</h1><p>Which software, engines and languages show up in ${n(ov.total)} open job descriptions at ${ov.companies} games and entertainment companies. ${esc(ovTop[0].tool.name)} is named most, in ${pct(ovTop[0].pct)} of postings.</p></div>
+<div class="facts"><div><span class="k">Postings counted</span><b>${n(ov.total)}</b></div><div><span class="k">Companies</span><b>${ov.companies}</b></div><div><span class="k">Tools tracked</span><b>${TOOLS.length}</b></div><div><span class="k">Named in 3+ postings</span><b>${ov.tools.length}</b></div></div></section>`,
+            body: `${disclosure}<div class="sec"><h2>Top <em>${ovTop.length}</em> overall</h2><span class="k">Share of ${n(ov.total)} postings</span></div>
+${toolTable(ovTop, 1, ovTop[0].count)}
+<div class="sec" style="margin-top:44px"><h2>By <em>department</em></h2><span class="k">${toolCats.length} departments</span></div>
+<table><thead><tr><th>Department</th><th class="n">Postings</th><th>Most named</th><th></th></tr></thead><tbody>${deptRows}</tbody></table>
+${method(`Counted from ${n(ov.total)} open job descriptions at ${ov.companies} companies on ${esc(dataDate)}. Department pages are built for departments with at least 25 open postings and at least 5 ranked tools.`)}` }));
+    }
+
+    for (const cat of toolCats) {
+        const s = toolStats.byCategory[cat];
+        const topN = Math.min(10, s.tools.length);
+        const top = s.tools.slice(0, topN);
+        const more = s.tools.slice(10, 20);
+        const see = ''; // one "Browse jobs" button below the tables instead of a repeated per-row link
+        write(toolsPath(cat), layout({ cfg, ticker,
+            title: `Top ${topN} Tools ${cat} Jobs Ask For (${dataMonth} data) | Hit Margin`,
+            description: `The ${topN} tools named most often in ${n(s.total)} open ${cat.toLowerCase()} job postings at ${s.companies} game and entertainment companies: ${top.slice(0, 3).map((r) => r.tool.name).join(', ')} and more. Counted ${dataDate}.`,
+            path: toolsPath(cat),
+            jsonLd: itemList(`Top tools in ${cat} job postings`, top),
+            hero: `<section class="wrap"><div class="ph rise"><span class="k"><a href="${toolsPath()}" style="text-decoration:underline">Tools index</a> · ${esc(cat)} · Counted ${esc(dataDate)}</span><h1 style="font-size:clamp(46px,6vw,96px)">Top ${topN} tools <span class="serif">${esc(cat)}</span> jobs ask for</h1><p>We counted which tools are named in ${n(s.total)} open ${esc(cat.toLowerCase())} job descriptions at ${s.companies} companies. ${esc(top[0].tool.name)} came up most, in ${n(top[0].count)} of them (${pct(top[0].pct)}).</p></div>
+<div class="facts"><div><span class="k">Postings counted</span><b>${n(s.total)}</b></div><div><span class="k">Companies</span><b>${s.companies}</b></div><div><span class="k">Tools named 3+ times</span><b>${s.tools.length}</b></div><div><span class="k">Most named</span><b>${esc(top[0].tool.name)}</b></div></div></section>`,
+            body: `<div class="cols"><section class="left">${disclosure}<div class="sec"><h2>The top <em>${topN}</em></h2><span class="k">Share of ${n(s.total)} postings</span></div>
+${toolTable(top, 1, top[0].count, see)}
+${more.length ? `<div class="sec" style="margin-top:44px"><h2>Also <em>named</em></h2><span class="k">Ranks 11–${10 + more.length}</span></div>${toolTable(more, 11, top[0].count, see)}` : ''}
+<div class="btns"><a class="btn" href="${categoryPath(cat)}">Browse ${n(s.total)} ${esc(cat)} jobs →</a></div>
+${method(`Counted from ${n(s.total)} open ${esc(cat.toLowerCase())} job descriptions at ${s.companies} companies on ${esc(dataDate)}. Percentages are the share of those ${n(s.total)} postings that name the tool.`)}</section>
+<aside>${sheetBox(cfg)}${otherDepts(cat)}</aside></div>` }));
     }
 
     // ---- Hiring index -----------------------------------------------------------------
@@ -416,11 +497,11 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
 <div><b>02</b><h3>The big number</h3><p>One figure from the week and who it lands on.</p></div>
 <div><b>03</b><h3>Who's hiring</h3><p>Our own week-over-week count of open roles at ${bySlug.size} studios and media companies, from the data behind this board.</p></div>
 <div><b>04</b><h3>Jobs worth a look</h3><p>Six fresh roles from the board, across companies and departments.</p></div></div>
-<p style="margin:30px 0 0;font-size:17px;max-width:720px">Written by <a href="${esc(cfg.youtubeChannelUrl)}" rel="noopener" style="text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:3px">Hit Margin</a>, the YouTube channel about who actually gets paid when a game or movie hits.</p>` }));
+<p style="margin:30px 0 0;font-size:17px;max-width:720px">Written by <a href="${esc(cfg.youtubeSubscribeUrl ?? cfg.youtubeChannelUrl)}" rel="noopener" style="text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:3px">Hit Margin</a>, the YouTube channel about who actually gets paid when a game or movie hits.</p>` }));
     write('/thanks.html', layout({ cfg, title: 'Check your inbox | Hit Margin Weekly', description: 'Confirm your subscription to Hit Margin Weekly.', path: '/thanks.html',
-        body: `<div class="note rise"><span class="k">One more step</span><h1>Check <span class="serif">your</span> inbox.</h1><p>We sent a confirmation email from Hit Margin. Click the button in it and you're subscribed. If it isn't there in a minute, check Promotions or Spam.</p><div class="btns"><a class="btn" href="/">Browse jobs while you wait →</a></div></div>` }));
+        body: `<div class="note rise"><span class="k">One more step</span><h1>Check <span class="serif">your</span> inbox.</h1><p>We sent a confirmation email from Hit Margin. Click the button in it and you're subscribed. If it isn't there in a minute, check Promotions or Spam.</p><div class="btns"><a class="btn" href="/">Browse jobs while you wait →</a><a class="btn ink" href="${esc(cfg.youtubeSubscribeUrl ?? cfg.youtubeChannelUrl)}" rel="noopener">Subscribe on YouTube</a></div></div>` }));
     write('/welcome.html', layout({ cfg, title: "You're subscribed | Hit Margin Weekly", description: 'Welcome to Hit Margin Weekly.', path: '/welcome.html',
-        body: `<div class="note rise"><span class="k">Confirmed</span><h1>You're <span class="serif">in.</span></h1><p>The next issue lands Tuesday morning. Add our address to your contacts so it doesn't end up in Promotions.</p><div class="btns"><a class="btn" href="/">Browse ${n(jobs.length)} jobs →</a><a class="btn paper" href="/hiring-index.html">Hiring index</a><a class="btn ink" href="${esc(cfg.youtubeChannelUrl)}" rel="noopener">Watch Hit Margin</a></div></div>` }));
+        body: `<div class="note rise"><span class="k">Confirmed</span><h1>You're <span class="serif">in.</span></h1><p>The next issue lands Tuesday morning. Add our address to your contacts so it doesn't end up in Promotions.</p><div class="btns"><a class="btn" href="/">Browse ${n(jobs.length)} jobs →</a><a class="btn paper" href="/hiring-index.html">Hiring index</a><a class="btn ink" href="${esc(cfg.youtubeSubscribeUrl ?? cfg.youtubeChannelUrl)}" rel="noopener">Subscribe to Hit Margin on YouTube</a></div></div>` }));
 
     // ---- Post a job -------------------------------------------------------------------
     const buy = cfg.postAJobUrl ? `<a class="btn" href="${esc(cfg.postAJobUrl)}">Feature a job for $${cfg.featuredJobPriceUsd} →</a>` : '<p class="k">Checkout opens soon.</p>';
