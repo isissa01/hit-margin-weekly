@@ -40,7 +40,8 @@ const newest = (list, k = 8, oneEach = true) => {
     const seen = new Set();
     return [...list].sort((a, b) => Date.parse(b.postedAt ?? 0) - Date.parse(a.postedAt ?? 0)).filter((j) => (oneEach ? (seen.has(j.companySlug) ? false : seen.add(j.companySlug)) : true)).slice(0, k);
 };
-const roleList = (list) => list.map((j) => `- [${j.title}](${jobPath(j)}), ${j.company}${j.location ? ` (${j.location})` : ''}`).join('\n');
+const cleanLoc = (s) => String(s ?? '').replace(/(,\s*)+,/g, ',').replace(/^[,\s]+|[,\s]+$/g, '');
+const roleList = (list) => list.map((j) => `- [${j.title}](${jobPath(j)}), ${j.company}${cleanLoc(j.location) ? ` (${cleanLoc(j.location)})` : ''}`).join('\n');
 
 // Terms that say *what kind of work* a tool is used for. Counted near the tool's mention in each posting.
 const SKILL_TERMS = [
@@ -51,15 +52,15 @@ const SKILL_TERMS = [
     ['Backend services and APIs', /\b(backend|back-end|APIs?|microservices?|services at scale|distributed systems?)\b/i],
     ['Gameplay programming', /\b(gameplay|game mechanics|game systems)\b/i],
     ['Engine and graphics work', /\b(rendering|graphics|shaders?|engine (development|programming|code)|GPU)\b/i],
-    ['Performance and optimization', /\b(optimi[sz](e|ation|ing)|profil(e|ing)|performance)\b/i],
+    ['Performance and optimization', /\b(optimi[sz](e|ation|ing) (code|performance|memory|rendering|systems?)|performance (optimi[sz]ation|profiling|tuning)|profiling|frame ?rate)\b/i],
     ['Testing and test automation', /\b(test automation|automated tests?|unit tests?|QA automation|testing frameworks?)\b/i],
     ['Cloud infrastructure and DevOps', /\b(infrastructure|devops|CI\/CD|deploy(ment)?s?|cloud)\b/i],
     ['Databases and data pipelines', /\b(ETL|data pipelines?|data warehouse|databases?|data modeling)\b/i],
-    ['Modeling and sculpting', /\b(model(l)?ing|sculpt(ing)?|hard[- ]surface|retopolog\w*|UVs?)\b/i],
-    ['Texturing and materials', /\b(textur(e|es|ing)|materials?|PBR|shading)\b/i],
-    ['Rigging and animation', /\b(rigg?ing|rigs?|skinning|animation|keyframe|mocap|motion capture)\b/i],
-    ['Lighting and rendering', /\b(lighting|look[- ]?dev|render(ing)?)\b/i],
-    ['VFX and simulation', /\b(VFX|effects|simulation|particles?|procedural)\b/i],
+    ['3D modeling and sculpting', /\b(3D model(l)?ing|(asset|character|prop|environment) model(l)?ing|sculpt(ing)?|hard[- ]surface|retopolog\w*|UV (mapping|layout|unwrapping))\b/i],
+    ['Texturing and materials', /\b(textur(e|es|ing)|PBR|shading networks?|materials? (creation|authoring))\b/i],
+    ['Rigging and animation', /\b(rigg(ing)?|rigs?\b|skinning|keyframe|mocap|motion capture|character animation|animation (pipeline|tools|systems))\b/i],
+    ['Lighting and look development', /\b(lighting artist|scene lighting|look[- ]?dev(elopment)?|real-time lighting)\b/i],
+    ['VFX and simulation', /\b(VFX|visual effects|simulations?|particles?|procedural (generation|content|tools))\b/i],
     ['Level and environment work', /\b(level design|environment art|world building|level art|blockout)\b/i],
     ['UI and UX design', /\b(UI|UX|user interface|user experience|wireframes?|prototyp(e|es|ing))\b/i],
     ['Blueprints / visual scripting', /\b(blueprints?|visual scripting)\b/i],
@@ -74,13 +75,19 @@ function windows(text, re, span = 450) {
     return out.join(' … ');
 }
 
+/** The sentence around a match, trimmed at word boundaries; "…" marks a cut. */
 function sentenceAround(text, re) {
     const m = new RegExp(re.source, re.flags.replace('g', '')).exec(text);
     if (!m) return '';
-    const start = Math.max(text.lastIndexOf('. ', m.index) + 2, m.index - 160, 0);
-    let end = text.indexOf('. ', m.index);
-    end = end < 0 ? Math.min(text.length, m.index + 180) : Math.min(end + 1, m.index + 220);
-    return text.slice(start, end).replace(/\s+/g, ' ').trim();
+    const before = text.slice(0, m.index);
+    const bounds = ['. ', '! ', '? ', '\n', '•', ' · '].map((b) => before.lastIndexOf(b) + (before.lastIndexOf(b) >= 0 ? b.length : 0));
+    let start = Math.max(0, ...bounds);
+    let lead = '';
+    if (m.index - start > 150) { start = text.indexOf(' ', m.index - 130) + 1; lead = '…'; }
+    let end = text.slice(m.index).search(/[.!?](\s|$)/);
+    let tail = '';
+    if (end < 0 || end > 200) { end = text.lastIndexOf(' ', m.index + 190); tail = '…'; } else end = m.index + end + 1;
+    return `${lead}${text.slice(start, end).replace(/\s+/g, ' ').trim()}${tail}`;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -133,7 +140,7 @@ function toolPack(toolId) {
             comparisons: [
                 depts[0] && `${depts[0].c} has ${depts[0].k} of the ${row.count} postings that name ${t.name} (${pct(depts[0].k, row.count)}%)`,
                 depts[0] && `${depts[0].ofDept}% of all ${depts[0].c} postings name ${t.name}, against ${pct(row.count, jobs.length)}% of all postings`,
-                comps[0] && `${comps[0][0]} alone accounts for ${comps[0][1]} of them (${pct(comps[0][1], row.count)}%)`,
+                comps[0] && `${comps[0][0]} alone accounts for ${comps[0][1]} of the ${row.count} postings that name ${t.name} (${pct(comps[0][1], row.count)}%)`,
             ].filter(Boolean),
             companiesAskingForIt: new Set(hits.map((j) => j.companySlug)).size, remoteFriendlyPostings: remote,
             departments: depts.slice(0, 8).map((d) => `${d.c}: ${d.k} postings (${d.ofDept}% of that department)`),
@@ -273,7 +280,7 @@ async function write(pack) {
     const prompt = `Facts (the only facts you may use):
 ${JSON.stringify(pack.facts, null, 2)}
 
-The article will contain these sections, in order. Code inserts each section's table or list right after your paragraph. NEVER walk through a table row by row ("X has 18, while Y has 14"): the reader can see the table. Instead say what it means, using a share or a comparison from "comparisons" (e.g. how concentrated it is, or how it differs from the whole board). Use each comparison at most once across the article. Don't mention anything that's missing from the data (no "not available yet"). Lists named "top8..."/"top10..." are truncated: never count their items as a total (use distinctLocations, departmentCount etc. for totals).
+The article will contain these sections, in order. Code inserts each section's table or list right after your paragraph. NEVER walk through a table row by row ("X has 18, while Y has 14"): the reader can see the table. Instead say what it means, using a share or a comparison from "comparisons" (e.g. how concentrated it is, or how it differs from the whole board). Use each comparison at most once across the article. Don't mention anything that's missing from the data (no "not available yet"). Each section paragraph must read on its own (no "of them" pointing back to an earlier paragraph). Lists named "top8..."/"top10..." are truncated: never count their items as a total (use distinctLocations, departmentCount etc. for totals).
 ${pack.sections.map((s) => `- ${s.key}: "${s.heading}"`).join('\n')}
 
 Return JSON:
