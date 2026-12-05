@@ -1,131 +1,238 @@
 // Static job-board site generator (no framework). Output: output/site/
-import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
-import { dirname } from 'node:path';
+// Design: "The Trade Sheet" — a trade paper crossed with a box-office board and a stock ticker.
+// Newsprint + ink + marquee yellow; condensed display type, mono data, hairline rules, numbered ledgers.
+import { mkdirSync, writeFileSync, rmSync, existsSync, copyFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { jobPath, companyPath, categoryPath, url } from './paths.mjs';
 import { parseLocation } from './location.mjs';
 import { plainText, slugify } from './ats.mjs';
 
+const ASSETS = fileURLToPath(new URL('../assets/site', import.meta.url));
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
+const n = (x) => Number(x ?? 0).toLocaleString('en-US');
+const pad = (i) => String(i).padStart(3, '0');
 const daysAgo = (iso) => {
     if (!iso) return '';
     const d = Math.floor((Date.now() - Date.parse(iso)) / 864e5);
     return d <= 0 ? 'today' : d === 1 ? '1 day ago' : d < 30 ? `${d} days ago` : fmtDate(iso);
 };
+const ageShort = (iso) => {
+    if (!iso) return '—';
+    const d = Math.floor((Date.now() - Date.parse(iso)) / 864e5);
+    return d <= 0 ? 'NEW' : d < 7 ? `${d}D` : d < 60 ? `${Math.floor(d / 7)}W` : `${Math.floor(d / 30)}MO`;
+};
+
+// The mark (traced from the ChatGPT logo): H and M fused, the M's last stroke spiking up like a chart.
+const GLYPH = '<path d="M82 532h60v87h33v-87h56l35 79 37-79v120l-37 68-35-65v110h-56v-89h-33v89H82z"/><path d="M301 519l52-32v278h-52z"/>';
+export const MARK = (cls = 'mark') => `<svg class="${cls}" viewBox="52 461 331 331" aria-hidden="true"><rect x="52" y="461" width="331" height="331" fill="#FFD400"/><g fill="#111">${GLYPH}</g></svg>`;
+export const MARK_INK = (cls = 'mark') => `<svg class="${cls}" viewBox="52 461 331 331" aria-hidden="true"><rect x="52" y="461" width="331" height="331" fill="#111"/><g fill="#FFD400">${GLYPH}</g></svg>`;
+
+const FONTS = 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap';
 
 const CSS = `
-:root{--ink:#14110f;--ink2:#3b3631;--muted:#7a7268;--line:#e7e1d8;--paper:#faf7f2;--card:#fff;--accent:#e8a317;--accent-ink:#1a1405;--night:#0e0d0c;--up:#15803d;--down:#c2410c;--r:14px}
+:root{--paper:#EFEBE1;--paper2:#E7E2D5;--ink:#111;--ink2:#2b2925;--mute:#6b665c;--sig:#FFD400;--up:#0B7A3B;--down:#C8251A;
+--disp:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--body:Archivo,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font:15.5px/1.6 Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.07;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 a{color:inherit;text-decoration:none}
-h1,h2,.display{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.015em}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-header.top{background:var(--night);color:#f5efe6;position:relative;overflow:hidden}
-header.top:before{content:"";position:absolute;inset:0;background:radial-gradient(900px 380px at 85% -10%,rgba(232,163,23,.22),transparent 60%),radial-gradient(600px 300px at -10% 120%,rgba(232,163,23,.08),transparent 60%);pointer-events:none}
-header.top .bar{position:relative;display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.08)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
-.logo i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-style:normal;font-weight:800;font-size:14px}
-.logo span{color:#a89f93;font-weight:500}
-nav{display:flex;gap:4px;flex-wrap:wrap}nav a{font-size:14px;color:#cfc6b9;padding:7px 12px;border-radius:8px;transition:.15s}nav a:hover{background:rgba(255,255,255,.07);color:#fff}
-nav a.cta{background:var(--accent);color:var(--accent-ink);font-weight:600}nav a.cta:hover{background:#f2b42e;color:var(--accent-ink)}
-.hero{position:relative;display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:end;padding:56px 0 52px}
-.eyebrow{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:14px}
-.hero h1{font-size:52px;line-height:1.04;margin:0 0 16px;color:#fff}.hero h1 em{font-style:italic;color:var(--accent)}
-.hero p{color:#bdb4a7;margin:0 0 26px;max-width:560px;font-size:17px}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-weight:600;font-size:15px;transition:transform .15s,box-shadow .15s;border:0;cursor:pointer}
-.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.btn.gold{background:var(--accent);color:var(--accent-ink)}.btn.ghost{background:transparent;color:#f5efe6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-.btns{display:flex;gap:10px;flex-wrap:wrap}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.1);border-radius:var(--r);overflow:hidden;border:1px solid rgba(255,255,255,.1)}
-.stats div{background:rgba(20,18,16,.85);padding:18px 20px}.stats b{display:block;font-family:Fraunces,Georgia,serif;font-size:30px;color:#fff;font-weight:600;line-height:1.1}.stats span{font-size:12.5px;color:#a89f93;text-transform:uppercase;letter-spacing:.08em}
-main{padding:36px 0 64px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;margin-bottom:18px;box-shadow:0 1px 2px rgba(20,17,15,.04)}
-.card h2{font-size:22px;margin:0 0 12px}
-.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 14px}.sec-h h2{font-size:26px;margin:0}
-.hsearch{display:flex;gap:8px;background:#fff;border-radius:14px;padding:7px;max-width:580px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-.hsearch input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;padding:10px 12px;color:var(--ink);background:transparent}
-.hint{margin-top:12px;font-size:13px;color:#8f877b}.hint a{color:#d9d0c3;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);margin-right:10px}
-.strip{position:relative;display:flex;align-items:center;gap:26px;flex-wrap:wrap;padding:18px 0 22px;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
-.strip span{color:#8f877b;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase}.strip a{color:#d9d0c3;font-weight:600;letter-spacing:-.01em;font-size:15px}.strip a:hover{color:var(--accent)}
-.bars a{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;font-size:14px}.bars a b{font-weight:600}.bars a em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
-.bars a i{grid-column:1/-1;height:6px;border-radius:99px;background:#f1ebe1;overflow:hidden}.bars a i:after{content:"";display:block;height:100%;width:var(--w);background:linear-gradient(90deg,var(--accent),#f3c35a);border-radius:99px}
-.bars a:hover b{color:#9a6a00}
-.pill-list a em{font-style:normal;color:var(--muted);margin-left:4px;font-size:12px}
-.filters{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:8px;padding:10px;margin:0 0 16px;background:rgba(250,247,242,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px}
-.filters input,.filters select{width:100%;min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink);outline:none}
-.filters input:focus,.filters select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,163,23,.18)}
-.list{display:flex;flex-direction:column;gap:10px}
-.job{display:flex;align-items:center;gap:16px;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:12px;transition:border-color .15s,transform .15s,box-shadow .15s}
-.job:hover{border-color:#d6c9b4;transform:translateY(-1px);box-shadow:0 8px 22px rgba(20,17,15,.06)}
-.av{flex:none;width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:17px;color:#fff;background:hsl(var(--h) 45% 38%)}
-.job .body{flex:1;min-width:0}.job h3{margin:0 0 2px;font-size:16px;font-weight:600;line-height:1.35}.job h3 a:hover{color:#9a6a00}
-.meta{color:var(--muted);font-size:14px}.meta a{color:var(--ink2);font-weight:500}.meta a:hover{text-decoration:underline}
-.tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
-.tag{display:inline-block;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:#f3eee6;color:var(--ink2);white-space:nowrap}
-.tag.remote{background:#e3f4e8;color:#166534}.tag.feat{background:#fdf0cf;color:#7a5200}
-.side{flex:none;color:var(--muted);font-size:13px;white-space:nowrap;text-align:right}
-.grid2{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:28px;align-items:start}
-aside{position:sticky;top:16px;display:flex;flex-direction:column;gap:18px}aside .card{margin:0}
-.desc{font-size:15.5px;color:var(--ink2)}.desc h1,.desc h2,.desc h3{font-family:Inter,sans-serif;font-size:17px;margin:22px 0 6px;color:var(--ink);letter-spacing:0}.desc li{margin:4px 0}.desc p:empty,.desc br+br{display:none}.desc p{margin:8px 0}.desc a{color:#9a6a00;text-decoration:underline}
-.signup{background:var(--night);color:#f5efe6;border-radius:var(--r);padding:24px;position:relative;overflow:hidden}
-.signup:before{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(232,163,23,.35),transparent 70%)}
-.signup b{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:600;display:block;position:relative}.signup p{color:#bdb4a7;font-size:14px;position:relative}
-.sub{position:relative;display:flex;gap:8px;flex-wrap:wrap}.sub input{flex:1 1 180px;min-width:0;padding:11px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font:inherit;outline:none}
-.sub input::placeholder{color:#8f877b}.sub input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,163,23,.2)}
-.signup .fine,.fine{position:relative;font-size:12.5px;color:#8f877b;margin:10px 0 0}
-.card .sub input{background:#fff;color:var(--ink);border-color:var(--line)}.card .sub input::placeholder{color:#a39b90}
-.sub.big input{font-size:16px;padding:14px 16px}.sub.big .btn{padding:14px 24px}
-.hero .fine{font-size:13px;color:#8f877b;margin:12px 0 0}.hero .sub{max-width:580px}
-.center{max-width:620px;margin:20px auto;text-align:center}.center .btns{justify-content:center}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);font-size:14.5px}
-th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}tbody tr:hover{background:#fbf8f3}td a{font-weight:500}td a:hover{color:#9a6a00}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-.up{color:var(--up);font-weight:600}.down{color:var(--down);font-weight:600}
-.page-h{margin:0 0 22px}.page-h h1{font-size:40px;line-height:1.1;margin:0 0 8px}.page-h p{margin:0;color:var(--muted);font-size:16px;max-width:680px}
-.pill-list{display:flex;flex-wrap:wrap;gap:8px}.pill-list a{padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13.5px;transition:.15s}.pill-list a:hover{border-color:var(--accent);background:#fffaf0}
-.side-list a{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.side-list a:last-child{border:0}.side-list a b{display:block;font-weight:600;font-size:14.5px}.side-list a:hover b{color:#9a6a00}
-.prose{max-width:720px}.prose li{margin:8px 0}
-footer{background:var(--night);color:#a89f93;font-size:13.5px;padding:36px 0}footer a{color:#f5efe6;text-decoration:underline}
-@media(max-width:860px){.hero{grid-template-columns:1fr;gap:28px;padding:40px 0}.hero h1{font-size:38px}.grid2{grid-template-columns:1fr}aside{position:static}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.page-h h1{font-size:32px}}
-@media(max-width:560px){header.top .bar{flex-direction:column;align-items:flex-start;gap:10px}.job{align-items:flex-start}.side{display:none}.av{width:38px;height:38px;font-size:15px}}
+::selection{background:var(--sig);color:var(--ink)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono)}
+.k{font:500 11.5px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0;text-transform:none}
+
+/* top strip + masthead */
+.strip{background:var(--ink);color:#cfc9bb}.strip .wrap{display:flex;justify-content:space-between;gap:20px;padding:8px 28px;flex-wrap:wrap}
+.strip b{color:var(--sig);font-weight:500}.strip a:hover{color:var(--sig)}
+.mast{border-bottom:2px solid var(--ink)}.mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 28px}
+.brand{display:flex;align-items:center;gap:12px}.brand .mark{width:44px;height:44px;display:block;transition:transform .25s}.brand:hover .mark{transform:rotate(-6deg)}
+.brand b{font:900 34px/0.9 var(--disp);letter-spacing:.01em;text-transform:uppercase}.brand small{display:block;margin-top:3px}
+nav.main{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+nav.main a.nl{padding:8px 10px;border-radius:2px}nav.main a.nl i{font-style:normal;color:var(--mute);margin-right:6px}nav.main a.nl:hover{background:var(--ink);color:var(--paper)}nav.main a.nl:hover i{color:var(--sig)}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:14px 18px;background:var(--sig);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.ink{background:var(--ink);color:var(--paper)}.btn.ink:hover{color:var(--sig)}.btn.paper{background:var(--paper)}.btn.sm{padding:10px 14px;font-size:12px;box-shadow:3px 3px 0 var(--ink)}
+
+/* ticker */
+.ticker{background:var(--sig);border-bottom:2px solid var(--ink);overflow:hidden;white-space:nowrap}
+.ticker .tape{display:inline-flex;animation:tape 60s linear infinite}.ticker:hover .tape{animation-play-state:paused}
+.ticker a{display:inline-flex;gap:8px;align-items:baseline;padding:10px 22px;border-right:1px solid rgba(17,17,17,.35);font:500 13px/1 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.ticker a b{font-weight:600}.ticker a:hover{background:var(--ink);color:var(--sig)}.ticker .up{color:var(--up)}.ticker .down{color:var(--down)}
+@keyframes tape{to{transform:translateX(-50%)}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);border-bottom:2px solid var(--ink)}
+.hero .lead{padding:44px 40px 40px 0;border-right:1px solid var(--ink)}
+.hero h1{font:900 clamp(64px,9vw,140px)/.88 var(--disp);text-transform:uppercase;margin:18px 0 26px;letter-spacing:-.005em}
+.hero h1 .serif{font-size:.52em;line-height:1;display:block;color:var(--ink2);margin:.02em 0 .06em}
+.hero h1 .hl{background:linear-gradient(transparent 14%,var(--sig) 14%,var(--sig) 90%,transparent 90%);padding:0 .06em;margin-left:-.06em}
+.rise>*{opacity:0;transform:translateY(24px);animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards}
+.rise>*:nth-child(2){animation-delay:.08s}.rise>*:nth-child(3){animation-delay:.16s}.rise>*:nth-child(4){animation-delay:.24s}.rise>*:nth-child(5){animation-delay:.32s}
+@keyframes rise{to{opacity:1;transform:none}}
+.hero p.dek{font-size:19px;line-height:1.5;max-width:600px;margin:0 0 28px;color:var(--ink2)}
+.search{display:flex;border:2px solid var(--ink);background:#fff;box-shadow:6px 6px 0 var(--ink);max-width:640px}
+.search input{flex:1;min-width:0;border:0;outline:0;padding:18px 18px;font:500 17px var(--body);background:transparent}
+.search button{border:0;border-left:2px solid var(--ink);background:var(--sig);font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:0 22px;cursor:pointer}.search button:hover{background:var(--ink);color:var(--sig)}
+.pop{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pop a{border:1px solid var(--ink);padding:5px 10px;border-radius:99px;font:500 12px var(--mono);text-transform:uppercase}.pop a:hover{background:var(--ink);color:var(--paper)}
+.ledger-stats{display:flex;flex-direction:column}
+.ledger-stats div{flex:1;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:20px 0 16px 32px;border-bottom:1px solid var(--ink)}
+.ledger-stats div:last-child{border-bottom:0}
+.ledger-stats b{font:800 clamp(52px,5.4vw,84px)/.85 var(--disp)}.ledger-stats span{text-align:right}
+.ledger-stats .yel{background:var(--sig)}
+
+/* sections */
+main{padding:0 0 40px}
+.sec{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid var(--ink);padding:34px 0 12px;margin-bottom:0}
+.sec h2{font:900 44px/.9 var(--disp);text-transform:uppercase;margin:0}.sec h2 em{font:400 italic .8em var(--serif);text-transform:none}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0}
+.cols>.left{padding-right:36px;border-right:1px solid var(--ink)}.cols>aside{padding-left:28px}
+aside>*{margin-top:28px}
+
+/* filters */
+.filters{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));background:var(--paper);border-bottom:1px solid var(--ink)}
+.filters input,.filters select{min-width:0;width:100%;border:0;border-right:1px solid var(--ink);background:transparent;padding:16px 14px;font:500 14px var(--body);color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;border-radius:0}
+.filters select{font:500 12.5px var(--mono);text-transform:uppercase;letter-spacing:.04em;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px;cursor:pointer}
+.filters>*:last-child{border-right:0}.filters input:focus,.filters select:focus{background:#fff}
+
+/* job ledger */
+.rows{counter-reset:r}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) 190px 150px 52px 26px;gap:16px;align-items:center;padding:17px 10px;border-bottom:1px solid rgba(17,17,17,.22);position:relative;transition:background .12s,color .12s}
+.row .no{font:500 12px var(--mono);color:var(--mute)}
+.row .ti b{display:block;font:600 17.5px/1.28 var(--body)}.row .ti em{display:block;font:500 12px/1.4 var(--mono);font-style:normal;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-top:4px}
+.row .lo{font-size:13.5px;line-height:1.35;color:var(--ink2)}.row .ca{font:500 11px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.row .ag{font:600 12px var(--mono);text-align:right}.row .go{font:600 18px var(--mono);opacity:0;transform:translateX(-8px);transition:.15s}
+.row .rm{display:inline-block;margin-left:6px;background:var(--sig);color:var(--ink);font:600 10px var(--mono);padding:2px 5px;vertical-align:1px}
+.row .ft{display:inline-block;margin-left:8px;background:var(--ink);color:var(--sig);font:600 10px var(--mono);padding:2px 6px;vertical-align:2px}
+.row:hover{background:var(--ink);color:var(--paper)}.row:hover .no,.row:hover .ti em{color:var(--sig)}.row:hover .lo{color:#d8d2c4}.row:hover .go{opacity:1;transform:none;color:var(--sig)}
+.row .ag.new{color:var(--up)}.row:hover .ag.new{color:var(--sig)}
+.more{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+
+/* aside blocks */
+.box{border:2px solid var(--ink);background:var(--paper);box-shadow:6px 6px 0 var(--ink)}
+.box .hd{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:2px solid var(--ink)}
+.box .bd{padding:18px 16px}
+.box.sheet{background:var(--sig)}
+.box.sheet h3{font:900 46px/.86 var(--disp);text-transform:uppercase;margin:0 0 12px}
+.box.sheet p{margin:0 0 16px;font-size:15px}.box.sheet p.fine{font-size:11px;margin:10px 0 0}
+.sub{display:flex;border:2px solid var(--ink);background:#fff}
+.sub input{flex:1;min-width:0;border:0;outline:0;padding:13px 12px;font:500 15px var(--body);background:transparent}
+.sub button{border:0;border-left:2px solid var(--ink);background:var(--ink);color:var(--sig);font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:0 14px;cursor:pointer}.sub button:hover{background:#000;color:#fff}
+.fine{font:500 11px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;margin:10px 0 0;color:var(--ink2)}
+.bars a{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 8px;align-items:baseline;padding:9px 0;border-bottom:1px dashed rgba(17,17,17,.3)}
+.bars a:last-child{border-bottom:0}.bars a .no{font:500 11px var(--mono);color:var(--mute)}.bars a b{font:600 14.5px var(--body)}.bars a em{font:600 13px var(--mono);font-style:normal}
+.bars a i{grid-column:2/-1;height:8px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 8px);width:var(--w)}
+.bars a:hover b{background:var(--sig)}
+.leader a{display:flex;gap:8px;align-items:baseline;padding:6px 0;font-size:14.5px}.leader a:after{content:"";order:2;flex:1;border-bottom:1px dotted var(--ink);transform:translateY(-4px)}
+.leader a.btn{display:inline-flex;padding:10px 14px}.leader a.btn:after{display:none}.leader a span{order:3;font:600 12.5px var(--mono)}.leader a:hover{color:var(--down)}
+
+/* page heads */
+.ph{border-bottom:2px solid var(--ink);padding:40px 0 26px}
+.ph h1{font:900 clamp(56px,8vw,120px)/.86 var(--disp);text-transform:uppercase;margin:12px 0 14px}
+.ph h1 .serif{font-size:.75em}
+.ph p{max-width:720px;font-size:18px;margin:0;color:var(--ink2)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:2px solid var(--ink)}
+.facts div{padding:16px 18px;border-right:1px solid var(--ink)}.facts div:last-child{border-right:0}.facts b{display:block;font:700 19px/1.25 var(--body);margin-top:6px}
+.up{color:var(--up)}.down{color:var(--down)}
+
+/* job article */
+.article{padding:32px 36px 40px 0}
+.article .desc{font-size:16.5px;line-height:1.7;max-width:70ch;color:var(--ink2)}
+.desc h1,.desc h2,.desc h3,.desc h4{font:800 26px/1 var(--disp);text-transform:uppercase;color:var(--ink);margin:30px 0 10px;letter-spacing:.01em}
+.desc p:empty,.desc br+br{display:none}.desc p{margin:10px 0}.desc li{margin:5px 0}.desc ul{padding-left:20px}.desc li::marker{color:var(--ink)}
+.desc a{text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:3px}
+.desc>*:first-child{margin-top:0}
+.applybar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 30px}
+
+/* tables */
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid rgba(17,17,17,.22)}
+th{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--ink)}
+td{font-size:15px}td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}td .no{font:500 12px var(--mono);color:var(--mute)}
+tbody tr:hover{background:var(--ink);color:var(--paper)}tbody tr:hover .no{color:var(--sig)}tbody tr:hover .up,tbody tr:hover .down{color:var(--sig)}
+td .bar{display:inline-block;height:9px;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 8px);vertical-align:middle}
+
+/* newsletter hero */
+.nlhero{background:var(--sig);border-bottom:2px solid var(--ink)}
+.nlhero .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;padding:50px 28px 54px;align-items:end}
+.nlhero h1{font:900 clamp(66px,9vw,148px)/.84 var(--disp);text-transform:uppercase;margin:14px 0 0}
+.nlhero .sub{box-shadow:6px 6px 0 var(--ink)}.nlhero .sub input{padding:18px 16px;font-size:17px}.nlhero .sub button{padding:0 22px;font-size:13px}
+.issue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:2px solid var(--ink)}
+.issue div{padding:26px 22px 30px;border-right:1px solid var(--ink)}.issue div:last-child{border-right:0}
+.issue b{display:block;font:900 64px/.8 var(--disp);color:var(--ink)}.issue h3{font:800 26px/1 var(--disp);text-transform:uppercase;margin:16px 0 10px}.issue p{margin:0;color:var(--ink2);font-size:15px}
+
+/* notes */
+.note{max-width:760px;margin:60px auto;text-align:left}
+.note h1{font:900 clamp(64px,9vw,130px)/.84 var(--disp);text-transform:uppercase;margin:12px 0 18px}
+.note p{font-size:19px;color:var(--ink2);max-width:620px}
+.btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+
+/* footer */
+footer{background:var(--ink);color:#bdb6a6;margin-top:60px;overflow:hidden}
+footer .wrap{padding:36px 28px 0}
+footer .cols3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;padding-bottom:30px;border-bottom:1px solid #3a3731}
+footer h4{color:var(--sig);margin:0 0 10px}footer p{margin:0;font-size:14px;max-width:460px}footer li{list-style:none;margin:6px 0;font-size:14px}footer ul{margin:0;padding:0}footer a:hover{color:var(--sig)}
+footer .giant{font:900 min(19.5vw,292px)/.78 var(--disp);color:var(--sig);text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;margin:24px 0 -0.06em;user-select:none}
+
+@media(max-width:1060px){.row{grid-template-columns:44px minmax(0,1fr) 140px 46px 20px}.row .ca{display:none}.cols{grid-template-columns:1fr}.cols>.left{padding-right:0;border-right:0}.cols>aside{padding-left:0}aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}aside>*{margin-top:28px}}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.hero .lead{padding-right:0;border-right:0;border-bottom:1px solid var(--ink)}.ledger-stats{display:grid;grid-template-columns:1fr 1fr}.ledger-stats div{padding-left:0;padding-right:12px}
+.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--ink)}.filters select:nth-child(3){border-right:1px solid var(--ink)}.filters select:last-child{grid-column:1/-1;border-top:1px solid var(--ink)}
+.facts,.issue{grid-template-columns:1fr 1fr}.facts div:nth-child(2),.issue div:nth-child(2){border-right:0}.facts div:nth-child(-n+2),.issue div:nth-child(-n+2){border-bottom:1px solid var(--ink)}
+.nlhero .wrap{grid-template-columns:1fr}footer .cols3{grid-template-columns:1fr}.mast .wrap{flex-wrap:wrap}.article{padding-right:0}}
+@media(max-width:600px){.wrap{padding:0 16px}.strip .wrap,.mast .wrap{padding-left:16px;padding-right:16px}.row{grid-template-columns:34px minmax(0,1fr) 40px;gap:10px}.row .lo,.row .go{display:none}.brand b{font-size:28px}nav.main a.nl i{display:none}.sec h2{font-size:34px}}
+@media(prefers-reduced-motion:reduce){.ticker .tape,.rise>*{animation:none;opacity:1;transform:none}}
 `;
 
-const hue = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-const avatar = (name) => `<div class="av" style="--h:${hue(name)}">${esc(String(name).trim()[0] ?? '?')}</div>`;
-
-function layout({ cfg, title, description, path, body, jsonLd, hero = '' }) {
+function layout({ cfg, title, description, path, body, jsonLd, hero = '', ticker = '' }) {
     const canonical = url(cfg.siteUrl, path);
+    const today = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>${/\/(thanks|welcome|404)\.html$/.test(path) ? '<meta name="robots" content="noindex">' : ''}<meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonical)}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="website">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${esc(url(cfg.siteUrl, '/og.png'))}"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFD400"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${FONTS}">
 <link rel="stylesheet" href="/styles.css">${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 </head><body>
-<header class="top"><div class="wrap"><div class="bar"><a class="logo" href="/"><i>HM</i>Hit Margin <span>Jobs</span></a>
-<nav><a href="/companies/">Companies</a><a href="/hiring-index.html">Hiring index</a><a href="/newsletter.html">Newsletter</a><a class="cta" href="/post-a-job.html">Post a job</a></nav></div>${hero}</div></header>
+<div class="strip k"><div class="wrap"><span>${today} · <b>Refreshed weekly</b> from studio career pages</span><a href="/newsletter.html">Hit Margin Weekly, free every Tuesday →</a></div></div>
+<header class="mast"><div class="wrap"><a class="brand" href="/" aria-label="Hit Margin Jobs home">${MARK()}<span><b>Hit Margin</b><small class="k">Jobs · Games &amp; Entertainment</small></span></a>
+<nav class="main k"><a class="nl" href="/"><i>01</i>Jobs</a><a class="nl" href="/companies/"><i>02</i>Companies</a><a class="nl" href="/hiring-index.html"><i>03</i>Hiring index</a><a class="nl" href="/newsletter.html"><i>04</i>Newsletter</a><a class="btn sm" href="/post-a-job.html">Post a job</a></nav></div></header>
+${ticker}${hero}
 <main><div class="wrap">${body}</div></main>
-<footer><div class="wrap">Hit Margin Jobs lists openings published on games and entertainment companies' own career pages, refreshed weekly. Always apply on the employer's site.<br>Part of <a href="/newsletter.html">Hit Margin Weekly</a>, the business behind games, movies and studios.</div></footer>
+<footer><div class="wrap"><div class="cols3"><div><h4 class="k">About the board</h4><p>Hit Margin Jobs lists openings published on games and entertainment companies' own career pages, refreshed weekly. We don't repost from aggregators, and you always apply on the employer's site.</p></div>
+<div><h4 class="k">Browse</h4><ul><li><a href="/">Latest jobs</a></li><li><a href="/companies/">Companies</a></li><li><a href="/hiring-index.html">Hiring index</a></li></ul></div>
+<div><h4 class="k">Hit Margin</h4><ul><li><a href="/newsletter.html">The newsletter</a></li><li><a href="${esc(cfg.youtubeChannelUrl)}" rel="noopener">YouTube channel</a></li><li><a href="/post-a-job.html">Feature a job</a></li></ul></div></div>
+<div class="giant" aria-hidden="true">Hit Margin</div></div></footer>
 </body></html>`;
 }
 
 // Native Kit form: posts straight to Kit, which redirects to /thanks.html (set in the Kit form settings).
-function subscribeForm(cfg, { big = false } = {}) {
-    if (!cfg.kitFormId) return '<a class="btn gold" href="/newsletter.html">Get it free →</a>';
-    return `<form class="sub${big ? ' big' : ''}" action="https://app.kit.com/forms/${cfg.kitFormId}/subscriptions" method="post">
-<input type="email" name="email_address" placeholder="you@email.com" aria-label="Email address" required autocomplete="email"><button class="btn gold" type="submit">Subscribe</button></form>
-<p class="fine">Free, one email a week. Unsubscribe in one click.</p>`;
+function subscribeForm(cfg) {
+    if (!cfg.kitFormId) return '<a class="btn" href="/newsletter.html">Get it free</a>';
+    return `<form class="sub" action="https://app.kit.com/forms/${cfg.kitFormId}/subscriptions" method="post">
+<input type="email" name="email_address" placeholder="you@email.com" aria-label="Email address" required autocomplete="email"><button type="submit">Subscribe</button></form>
+<p class="fine">Free · One email a week · Unsubscribe in one click</p>`;
 }
 
-function signupBox(cfg) {
-    return `<div class="signup"><b>Hit Margin Weekly</b><p>${esc(cfg.tagline)} Plus who's hiring and who's cutting, from this board's data.</p>${subscribeForm(cfg)}</div>`;
+function sheetBox(cfg, title = 'The weekly sheet') {
+    return `<div class="box sheet"><div class="hd k"><span>Newsletter</span><span>Free · Tue</span></div><div class="bd"><h3>${esc(title)}</h3><p>Who got paid, who got cut and who's hiring in games and entertainment. Five minutes, every figure sourced.</p>${subscribeForm(cfg)}</div></div>`;
 }
 
-function jobRow(j, cfg) {
+function jobRow(j, i) {
     const loc = parseLocation(j.location, j.workplace);
-    return `<div class="job">${avatar(j.company)}<div class="body"><h3><a href="${jobPath(j)}">${esc(j.title)}</a></h3><div class="meta"><a href="${companyPath(j.companySlug)}">${esc(j.company)}</a> · ${esc(j.location)}</div>
-<div class="tags"><span class="tag">${esc(j.category)}</span>${loc.remote ? '<span class="tag remote">Remote</span>' : ''}${j.featured ? '<span class="tag feat">★ Featured</span>' : ''}</div></div>
-<div class="side">${esc(daysAgo(j.postedAt))}</div></div>`;
+    const age = ageShort(j.postedAt);
+    return `<a class="row" href="${jobPath(j)}"><span class="no">${pad(i)}</span><span class="ti"><b>${esc(j.title)}${j.featured ? '<span class="ft">Featured</span>' : ''}</b><em>${esc(j.company)}</em></span><span class="lo">${esc(j.location)}${loc.remote ? '<span class="rm">Remote</span>' : ''}</span><span class="ca">${esc(j.category)}</span><span class="ag${age === 'NEW' ? ' new' : ''}">${age}</span><span class="go">→</span></a>`;
+}
+
+function tickerHtml(index, nameToSlug) {
+    const rows = [...(index.rows ?? [])].sort((a, b) => b.open - a.open).slice(0, 24);
+    if (!rows.length) return '';
+    const item = (r) => {
+        const arrow = r.net == null ? '' : r.net > 0 ? `<span class="up">▲${r.net}</span>` : r.net < 0 ? `<span class="down">▼${Math.abs(r.net)}</span>` : '<span>■0</span>';
+        return `<a href="${companyPath(r.companySlug)}"><b>${esc(r.company)}</b> ${n(r.open)} open ${arrow}</a>`;
+    };
+    const run = rows.map(item).join('');
+    return `<div class="ticker" aria-label="Open roles by company"><div class="tape">${run}${run}</div></div>`;
 }
 
 const EMPLOYMENT = (t) => {
@@ -178,7 +285,7 @@ export function buildSite({ jobs, companies, index, cfg, outDir }) {
     const pages = [];
     // Project sites live under a subpath (e.g. /hit-margin-weekly); prefix every root-relative link.
     const base = new URL(cfg.siteUrl).pathname.replace(/\/$/, '');
-    const rebase = (html) => (base ? html.replace(/(href|src)="\/(?!\/)/g, `$1="${base}/`).replace(/fetch\('\//g, `fetch('${base}/`) : html);
+    const rebase = (html) => (base ? html.replace(/(href|src|action)="\/(?!\/)/g, `$1="${base}/`).replace(/fetch\('\//g, `fetch('${base}/`) : html);
     const write = (path, html) => {
         const file = `${outDir}${path.endsWith('/') ? `${path}index.html` : path}`;
         mkdirSync(dirname(file), { recursive: true });
@@ -192,41 +299,46 @@ export function buildSite({ jobs, companies, index, cfg, outDir }) {
     }
     const sorted = [...jobs].sort((a, b) => Date.parse(b.postedAt ?? 0) - Date.parse(a.postedAt ?? 0));
     const categories = [...new Set(jobs.map((j) => j.category))].sort();
+    const catCount = Object.fromEntries(categories.map((c) => [c, jobs.filter((j) => j.category === c).length]));
     const remoteCount = jobs.filter((j) => parseLocation(j.location, j.workplace).remote).length;
+    const newThisWeek = jobs.filter((j) => j.postedAt && Date.now() - Date.parse(j.postedAt) < 7 * 864e5).length;
+    const topCompanies = [...bySlug.entries()].sort((a, b) => b[1].length - a[1].length);
+    const maxOpen = topCompanies[0]?.[1].length ?? 1;
+    const ticker = tickerHtml(index);
+    const rowBySlug = Object.fromEntries((index.rows ?? []).map((r) => [r.companySlug, r]));
     let withMarkup = 0;
 
+    const barsBox = `<div class="box"><div class="hd k"><span>Most open roles</span><a href="/hiring-index.html">Full index →</a></div><div class="bd bars">${topCompanies.slice(0, 8).map(([slug, list], i) => `<a href="${companyPath(slug)}"><span class="no">${String(i + 1).padStart(2, '0')}</span><b>${esc(list[0].company)}</b><em>${list.length}</em><i style="--w:${Math.max(6, Math.round((list.length / maxOpen) * 100))}%"></i></a>`).join('')}</div></div>`;
+    const catBox = `<div class="box"><div class="hd k"><span>Departments</span><span>${categories.length}</span></div><div class="bd leader">${[...categories].sort((a, b) => catCount[b] - catCount[a]).map((c) => `<a href="${categoryPath(c)}">${esc(c)}<span>${catCount[c]}</span></a>`).join('')}</div></div>`;
+    const hireBox = `<div class="box"><div class="hd k"><span>For employers</span><span>$${cfg.featuredJobPriceUsd}</span></div><div class="bd"><p style="margin:0 0 16px">Pin a role to the top of the board for 30 days and put it in the Tuesday newsletter.</p><a class="btn sm ink" href="/post-a-job.html">Feature a job →</a></div></div>`;
+
     // ---- Home -------------------------------------------------------------------------
-    const n = (x) => x.toLocaleString('en-US');
-    const topCompanies = [...bySlug.entries()].sort((a, b) => b[1].length - a[1].length);
-    const catCount = Object.fromEntries(categories.map((c) => [c, jobs.filter((j) => j.category === c).length]));
-    const maxOpen = topCompanies[0]?.[1].length ?? 1;
-    const barsCard = `<div class="card"><h2>Most open roles</h2><div class="bars">${topCompanies.slice(0, 6).map(([slug, list]) => `<a href="${companyPath(slug)}"><b>${esc(list[0].company)}</b><em>${list.length}</em><i style="--w:${Math.round((list.length / maxOpen) * 100)}%"></i></a>`).join('')}</div><p style="margin:12px 0 0"><a class="meta" style="text-decoration:underline" href="/hiring-index.html">Full hiring index →</a></p></div>`;
-    const hero = `<div class="hero"><div><span class="eyebrow">Updated weekly · ${esc(fmtDate(index.date))}</span><h1>Jobs in games &amp; entertainment, <em>straight from the studios.</em></h1>
-<p>Open roles at game studios, publishers, streamers and media companies, pulled from their own career pages. No reposted spam, no paywall, no sign-up to browse.</p>
-<form class="hsearch" id="hform"><input id="hq" placeholder="Try “animator”, “Riot” or “remote”" aria-label="Search jobs"><button class="btn gold" type="submit">Search jobs</button></form>
-<div class="hint">Popular: ${['Engineering', 'Art & Animation', 'Game & Product Design', 'Marketing'].filter((c) => categories.includes(c)).map((c) => `<a href="${categoryPath(c)}">${esc(c)}</a>`).join('')}</div></div>
-<div class="stats"><div><b>${n(jobs.length)}</b><span>Open roles</span></div><div><b>${bySlug.size}</b><span>Companies</span></div><div><b>${n(remoteCount)}</b><span>Remote-friendly</span></div><div><b>${categories.length}</b><span>Job categories</span></div></div></div>
-<div class="strip"><span>Hiring now</span>${topCompanies.slice(0, 7).map(([slug, list]) => `<a href="${companyPath(slug)}">${esc(list[0].company)}</a>`).join('')}</div>`;
-    const filters = `<div class="filters"><input id="q" placeholder="Search title, company or city…" aria-label="Search"><select id="cat" aria-label="Category"><option value="">All categories</option>${categories.map((c) => `<option>${esc(c)}</option>`).join('')}</select>
+    const hero = `<section class="wrap"><div class="hero"><div class="lead rise"><span class="k">The job board for the business of play · Est. 2026</span>
+<h1>Who's <span class="hl">hiring</span><span class="serif">in games &amp; entertainment</span>this week.</h1>
+<p class="dek">${n(jobs.length)} open roles at ${bySlug.size} studios, publishers, streamers and media companies, pulled straight from their own career pages every week. Nothing reposted, nothing behind a paywall.</p>
+<form class="search" id="hform"><input id="hq" placeholder="Try animator, Riot, producer or remote" aria-label="Search jobs"><button type="submit">Search →</button></form>
+<div class="pop"><span class="k">Popular</span>${['Engineering', 'Art & Animation', 'Game & Product Design', 'Marketing & Community'].filter((c) => categories.includes(c)).map((c) => `<a href="${categoryPath(c)}">${esc(c)}</a>`).join('')}</div></div>
+<div class="ledger-stats rise"><div><span class="k">Open roles</span><b>${n(jobs.length)}</b></div><div><span class="k">Companies tracked</span><b>${bySlug.size}</b></div><div><span class="k">Posted in the last 7 days</span><b>${n(newThisWeek)}</b></div><div class="yel"><span class="k">Remote-friendly</span><b>${n(remoteCount)}</b></div></div></div></section>`;
+    const filters = `<div class="filters"><input id="q" placeholder="Filter by title, company or city" aria-label="Filter"><select id="cat" aria-label="Category"><option value="">All departments</option>${categories.map((c) => `<option>${esc(c)}</option>`).join('')}</select>
 <select id="sec" aria-label="Sector"><option value="">All sectors</option><option value="games">Games</option><option value="entertainment">Film, TV &amp; music</option></select>
 <select id="rem" aria-label="Remote"><option value="">Any location</option><option value="1">Remote only</option></select></div>`;
-    const homeBody = `<div class="grid2"><section id="jobs"><div class="sec-h"><h2>Latest openings</h2><span class="meta" id="count">${n(jobs.length)} roles</span></div>${filters}<div class="list" id="list">${sorted.slice(0, 60).map((j) => jobRow(j, cfg)).join('')}</div>
-<p id="more" class="meta" style="margin-top:16px">Showing the 60 newest. Search or filter to see all ${n(jobs.length)}.</p></section>
-<aside>${signupBox(cfg)}${barsCard}<div class="card"><h2>Browse by category</h2><div class="pill-list">${[...categories].sort((a, b) => catCount[b] - catCount[a]).map((c) => `<a href="${categoryPath(c)}">${esc(c)}<em>${catCount[c]}</em></a>`).join('')}</div></div>
-<div class="card"><h2>Hiring?</h2><p class="meta">Pin your role at the top of the board and put it in front of newsletter readers for $${cfg.featuredJobPriceUsd}.</p><a class="btn" href="/post-a-job.html">Feature a job →</a></div></aside></div>
+    const homeBody = `<div class="cols"><section class="left" id="jobs"><div class="sec"><h2>Latest <em>openings</em></h2><span class="k" id="count">${n(jobs.length)} roles</span></div>${filters}
+<div class="rows" id="list">${sorted.slice(0, 60).map((j, i) => jobRow(j, i + 1)).join('')}</div>
+<div class="more"><span class="k" id="more">Showing the 60 newest of ${n(jobs.length)}</span><a class="btn sm paper" href="#jobs" id="top">Back to top ↑</a></div></section>
+<aside>${sheetBox(cfg)}${barsBox}${catBox}${hireBox}</aside></div>
 <script>
 const idx=fetch('/jobs-index.json').then(r=>r.json());const $=id=>document.getElementById(id);
-function hue(s){return [...String(s)].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7)}
-function render(rows){const L=rows.slice(0,200).map(j=>'<div class="job"><div class="av" style="--h:'+hue(j.c)+'">'+e((j.c||'?').trim()[0])+'</div><div class="body"><h3><a href="'+j.p+'">'+e(j.t)+'</a></h3><div class="meta">'+e(j.c)+' · '+e(j.l)+'</div><div class="tags"><span class="tag">'+e(j.k)+'</span>'+(j.r?'<span class="tag remote">Remote</span>':'')+'</div></div><div class="side">'+e(j.d)+'</div></div>').join('');$('list').innerHTML=L||'<p class="meta">No matching jobs.</p>';$('count').textContent=rows.length.toLocaleString('en-US')+' roles';$('more').textContent=rows.length>200?'Showing 200 of '+rows.length+' matches. Narrow your search.':''}
 function e(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function row(j,i){return '<a class="row" href="'+j.p+'"><span class="no">'+String(i+1).padStart(3,'0')+'</span><span class="ti"><b>'+e(j.t)+'</b><em>'+e(j.c)+'</em></span><span class="lo">'+e(j.l)+(j.r?'<span class="rm">Remote</span>':'')+'</span><span class="ca">'+e(j.k)+'</span><span class="ag'+(j.a==='NEW'?' new':'')+'">'+e(j.a)+'</span><span class="go">→</span></a>'}
+function render(rows){$('list').innerHTML=rows.slice(0,200).map(row).join('')||'<p class="k" style="padding:30px 0">No matching jobs. Try a broader search.</p>';$('count').textContent=rows.length.toLocaleString('en-US')+' roles';$('more').textContent=rows.length>200?'Showing 200 of '+rows.length.toLocaleString('en-US')+'. Narrow your search.':'Showing all '+rows.length.toLocaleString('en-US')}
 async function run(){const all=await idx;const q=$('q').value.toLowerCase().trim(),c=$('cat').value,s=$('sec').value,r=$('rem').value;render(all.filter(j=>(!q||(j.t+' '+j.c+' '+j.l).toLowerCase().includes(q))&&(!c||j.k===c)&&(!s||j.s===s)&&(!r||j.r)))}
 ['q','cat','sec','rem'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',run));
 $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').value.trim();if(/^remote$/i.test(v)){$('rem').value='1';$('q').value=''}else $('q').value=v;run();$('jobs').scrollIntoView({behavior:'smooth'})});
 </script>`;
-    write('/', layout({ cfg, title: 'Games & Entertainment Jobs: Studios, Publishers, Streamers | Hit Margin Jobs', description: `${jobs.length} open jobs at ${bySlug.size} game studios and entertainment companies, from their own career pages. Updated weekly.`, path: '/', body: homeBody, hero }));
+    write('/', layout({ cfg, title: 'Games & Entertainment Jobs: Studios, Publishers, Streamers | Hit Margin Jobs', description: `${jobs.length} open jobs at ${bySlug.size} game studios and entertainment companies, from their own career pages. Updated weekly.`, path: '/', body: homeBody, hero, ticker }));
     writeFileSync(`${outDir}/jobs-index.json`, JSON.stringify(sorted.map((j) => {
         const loc = parseLocation(j.location, j.workplace);
-        return { t: j.title, c: j.company, l: j.location, k: j.category, s: j.sector, r: loc.remote ? 1 : 0, d: daysAgo(j.postedAt), p: base + jobPath(j) };
+        return { t: j.title, c: j.company, l: j.location, k: j.category, s: j.sector, r: loc.remote ? 1 : 0, a: ageShort(j.postedAt), p: base + jobPath(j) };
     })));
 
     // ---- Job pages --------------------------------------------------------------------
@@ -236,82 +348,92 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
         if (ok) withMarkup++;
         const more = (bySlug.get(j.companySlug) ?? []).filter((x) => x.id !== j.id).slice(0, 6);
         const salary = j.salaryText ?? (j.salary?.min ? `${j.salary.currency} ${j.salary.min.toLocaleString('en-US')}${j.salary.max ? `–${j.salary.max.toLocaleString('en-US')}` : ''}${j.salary.interval ? ` ${j.salary.interval}` : ''}` : '');
-        const apply = `<a class="btn gold" href="${esc(j.url)}" rel="nofollow noopener" target="_blank">Apply on ${esc(j.company)}'s site →</a>`;
-        const body = `<div class="grid2"><article class="card" style="padding:32px">
-<div style="display:flex;gap:14px;align-items:center;margin-bottom:18px">${avatar(j.company)}<div class="meta"><a href="${companyPath(j.companySlug)}">${esc(j.company)}</a><br>${esc(j.location)} · posted ${esc(fmtDate(j.postedAt))}</div></div>
-<h1 style="margin:0 0 14px;font-size:34px;line-height:1.15">${esc(j.title)}</h1>
-<div class="tags"><span class="tag">${esc(j.category)}</span>${loc.remote ? '<span class="tag remote">Remote</span>' : ''}${j.employmentType ? `<span class="tag">${esc(j.employmentType)}</span>` : ''}${salary ? `<span class="tag feat">${esc(salary)}</span>` : ''}</div>
-<p style="margin:24px 0 8px">${apply}</p><hr style="border:0;border-top:1px solid var(--line);margin:24px 0">
-<div class="desc">${j.descriptionHtml || '<p>See the full description on the employer\'s site.</p>'}</div>
-<p style="margin-top:28px">${apply}</p></article>
-<aside>${signupBox(cfg)}${more.length ? `<div class="card"><h2>More at ${esc(j.company)}</h2><div class="side-list">${more.map((m) => `<a href="${jobPath(m)}"><b>${esc(m.title)}</b><span class="meta">${esc(m.location)}</span></a>`).join('')}</div><p style="margin:12px 0 0"><a class="btn" href="${companyPath(j.companySlug)}">All ${bySlug.get(j.companySlug).length} jobs →</a></p></div>` : ''}</aside></div>`;
+        const apply = `<a class="btn" href="${esc(j.url)}" rel="nofollow noopener" target="_blank">Apply on ${esc(j.company)}'s site →</a>`;
+        const hero = `<section class="wrap"><div class="ph rise"><span class="k"><a href="${companyPath(j.companySlug)}" style="text-decoration:underline">${esc(j.company)}</a> · ${esc(j.category)}</span><h1 style="font-size:clamp(46px,6vw,96px)">${esc(j.title)}</h1></div>
+<div class="facts"><div><span class="k">Location</span><b>${esc(j.location)}${loc.remote ? ' · Remote' : ''}</b></div><div><span class="k">Posted</span><b>${esc(fmtDate(j.postedAt) || 'Recently')}</b></div><div><span class="k">Type</span><b>${esc(j.employmentType || 'See listing')}</b></div><div><span class="k">Pay</span><b>${esc(salary || 'Not listed')}</b></div></div></section>`;
+        const body = `<div class="cols"><article class="left article"><div class="applybar">${apply}<span class="k">Opens the employer's own careers page</span></div>
+<div class="desc">${j.descriptionHtml || '<p>See the full description on the employer\'s site.</p>'}</div><div class="applybar" style="margin-top:34px">${apply}</div></article>
+<aside>${sheetBox(cfg)}${more.length ? `<div class="box"><div class="hd k"><span>More at ${esc(j.company)}</span><span>${bySlug.get(j.companySlug).length}</span></div><div class="bd leader">${more.map((m) => `<a href="${jobPath(m)}">${esc(m.title)}<span>${ageShort(m.postedAt)}</span></a>`).join('')}<p style="margin:14px 0 0"><a class="btn sm paper" href="${companyPath(j.companySlug)}">All ${bySlug.get(j.companySlug).length} jobs →</a></p></div></div>` : ''}</aside></div>`;
         write(jobPath(j), layout({
             cfg,
             title: `${j.title} at ${j.company} (${loc.locality ?? j.location}) | Hit Margin Jobs`,
             description: `${j.company} is hiring: ${j.title}, ${j.location}. ${plainText(j.descriptionHtml, 120)}`,
             path: jobPath(j),
             body,
+            hero,
             jsonLd: ok ? jobPostingLd(j, cfg) : null,
         }));
     }
 
     // ---- Company pages ----------------------------------------------------------------
-    const rowBySlug = Object.fromEntries((index.rows ?? []).map((r) => [r.companySlug, r]));
     for (const [slug, list] of bySlug) {
         const c = list[0];
         const r = rowBySlug[slug];
-        const trend = r && r.net != null ? `<p class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net} open roles vs. last week (${r.added} new, ${r.closed} taken down)</p>` : '';
         const cats = Object.entries(list.reduce((a, j) => ((a[j.category] = (a[j.category] ?? 0) + 1), a), {})).sort((a, b) => b[1] - a[1]);
-        const body = `<div class="page-h" style="display:flex;gap:18px;align-items:center">${avatar(c.company).replace('class="av"', 'class="av" style="width:64px;height:64px;font-size:26px;border-radius:16px;--h:' + hue(c.company) + '"')}<div><h1>${esc(c.company)} jobs</h1><p>${list.length} open roles · ${c.sector === 'games' ? 'Games' : 'Entertainment'} · <a href="https://${esc(c.companySite)}" rel="nofollow noopener" style="text-decoration:underline">${esc(c.companySite)}</a></p>${trend}</div></div>
-<div class="grid2"><section><div class="pill-list" style="margin-bottom:18px">${cats.map(([k, cnt]) => `<a href="${categoryPath(k)}">${esc(k)} · ${cnt}</a>`).join('')}</div>
-<div class="list">${[...list].sort((a, b) => Date.parse(b.postedAt ?? 0) - Date.parse(a.postedAt ?? 0)).map((j) => jobRow(j, cfg)).join('')}</div></section><aside>${signupBox(cfg)}</aside></div>`;
-        write(companyPath(slug), layout({ cfg, title: `${c.company} Jobs (${list.length} open roles) | Hit Margin Jobs`, description: `${list.length} open jobs at ${c.company}, updated weekly from ${c.company}'s career page. ${cats.slice(0, 3).map(([k, n]) => `${k}: ${n}`).join(', ')}.`, path: companyPath(slug), body }));
+        const remote = list.filter((j) => parseLocation(j.location, j.workplace).remote).length;
+        const change = r && r.net != null ? `<b class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net} vs last week</b>` : '<b>Baseline week</b>';
+        const hero = `<section class="wrap"><div class="ph rise"><span class="k">${c.sector === 'games' ? 'Games' : 'Entertainment'} · <a href="https://${esc(c.companySite)}" rel="nofollow noopener" style="text-decoration:underline">${esc(c.companySite)}</a></span><h1>${esc(c.company)} <span class="serif">is hiring</span></h1></div>
+<div class="facts"><div><span class="k">Open roles</span><b>${list.length}</b></div><div><span class="k">Week change</span>${change}</div><div><span class="k">Remote-friendly</span><b>${remote}</b></div><div><span class="k">Biggest department</span><b>${esc(cats[0]?.[0] ?? '')}</b></div></div></section>`;
+        const body = `<div class="cols"><section class="left"><div class="sec"><h2>Open <em>roles</em></h2><span class="k">${list.length} listed</span></div><div class="rows">${[...list].sort((a, b) => Date.parse(b.postedAt ?? 0) - Date.parse(a.postedAt ?? 0)).map((j, i) => jobRow(j, i + 1)).join('')}</div></section>
+<aside>${sheetBox(cfg)}<div class="box"><div class="hd k"><span>By department</span><span>${cats.length}</span></div><div class="bd leader">${cats.map(([k, cnt]) => `<a href="${categoryPath(k)}">${esc(k)}<span>${cnt}</span></a>`).join('')}</div></div></aside></div>`;
+        write(companyPath(slug), layout({ cfg, title: `${c.company} Jobs (${list.length} open roles) | Hit Margin Jobs`, description: `${list.length} open jobs at ${c.company}, updated weekly from ${c.company}'s career page. ${cats.slice(0, 3).map(([k, cnt]) => `${k}: ${cnt}`).join(', ')}.`, path: companyPath(slug), body, hero, ticker }));
     }
-    const companyList = [...bySlug.entries()].sort((a, b) => b[1].length - a[1].length);
-    write('/companies/', layout({ cfg, title: 'Game Studios & Entertainment Companies Hiring Now | Hit Margin Jobs', description: `${bySlug.size} games and entertainment companies and their open roles, updated weekly.`, path: '/companies/', body: `<div class="page-h"><h1>Companies hiring</h1><p>${bySlug.size} game studios, publishers, streamers and media companies, ranked by open roles.</p></div><div class="card" style="padding:8px 12px"><table><thead><tr><th>Company</th><th>Sector</th><th class="num">Open roles</th><th class="num">Week change</th></tr></thead><tbody>${companyList.map(([slug, list]) => { const r = rowBySlug[slug]; return `<tr><td><a href="${companyPath(slug)}">${esc(list[0].company)}</a></td><td class="meta">${list[0].sector === 'games' ? 'Games' : 'Entertainment'}</td><td class="num">${list.length}</td><td class="num">${r?.net == null ? '–' : `<span class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net}</span>`}</td></tr>`; }).join('')}</tbody></table></div>` }));
+    const companyRows = topCompanies.map(([slug, list], i) => { const r = rowBySlug[slug]; return `<tr><td><span class="no">${String(i + 1).padStart(2, '0')}</span></td><td><a href="${companyPath(slug)}"><b>${esc(list[0].company)}</b></a></td><td class="k">${list[0].sector === 'games' ? 'Games' : 'Entertainment'}</td><td style="width:32%"><span class="bar" style="width:${Math.max(4, Math.round((list.length / maxOpen) * 100))}%"></span></td><td class="n">${list.length}</td><td class="n">${r?.net == null ? '–' : `<span class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net}</span>`}</td></tr>`; }).join('');
+    write('/companies/', layout({ cfg, title: 'Game Studios & Entertainment Companies Hiring Now | Hit Margin Jobs', description: `${bySlug.size} games and entertainment companies and their open roles, updated weekly.`, path: '/companies/', ticker,
+        hero: `<section class="wrap"><div class="ph rise"><span class="k">Directory · ${bySlug.size} companies</span><h1>Who's <span class="serif">on the</span> board</h1><p>Every studio, publisher, streamer and media company we track, ranked by open roles.</p></div></section>`,
+        body: `<table><thead><tr><th>#</th><th>Company</th><th>Sector</th><th>Share of roles</th><th class="n">Open</th><th class="n">Week</th></tr></thead><tbody>${companyRows}</tbody></table>` }));
 
     // ---- Category pages ---------------------------------------------------------------
     for (const cat of categories) {
         const list = sorted.filter((j) => j.category === cat);
-        write(categoryPath(cat), layout({ cfg, title: `${cat} Jobs in Games & Entertainment (${list.length}) | Hit Margin Jobs`, description: `${list.length} ${cat.toLowerCase()} jobs at game studios and entertainment companies, updated weekly.`, path: categoryPath(cat), body: `<div class="page-h"><span class="eyebrow">Category</span><h1>${esc(cat)} jobs</h1><p>${list.length} open roles across games and entertainment, newest first.</p></div><div class="grid2"><div class="list">${list.map((j) => jobRow(j, cfg)).join('')}</div><aside>${signupBox(cfg)}</aside></div>` }));
+        const comps = new Set(list.map((j) => j.companySlug)).size;
+        write(categoryPath(cat), layout({ cfg, title: `${cat} Jobs in Games & Entertainment (${list.length}) | Hit Margin Jobs`, description: `${list.length} ${cat.toLowerCase()} jobs at game studios and entertainment companies, updated weekly.`, path: categoryPath(cat), ticker,
+            hero: `<section class="wrap"><div class="ph rise"><span class="k">Department · ${list.length} roles at ${comps} companies</span><h1>${esc(cat)}</h1></div></section>`,
+            body: `<div class="cols"><section class="left"><div class="rows">${list.map((j, i) => jobRow(j, i + 1)).join('')}</div></section><aside>${sheetBox(cfg)}${catBox}</aside></div>` }));
     }
 
     // ---- Hiring index -----------------------------------------------------------------
     const idxRows = [...(index.rows ?? [])].sort((a, b) => (b.net ?? 0) - (a.net ?? 0) || b.open - a.open);
-    const idxBody = `<div class="page-h"><span class="eyebrow">Weekly data</span><h1>Games &amp; entertainment hiring index</h1></div><div class="card">
-<p style="margin-top:0">${index.baseline ? `Baseline week (${esc(fmtDate(index.date))}): ${index.totalOpen.toLocaleString('en-US')} open roles across ${idxRows.length} companies. Week-over-week changes start with the next refresh.` : `Week of ${esc(fmtDate(index.date))} vs. ${esc(fmtDate(index.comparedTo))}: ${index.totalOpen.toLocaleString('en-US')} open roles, ${index.added} new postings, ${index.closed} taken down.`}</p>
-<p class="meta">Counted from each company's public career page. A posting taken down can mean the role was filled, paused or cut; treat changes as a signal, not proof.</p>
-<table><thead><tr><th>Company</th><th>Open roles</th><th>Change</th><th>New</th><th>Taken down</th></tr></thead><tbody>${idxRows.map((r) => `<tr><td><a href="${companyPath(r.companySlug)}">${esc(r.company)}</a></td><td>${r.open}</td><td>${r.net == null ? '–' : `<span class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net}</span>`}</td><td>${index.baseline ? '–' : r.added}</td><td>${index.baseline ? '–' : r.closed}</td></tr>`).join('')}</tbody></table></div>`;
-    write('/hiring-index.html', layout({ cfg, title: 'Games & Entertainment Hiring Index: Who Is Hiring and Who Is Cutting | Hit Margin', description: 'Weekly count of open roles at game studios and entertainment companies, with week-over-week changes.', path: '/hiring-index.html', body: idxBody }));
+    const idxMax = Math.max(1, ...idxRows.map((r) => r.open));
+    const idxLead = index.baseline
+        ? `Baseline week, ${esc(fmtDate(index.date))}: ${n(index.totalOpen)} open roles across ${index.companiesTracked ?? idxRows.length} companies. Week-over-week changes start with the next refresh.`
+        : `Week of ${esc(fmtDate(index.date))}: ${n(index.totalOpen)} open roles, ${n(index.added)} new postings, ${n(index.closed)} taken down.`;
+    write('/hiring-index.html', layout({ cfg, title: 'Games & Entertainment Hiring Index: Who Is Hiring and Who Is Cutting | Hit Margin', description: 'Weekly count of open roles at game studios and entertainment companies, with week-over-week changes.', path: '/hiring-index.html', ticker,
+        hero: `<section class="wrap"><div class="ph rise"><span class="k">The Hit Margin hiring index · Weekly</span><h1>Hiring <span class="serif">&amp;</span> cutting</h1><p>${idxLead}</p></div>
+<div class="facts"><div><span class="k">Open roles</span><b>${n(index.totalOpen)}</b></div><div><span class="k">Companies</span><b>${index.companiesTracked ?? idxRows.length}</b></div><div><span class="k">New postings</span><b>${index.baseline ? '–' : n(index.added)}</b></div><div><span class="k">Taken down</span><b>${index.baseline ? '–' : n(index.closed)}</b></div></div></section>`,
+        body: `<p class="k" style="margin:22px 0 6px;color:var(--mute)">Counted from each company's public career page. A posting taken down can mean the role was filled, paused or cut. Treat changes as a signal, not proof.</p>
+<table><thead><tr><th>#</th><th>Company</th><th>Open roles</th><th class="n">Open</th><th class="n">Change</th><th class="n">New</th><th class="n">Down</th></tr></thead><tbody>${idxRows.map((r, i) => `<tr><td><span class="no">${String(i + 1).padStart(2, '0')}</span></td><td><a href="${companyPath(r.companySlug)}"><b>${esc(r.company)}</b></a></td><td style="width:30%"><span class="bar" style="width:${Math.max(4, Math.round((r.open / idxMax) * 100))}%"></span></td><td class="n">${r.open}</td><td class="n">${r.net == null ? '–' : `<span class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net}</span>`}</td><td class="n">${index.baseline ? '–' : r.added}</td><td class="n">${index.baseline ? '–' : r.closed}</td></tr>`).join('')}</tbody></table>` }));
 
-    // ---- Newsletter + post a job ------------------------------------------------------
-    const nlHero = `<div class="hero" style="grid-template-columns:1.3fr 1fr"><div><span class="eyebrow">Free · Every Tuesday</span><h1>The money behind games, movies <em>and the studios that make them.</em></h1>
-<p>Who got paid, who got cut and who's hiring, in five minutes. Every figure links to its source.</p>${subscribeForm(cfg, { big: true })}</div>
-<div class="stats"><div><b>6</b><span>Business stories</span></div><div><b>${n(jobs.length)}</b><span>Roles tracked</span></div><div><b>${bySlug.size}</b><span>Companies indexed</span></div><div><b>5 min</b><span>To read</span></div></div></div>`;
-    write('/newsletter.html', layout({ cfg, title: 'Hit Margin Weekly: The Business of Games & Entertainment Newsletter', description: cfg.tagline, path: '/newsletter.html', hero: nlHero, body: `<div class="grid2"><div class="card prose"><h2>What's in each issue</h2>
-<p><b>The money this week.</b> Six deals, layoffs, earnings reports and box office results, each in two or three plain sentences with the source linked.</p>
-<p><b>The big number.</b> One figure from the week and who it lands on.</p>
-<p><b>Who's hiring, who's pulling back.</b> Our own week-over-week count of open roles at ${bySlug.size} studios and media companies, from the data behind this job board.</p>
-<p><b>Jobs worth a look.</b> Six fresh roles from the board, across companies and disciplines.</p>
-<p style="margin-bottom:0">Written by <a style="text-decoration:underline" href="${esc(cfg.youtubeChannelUrl)}" rel="noopener">Hit Margin</a>, the YouTube channel about who actually gets paid when a game or movie hits.</p></div>
-<aside><div class="signup"><b>Get the next issue</b><p>It goes out Tuesday morning.</p>${subscribeForm(cfg)}</div></aside></div>` }));
-    write('/thanks.html', layout({ cfg, title: 'Check your inbox | Hit Margin Weekly', description: 'Confirm your subscription to Hit Margin Weekly.', path: '/thanks.html', body: `<div class="card center" style="padding:44px 32px"><span class="eyebrow" style="color:#9a6a00">One more step</span><h1 style="font-size:36px;margin:0 0 12px">Check your inbox</h1>
-<p class="meta" style="font-size:16px">We sent you a confirmation email from Hit Margin. Click the button in it and you're subscribed. If it isn't there in a minute, check Promotions or Spam.</p>
-<div class="btns" style="margin-top:22px"><a class="btn" href="/">Browse jobs while you wait</a></div></div>` }));
-    write('/welcome.html', layout({ cfg, title: "You're subscribed | Hit Margin Weekly", description: 'Welcome to Hit Margin Weekly.', path: '/welcome.html', body: `<div class="card center" style="padding:44px 32px"><span class="eyebrow" style="color:#9a6a00">Confirmed</span><h1 style="font-size:36px;margin:0 0 12px">You're in</h1>
-<p class="meta" style="font-size:16px">The next issue lands Tuesday morning. Add our address to your contacts so it doesn't end up in Promotions.</p>
-<div class="btns" style="margin-top:22px"><a class="btn gold" href="/">Browse ${n(jobs.length)} jobs</a><a class="btn" href="/hiring-index.html">See the hiring index</a><a class="btn" href="${esc(cfg.youtubeChannelUrl)}" rel="noopener">Watch Hit Margin</a></div></div>` }));
-    const buy = cfg.postAJobUrl ? `<a class="btn" href="${esc(cfg.postAJobUrl)}">Feature a job for $${cfg.featuredJobPriceUsd}</a>` : '<p class="meta"><i>Checkout link coming soon.</i></p>';
-    write('/post-a-job.html', layout({ cfg, title: 'Post a Job to Game & Entertainment Talent | Hit Margin Jobs', description: `Feature your games or entertainment job at the top of Hit Margin Jobs and in Hit Margin Weekly for $${cfg.featuredJobPriceUsd}.`, path: '/post-a-job.html', body: `<div class="page-h"><span class="eyebrow">For employers</span><h1>Feature a job</h1></div><div class="card prose">
-<p>Your listing already appears here for free if it's on your company's public career page. Featuring it gets it seen first:</p>
-<ul><li>Pinned at the top of the board and its category for 30 days, with a <span class="tag feat">Featured</span> badge</li><li>Included in the "Jobs worth a look" section of Hit Margin Weekly</li><li>Marked up for Google's job search</li></ul>
-<p><b>$${cfg.featuredJobPriceUsd} per job, 30 days.</b> No contracts.</p>${buy}</div>` }));
+    // ---- Newsletter -------------------------------------------------------------------
+    const nlHero = `<section class="nlhero"><div class="wrap"><div class="rise"><span class="k">Hit Margin Weekly · Free · Every Tuesday</span><h1>Follow <span class="serif">the</span> money.</h1></div>
+<div class="rise"><p style="font-size:19px;margin:0 0 20px">The business behind games, movies and the studios that make them. Who got paid, who got cut and who's hiring, in five minutes. Every figure links to its source.</p>${subscribeForm(cfg)}</div></div></section>`;
+    write('/newsletter.html', layout({ cfg, title: 'Hit Margin Weekly: The Business of Games & Entertainment Newsletter', description: cfg.tagline, path: '/newsletter.html', hero: nlHero,
+        body: `<div class="sec"><h2>Inside <em>each issue</em></h2><span class="k">Four sections · Five minutes</span></div>
+<div class="issue"><div><b>01</b><h3>The money this week</h3><p>Six deals, layoffs, earnings reports and box office results, each in two or three plain sentences with the source linked.</p></div>
+<div><b>02</b><h3>The big number</h3><p>One figure from the week and who it lands on.</p></div>
+<div><b>03</b><h3>Who's hiring</h3><p>Our own week-over-week count of open roles at ${bySlug.size} studios and media companies, from the data behind this board.</p></div>
+<div><b>04</b><h3>Jobs worth a look</h3><p>Six fresh roles from the board, across companies and departments.</p></div></div>
+<p style="margin:30px 0 0;font-size:17px;max-width:720px">Written by <a href="${esc(cfg.youtubeChannelUrl)}" rel="noopener" style="text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:3px">Hit Margin</a>, the YouTube channel about who actually gets paid when a game or movie hits.</p>` }));
+    write('/thanks.html', layout({ cfg, title: 'Check your inbox | Hit Margin Weekly', description: 'Confirm your subscription to Hit Margin Weekly.', path: '/thanks.html',
+        body: `<div class="note rise"><span class="k">One more step</span><h1>Check <span class="serif">your</span> inbox.</h1><p>We sent a confirmation email from Hit Margin. Click the button in it and you're subscribed. If it isn't there in a minute, check Promotions or Spam.</p><div class="btns"><a class="btn" href="/">Browse jobs while you wait →</a></div></div>` }));
+    write('/welcome.html', layout({ cfg, title: "You're subscribed | Hit Margin Weekly", description: 'Welcome to Hit Margin Weekly.', path: '/welcome.html',
+        body: `<div class="note rise"><span class="k">Confirmed</span><h1>You're <span class="serif">in.</span></h1><p>The next issue lands Tuesday morning. Add our address to your contacts so it doesn't end up in Promotions.</p><div class="btns"><a class="btn" href="/">Browse ${n(jobs.length)} jobs →</a><a class="btn paper" href="/hiring-index.html">Hiring index</a><a class="btn ink" href="${esc(cfg.youtubeChannelUrl)}" rel="noopener">Watch Hit Margin</a></div></div>` }));
 
-    // ---- SEO plumbing -----------------------------------------------------------------
+    // ---- Post a job -------------------------------------------------------------------
+    const buy = cfg.postAJobUrl ? `<a class="btn" href="${esc(cfg.postAJobUrl)}">Feature a job for $${cfg.featuredJobPriceUsd} →</a>` : '<p class="k">Checkout opens soon.</p>';
+    write('/post-a-job.html', layout({ cfg, title: 'Post a Job to Game & Entertainment Talent | Hit Margin Jobs', description: `Feature your games or entertainment job at the top of Hit Margin Jobs and in Hit Margin Weekly for $${cfg.featuredJobPriceUsd}.`, path: '/post-a-job.html',
+        hero: `<section class="wrap"><div class="ph rise"><span class="k">For employers</span><h1>$${cfg.featuredJobPriceUsd} <span class="serif">for</span> 30 days</h1><p>Your listing already appears here for free if it's on your company's public career page. Featuring it puts it first.</p></div></section>`,
+        body: `<div class="issue" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>01</b><h3>Top of the board</h3><p>Pinned above every other listing on the home page and its department page for 30 days, with a Featured tag.</p></div>
+<div><b>02</b><h3>In the newsletter</h3><p>Included in the "Jobs worth a look" section of Hit Margin Weekly.</p></div>
+<div><b>03</b><h3>On Google Jobs</h3><p>Marked up with JobPosting data so it can show in Google's job search.</p></div></div><div class="btns" style="margin-top:30px">${buy}</div>` }));
+
+    // ---- Assets + SEO plumbing --------------------------------------------------------
     writeFileSync(`${outDir}/styles.css`, CSS);
+    writeFileSync(`${outDir}/favicon.svg`, MARK('').replace('<svg class=""', '<svg xmlns="http://www.w3.org/2000/svg"'));
+    if (existsSync(ASSETS)) for (const f of readdirSync(ASSETS)) copyFileSync(join(ASSETS, f), join(outDir, f));
     writeFileSync(`${outDir}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${url(cfg.siteUrl, '/sitemap.xml')}\n`);
+    write('/404.html', layout({ cfg, title: 'Job not found | Hit Margin Jobs', description: 'This job is no longer listed.', path: '/404.html', body: `<div class="note"><span class="k">Error 404</span><h1>This one <span class="serif">closed.</span></h1><p>The job was filled or taken down by the employer.</p><div class="btns"><a class="btn" href="/">Browse open roles →</a></div></div>` }));
     writeFileSync(`${outDir}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => !/\/(thanks|welcome|404)\.html$/.test(p)).map((p) => `<url><loc>${esc(url(cfg.siteUrl, p))}</loc><lastmod>${index.date}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-    write('/404.html', layout({ cfg, title: 'Job not found | Hit Margin Jobs', description: 'This job is no longer listed.', path: '/404.html', body: '<div class="card"><h1 style="margin-top:0">This job is gone</h1><p>It was filled or taken down by the employer. <a href="/">Browse open roles →</a></p></div>' }));
     return { pages: pages.length, withMarkup, jobs: jobs.length };
 }
 
