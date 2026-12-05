@@ -16,6 +16,16 @@
 // Key events to mark in GA4 admin: sign_up, begin_checkout. Page views of /welcome.html =
 // confirmed subscribers.
 
+// Microsoft Clarity (heatmaps, scroll depth, session recordings). Same consent rule as GA:
+// browsers in a Europe/* time zone are denied until they accept; everyone else is granted.
+// Clarity masks typed input (emails) by default; keep the project's masking on "Balanced" or "Strict".
+function clarity(cfg) {
+    const id = String(cfg.clarityProjectId ?? '').trim();
+    if (!/^[a-z0-9]+$/.test(id)) return '';
+    return `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","${id}");
+var cv=asked||(/^Europe\\//.test(tz)?'denied':'granted');clarity('consentv2',{ad_Storage:'denied',analytics_Storage:cv});`;
+}
+
 const EEA = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'];
 
 export function analyticsHead(cfg) {
@@ -47,9 +57,10 @@ var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
 var asked=null;try{asked=localStorage.getItem('hm_consent')}catch(e){}
 if(/^Europe\\//.test(tz)&&!asked)document.addEventListener('DOMContentLoaded',function(){
 var b=document.createElement('div');b.className='consent k';b.setAttribute('role','region');b.setAttribute('aria-label','Cookie consent');
-b.innerHTML='<span>We use Google Analytics cookies to count visits. No ads, no selling data. <a href="/about.html#privacy">Details</a></span><button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">Decline</button>';
-b.addEventListener('click',function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;try{localStorage.setItem('hm_consent',v)}catch(x){}gtag('consent','update',{analytics_storage:v});b.remove()});
+b.innerHTML='<span>We use analytics cookies (Google Analytics, Microsoft Clarity) to see how the site is used. No ads, no selling data. <a href="/about.html#privacy">Details</a></span><button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">Decline</button>';
+b.addEventListener('click',function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;try{localStorage.setItem('hm_consent',v)}catch(x){}gtag('consent','update',{analytics_storage:v});if(window.clarity)clarity('consentv2',{ad_Storage:'denied',analytics_Storage:v});b.remove()});
 document.body.appendChild(b)});
+${clarity(cfg)}
 })();
 </script>
 <style>.consent{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--ink,#111);color:#fff;padding:12px 14px;font-size:12px;max-width:640px;margin:0 auto}.consent a{color:#FFD400}.consent span{flex:1 1 260px}.consent button{font:inherit;border:0;padding:8px 14px;cursor:pointer;background:#FFD400;color:#111}.consent button[data-v=denied]{background:transparent;color:#fff;border:1px solid #fff}</style>`;
