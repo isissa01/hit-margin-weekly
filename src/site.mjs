@@ -511,16 +511,19 @@ ${method(`Counted from ${n(s.total)} open ${esc(cat.toLowerCase())} job descript
         body: `<div class="note rise"><span class="k">Confirmed</span><h1>You're <span class="serif">in.</span></h1><p>The next issue lands Tuesday morning. Add our address to your contacts so it doesn't end up in Promotions.</p><div class="btns"><a class="btn" href="/">Browse ${n(jobs.length)} jobs →</a><a class="btn paper" href="/hiring-index.html">Hiring index</a><a class="btn ink" href="${esc(cfg.youtubeSubscribeUrl ?? cfg.youtubeChannelUrl)}" rel="noopener">Subscribe to Hit Margin on YouTube</a></div></div>` }));
 
     // ---- Post a job -------------------------------------------------------------------
+    // Copy rule: featured jobs share a block above the regular listings (newest purchase on top), so never promise
+    // "first" or "above every other listing". Every claim here must match what applyFeatured/byPinThenDate actually do.
     const buy = cfg.postAJobUrl ? `<a class="btn" href="${esc(cfg.postAJobUrl)}">Feature a job for $${cfg.featuredJobPriceUsd} →</a>` : '<p class="k">Checkout opens soon.</p>';
     write('/post-a-job.html', layout({ cfg, title: 'Post a Job to Game & Entertainment Talent | Hit Margin Jobs', description: `Feature your games or entertainment job at the top of Hit Margin Jobs and in Hit Margin Weekly for $${cfg.featuredJobPriceUsd}.`, path: '/post-a-job.html',
-        hero: `<section class="wrap"><div class="ph rise"><span class="k">For employers</span><h1>$${cfg.featuredJobPriceUsd} <span class="serif">for</span> 30 days</h1><p>Your listing already appears here for free if it's on your company's public career page. Featuring it puts it first.</p></div></section>`,
-        body: `<div class="issue" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>01</b><h3>Top of the board</h3><p>Pinned above every other listing on the home page and its department page for 30 days, with a Featured tag.</p></div>
-<div><b>02</b><h3>In the newsletter</h3><p>Included in the "Jobs worth a look" section of Hit Margin Weekly.</p></div>
+        hero: `<section class="wrap"><div class="ph rise"><span class="k">For employers</span><h1>$${cfg.featuredJobPriceUsd} <span class="serif">for</span> 30 days</h1><p>Your listing already appears here for free if it's on your company's public career page. Featuring it moves it into the highlighted block at the top of the board, above every regular listing.</p></div></section>`,
+        body: `<div class="issue" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>01</b><h3>Top of the board</h3><p>Shown in the featured block above the regular listings on the home page and its department page for 30 days, with a Featured tag.</p></div>
+<div><b>02</b><h3>In the newsletter</h3><p>Included in the "Jobs worth a look" section of every Hit Margin Weekly issue while it's featured.</p></div>
 <div><b>03</b><h3>Applicants go to you</h3><p>Every Apply button links straight to your own careers page. No applicant tracking on our side, no extra fees.</p></div></div>
 <div class="sec" style="margin-top:44px"><h2>How <em>it works</em></h2><span class="k">Three steps</span></div>
 <div class="issue" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>01</b><h3>Pay by card</h3><p>Secure Stripe checkout. Paste the link to the job on your careers page and its title.</p></div>
-<div><b>02</b><h3>Live within a day</h3><p>The listing is pinned and tagged Featured within one business day.</p></div>
-<div><b>03</b><h3>30 days, no renewal</h3><p>It's a one-time charge. After 30 days the listing drops back into the normal order.</p></div></div><div class="btns" style="margin-top:30px">${buy}</div>` }));
+<div><b>02</b><h3>Live within a day</h3><p>Within one business day, the listing moves into the featured block with its Featured tag.</p></div>
+<div><b>03</b><h3>30 days, no renewal</h3><p>It's a one-time charge. After 30 days the listing drops back into the normal order.</p></div></div>
+<p class="k disc">When more than one job is featured, they share the block, most recent purchase on top, and all of them stay above the regular listings.</p><div class="btns" style="margin-top:30px">${buy}</div>` }));
 
     // ---- Analysis (articles) + About ---------------------------------------------------
     cfg._jobCount = jobs.length;
