@@ -22,8 +22,8 @@
 function clarity(cfg) {
     const id = String(cfg.clarityProjectId ?? '').trim();
     if (!/^[a-z0-9]+$/.test(id)) return '';
-    return `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","${id}");
-var cv=asked||(/^Europe\\//.test(tz)?'denied':'granted');clarity('consentv2',{ad_Storage:'denied',analytics_Storage:cv});`;
+    return `if(!hmOff)(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","${id}");
+var cv=asked||(/^Europe\\//.test(tz)?'denied':'granted');if(!hmOff)clarity('consentv2',{ad_Storage:'denied',analytics_Storage:cv});`;
 }
 
 const EEA = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'];
@@ -36,6 +36,9 @@ export function analyticsHead(cfg) {
     return `${verify}
 <script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>
 <script>
+var hmOff=false,hmSet=null;try{var hq=location.search.match(/[?&]notrack=([01])\\b/);if(hq){hmSet=hq[1];localStorage.setItem('hm_notrack',hq[1])}hmOff=localStorage.getItem('hm_notrack')==='1'}catch(e){}
+window['ga-disable-${id}']=hmOff;
+if(hmSet)document.addEventListener('DOMContentLoaded',function(){var n=document.createElement('div');n.className='consent k';n.textContent=hmSet==='1'?'This browser is now excluded from Hit Margin analytics.':'Analytics re-enabled for this browser.';document.body.appendChild(n);setTimeout(function(){n.remove()},5000)});
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
 gtag('consent','default',{analytics_storage:'denied',region:${JSON.stringify(EEA)}});
