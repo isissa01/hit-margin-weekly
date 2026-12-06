@@ -578,6 +578,27 @@ ${method(`Counted from ${n(s.total)} open ${esc(cat.toLowerCase())} job descript
     writeFileSync(`${outDir}/styles.css`, CSS);
     writeFileSync(`${outDir}/favicon.svg`, MARK('').replace('<svg class=""', '<svg xmlns="http://www.w3.org/2000/svg"'));
     if (existsSync(ASSETS)) for (const f of readdirSync(ASSETS)) copyFileSync(join(ASSETS, f), join(outDir, f));
+    // Real HTTP security headers for Cloudflare static hosting (GitHub Pages ignores this file).
+    // Same policy as the CSP meta tag, plus what meta tags can't express (frame-ancestors, HSTS, nosniff).
+    writeFileSync(join(outDir, '_headers'), [
+        '/*',
+        `  Content-Security-Policy: ${CSP}; frame-ancestors 'none'`,
+        '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
+        '  X-Content-Type-Options: nosniff',
+        '  X-Frame-Options: DENY',
+        '  Referrer-Policy: strict-origin-when-cross-origin',
+        '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+        '',
+        '/jobs-index.json',
+        '  Cache-Control: public, max-age=600',
+        '',
+    ].join('\n'));
+    // Folder URLs (/, /articles/ ...) are served from their index.html without changing the URL;
+    // html_handling is "none" so every /page.html URL stays exactly as published.
+    const dirs = [];
+    const walk = (d, rel) => { for (const e of readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(join(d, e.name), `${rel}${e.name}/`); else if (e.name === 'index.html') dirs.push(rel); } };
+    walk(outDir, '/');
+    writeFileSync(join(outDir, '_redirects'), dirs.flatMap((r) => (r === '/' ? ['/ /index.html 200'] : [`${r} ${r}index.html 200`, `${r.slice(0, -1)} ${r} 301`])).join('\n') + '\n');
     writeFileSync(`${outDir}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${url(cfg.siteUrl, '/sitemap.xml')}\n`);
     write('/404.html', layout({ cfg, title: 'Job not found | Hit Margin Jobs', description: 'This job is no longer listed.', path: '/404.html', body: `<div class="note"><span class="k">Error 404</span><h1>This one <span class="serif">closed.</span></h1><p>The job was filled or taken down by the employer.</p><div class="btns"><a class="btn" href="/">Browse open roles →</a></div></div>` }));
     writeFileSync(`${outDir}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => !/\/(thanks|welcome|404)\.html$/.test(p)).map((p) => `<url><loc>${esc(url(cfg.siteUrl, p))}</loc><lastmod>${articleMod.get(p) ?? index.date}</lastmod></url>`).join('\n')}\n</urlset>\n`);

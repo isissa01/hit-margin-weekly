@@ -1,0 +1,12 @@
+# Cloudflare static hosting for thehitmargin.com (Workers static assets).
+# Deployed by the GitHub workflow after the site build. No secrets in this file.
+name = "hit-margin-site"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[assets]
+directory = "./output/site"
+not_found_handling = "404-page"
+# Serve files exactly as built: /post-a-job.html stays /post-a-job.html (canonical URLs, sitemap
+# and every existing link use .html), and /articles/ serves /articles/index.html.
+html_handling = "none"
