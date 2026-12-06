@@ -434,7 +434,8 @@ async function run(){const all=await idx;const q=$('q').value.toLowerCase().trim
 ['q','cat','sec','rem'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',run));
 $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').value.trim();if(/^remote$/i.test(v)){$('rem').value='1';$('q').value=''}else $('q').value=v;run();$('jobs').scrollIntoView({behavior:'smooth'})});
 </script>`;
-    write('/', layout({ cfg, title: 'Games & Entertainment Jobs: Studios, Publishers, Streamers | Hit Margin Jobs', description: `${jobs.length} open jobs at ${bySlug.size} game studios and entertainment companies, from their own career pages. Updated daily.`, path: '/', body: homeBody, hero, ticker }));
+    const homeVerification = cfg.impactSiteVerification ? `<meta name="impact-site-verification" value="${esc(cfg.impactSiteVerification)}">` : '';
+    write('/', layout({ cfg, title: 'Games & Entertainment Jobs: Studios, Publishers, Streamers | Hit Margin Jobs', description: `${jobs.length} open jobs at ${bySlug.size} game studios and entertainment companies, from their own career pages. Updated daily.`, path: '/', body: homeBody, hero, ticker, extraHead: homeVerification }));
     writeFileSync(`${outDir}/jobs-index.json`, JSON.stringify(sorted.map((j) => {
         const loc = parseLocation(j.location, j.workplace);
         return { t: j.title, c: j.company, l: j.location, k: j.category, s: j.sector, r: loc.remote ? 1 : 0, a: ageShort(j.postedAt), p: base + jobPath(j), ...(j.featured ? { f: 1 } : {}) };

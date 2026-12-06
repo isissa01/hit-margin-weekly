@@ -15,6 +15,7 @@
     "featuredJobPriceUsd": 99,
     "ga4MeasurementId": "G-V1NHHGYM6S",
     "googleSiteVerification": "Uq7v74pKEW3RiF1801Ps9qtQQJjxLNaUaxbs92smjcI",
+    "impactSiteVerification": "f54da64d-cf45-4188-b5e0-0fb01eca9566",
     "clarityProjectId": "zoitd5cqh9",
     "analyticsNote": "GA4 measurement ID (G-...) and Search Console HTML-tag token. Empty = no tracking code. See src/analytics.mjs for the event plan.",
     "affiliatesNote": "Tool id (see src/tools.mjs) -> affiliate URL for the /tools/ pages. Empty or missing = link the official site with rel=noopener. A filled URL is rendered with rel=\"sponsored nofollow noopener\". Rankings never depend on this list.",
