@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fetchAllJobs, companySlug } from '../src/ats.mjs';
 import { saveSnapshot, listSnapshots, loadSnapshot, hiringIndex } from '../src/snapshots.mjs';
+import { jobIsOpen } from '../src/seo.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const companies = JSON.parse(readFileSync(`${root}/data/companies.json`, 'utf8'));
@@ -16,7 +17,7 @@ const failed = results.filter((r) => r.error).map((r) => ({ company: r.company.n
 
 // Dedupe (same posting can appear twice in some boards).
 const seen = new Set();
-const unique = jobs.filter((j) => (seen.has(j.id) ? false : seen.add(j.id)));
+const unique = jobs.filter((j) => jobIsOpen(j) && (seen.has(j.id) ? false : seen.add(j.id)));
 
 writeFileSync(`${root}/data/jobs.json`, JSON.stringify({ fetchedAt: new Date().toISOString(), failed, jobs: unique }));
 
@@ -28,7 +29,7 @@ if (process.argv.includes('--no-index')) {
 
 const snapDir = `${root}/data/snapshots`;
 const before = listSnapshots(snapDir).filter((f) => f < `${today}.json`);
-saveSnapshot(snapDir, today, unique);
+saveSnapshot(snapDir, today, unique, results.filter((r) => !r.error).map((r) => companySlug(r.company)));
 const prev = before.length ? loadSnapshot(snapDir, before.at(-1)) : null;
 const slugMap = companies.map((c) => ({ slug: companySlug(c), name: c.name }));
 const index = hiringIndex(loadSnapshot(snapDir, `${today}.json`), prev, slugMap);

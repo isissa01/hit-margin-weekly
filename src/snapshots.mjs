@@ -2,10 +2,13 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-export function saveSnapshot(dir, date, jobs) {
+export function saveSnapshot(dir, date, jobs, coveredCompanies) {
     mkdirSync(dir, { recursive: true });
     const slim = jobs.map((j) => ({ id: j.id, c: j.companySlug, t: j.title, k: j.category, p: j.postedAt }));
     writeFileSync(join(dir, `${date}.json`), JSON.stringify(slim));
+    if (Array.isArray(coveredCompanies)) {
+        writeFileSync(join(dir, `${date}.coverage.json`), JSON.stringify([...new Set(coveredCompanies)].sort()));
+    }
 }
 
 export function listSnapshots(dir) {
@@ -15,6 +18,14 @@ export function listSnapshots(dir) {
 
 export function loadSnapshot(dir, file) {
     return JSON.parse(readFileSync(join(dir, file), 'utf8'));
+}
+
+export function loadHistory(dir) {
+    return listSnapshots(dir).map((file) => {
+        const date = file.slice(0, -5);
+        const coveragePath = join(dir, `${date}.coverage.json`);
+        return { date, jobs: loadSnapshot(dir, file), coverage: existsSync(coveragePath) ? loadSnapshot(dir, `${date}.coverage.json`) : null };
+    });
 }
 
 /**

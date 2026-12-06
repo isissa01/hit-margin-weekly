@@ -37,6 +37,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Test site generation
+        run: npm test
+
       - name: Fetch jobs (weekly also writes snapshots + hiring index)
         run: node scripts/fetch-jobs.mjs ${{ env.WEEKLY != 'true' && '--no-index' || '' }}
 

@@ -11,6 +11,8 @@ import { plainText, slugify } from './ats.mjs';
 import { TOOLS, KIND_LABEL, computeToolStats } from './tools.mjs';
 import { buildArticles, articlesBox, articlePath, ARTICLE_CSS } from './articles.mjs';
 import { analyticsHead } from './analytics.mjs';
+import { sourceDate, jobLastModified, jobIsOpen, makeSitemap } from './seo.mjs';
+import { monthlyHiring, monthlyCsv } from './monthly.mjs';
 
 const ASSETS = fileURLToPath(new URL('../assets/site', import.meta.url));
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -132,6 +134,9 @@ aside>*{margin-top:28px}
 .bars a:last-child{border-bottom:0}.bars a .no{font:500 11px var(--mono);color:var(--mute)}.bars a b{font:600 14.5px var(--body)}.bars a em{font:600 13px var(--mono);font-style:normal}
 .bars a i{grid-column:2/-1;height:8px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 8px);width:var(--w)}
 .bars a:hover b{background:var(--sig)}
+.report-chart{max-width:760px;margin:20px 0 0;padding:0;list-style:none}
+.report-chart li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:8px 0}
+.report-chart i{grid-column:1/-1;height:9px;background:var(--ink);width:var(--w)}
 .leader a{display:flex;gap:8px;align-items:baseline;padding:6px 0;font-size:14.5px}.leader a:after{content:"";order:2;flex:1;border-bottom:1px dotted var(--ink);transform:translateY(-4px)}
 .leader a.btn{display:inline-flex;padding:10px 14px}.leader a.btn:after{display:none}.leader a span{order:3;font:600 12.5px var(--mono)}.leader a:hover{color:var(--down)}
 
@@ -255,6 +260,9 @@ const CSP = [
 ].join('; ');
 const CSP_META = `<meta http-equiv="Content-Security-Policy" content="${CSP}"><meta name="referrer" content="strict-origin-when-cross-origin">`;
 const scrollTable = (label, table) => `<div class="table-scroll" role="region" aria-label="${esc(label)}" tabindex="0">${table}</div>`;
+const MONTHLY_PATH = '/monthly-hiring-report.html';
+const MONTHLY_CSV = '/data/monthly-hiring-report.csv';
+const utcDate = (date) => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
 
 function layout({ cfg, title, description, path, body, jsonLd, hero = '', ticker = '', ogType = 'website', ogImage = '', extraHead = '' }) {
     const canonical = url(cfg.siteUrl, path);
@@ -320,14 +328,13 @@ const EMPLOYMENT = (t) => {
 
 export function jobPostingLd(j, cfg) {
     const loc = parseLocation(j.location, j.workplace);
-    const posted = j.postedAt ? new Date(j.postedAt) : new Date();
     const ld = {
         '@context': 'https://schema.org/',
         '@type': 'JobPosting',
         title: j.title,
-        description: j.descriptionHtml || `<p>${esc(j.title)} at ${esc(j.company)}.</p>`,
-        datePosted: posted.toISOString().slice(0, 10),
-        validThrough: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10),
+        description: j.descriptionHtml,
+        datePosted: sourceDate(j.postedAt) ?? undefined,
+        validThrough: sourceDate(j.validThrough) ?? undefined,
         hiringOrganization: { '@type': 'Organization', name: j.company, sameAs: j.companySite ? `https://${j.companySite}` : undefined },
         identifier: { '@type': 'PropertyValue', name: j.company, value: j.id },
         directApply: false,
@@ -350,16 +357,21 @@ export function jobPostingLd(j, cfg) {
 }
 
 /** Only emit JobPosting markup Google can use: needs a country (or remote + country). */
-export function jobMarkupOk(j) {
-    return Boolean(parseLocation(j.location, j.workplace).country);
+export function jobMarkupOk(j, now = new Date()) {
+    const posted = sourceDate(j.postedAt);
+    return Boolean(posted && Date.parse(posted) <= now.getTime() && jobIsOpen(j, now)
+        && plainText(j.descriptionHtml).trim() && httpUrl(j.url) !== '#' && parseLocation(j.location, j.workplace).country);
 }
 
-export function buildSite({ jobs, companies, index, cfg, outDir, articles = [] }) {
+export function buildSite({ jobs, companies, index, cfg, outDir, articles = [], history = [], now = new Date() }) {
+    jobs = jobs.filter((job) => jobIsOpen(job, now));
     // Article lookups used to cross-link the board with the analysis section.
     const toolGuide = new Map(articles.filter((a) => a.type === 'tool').flatMap((a) => a.tools.slice(0, 1).map((t) => [t, a])));
     const articlesWhere = (pred, k = 4) => articles.filter(pred).slice(0, k);
     rmSync(outDir, { recursive: true, force: true });
     const pages = [];
+    const modified = new Map(articles.map((a) => [articlePath(a.slug), a.updated]));
+    modified.set('/hiring-index.html', index.date);
     // Project sites live under a subpath (e.g. /hit-margin-weekly); prefix every root-relative link.
     const base = new URL(cfg.siteUrl).pathname.replace(/\/$/, '');
     const rebase = (html) => (base ? html.replace(/(href|src|action)="\/(?!\/)/g, `$1="${base}/`).replace(/fetch\('\//g, `fetch('${base}/`) : html);
@@ -385,6 +397,14 @@ export function buildSite({ jobs, companies, index, cfg, outDir, articles = [] }
     const maxOpen = topCompanies[0]?.[1].length ?? 1;
     const ticker = tickerHtml(index);
     const rowBySlug = Object.fromEntries((index.rows ?? []).map((r) => [r.companySlug, r]));
+    const toolStats = computeToolStats(jobs, { minMentions: 3 });
+    const guideNames = new Map(TOOLS.map((tool) => [tool.id, tool.name]));
+    const report = monthlyHiring(history, now);
+    const snapshotCovers = (date, slug) => {
+        const snapshot = history.find((s) => s.date === date);
+        return snapshot?.coverage?.includes(slug) ?? snapshot?.jobs.some((j) => j.c === slug);
+    };
+    const companyChange = (slug) => snapshotCovers(index.date, slug) && snapshotCovers(index.comparedTo, slug) ? rowBySlug[slug] : undefined;
     let withMarkup = 0;
 
     const barsBox = `<div class="box"><div class="hd k"><span>Most open roles</span><a href="/hiring-index.html">Full index →</a></div><div class="bd bars">${topCompanies.slice(0, 8).map(([slug, list], i) => `<a href="${companyPath(slug)}"><span class="no">${String(i + 1).padStart(2, '0')}</span><b>${esc(list[0].company)}</b><em>${list.length}</em><i style="--w:${Math.max(6, Math.round((list.length / maxOpen) * 100))}%"></i></a>`).join('')}</div></div>`;
@@ -423,21 +443,24 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
     // ---- Job pages --------------------------------------------------------------------
     for (const j of jobs) {
         const loc = parseLocation(j.location, j.workplace);
-        const ok = jobMarkupOk(j);
+        const ok = jobMarkupOk(j, now);
         if (ok) withMarkup++;
         const more = (bySlug.get(j.companySlug) ?? []).filter((x) => x.id !== j.id).slice(0, 6);
+        const guides = (toolStats.jobTools.get(j.id) ?? []).filter((id) => toolGuide.has(id)).slice(0, 3);
         const salary = j.salaryText ?? (j.salary?.min ? `${j.salary.currency} ${j.salary.min.toLocaleString('en-US')}${j.salary.max ? `–${j.salary.max.toLocaleString('en-US')}` : ''}${j.salary.interval ? ` ${j.salary.interval}` : ''}` : '');
         const apply = `<a class="btn" href="${esc(httpUrl(j.url))}" rel="${j.featured ? 'sponsored nofollow noopener' : 'nofollow noopener'}" target="_blank" data-apply="1" data-company="${esc(j.company)}" data-category="${esc(j.category ?? '')}" data-featured="${j.featured ? 'yes' : 'no'}">Apply on ${esc(j.company)}'s site →</a>`;
         const hero = `<section class="wrap job-head"><div class="ph rise"><span class="k"><a href="${companyPath(j.companySlug)}" style="text-decoration:underline">${esc(j.company)}</a> · ${esc(j.category)}</span><h1>${esc(j.title)}</h1></div>
 <div class="facts"><div><span class="k">Location</span><b>${esc(j.location)}${loc.remote ? ' · Remote' : ''}</b></div><div><span class="k">Posted</span><b>${esc(fmtDate(j.postedAt) || 'Recently')}</b></div><div><span class="k">Type</span><b>${esc(j.employmentType || 'See listing')}</b></div><div><span class="k">Pay</span><b>${esc(salary || 'Not listed')}</b></div></div></section>`;
         const body = `<div class="cols job-detail"><article class="left article"><div class="applybar">${apply}<span class="k">Opens the employer's own careers page</span></div>
 <div class="desc">${j.descriptionHtml || '<p>See the full description on the employer\'s site.</p>'}</div><div class="applybar" style="margin-top:34px">${apply}</div></article>
-<aside>${sheetBox(cfg)}${more.length ? `<div class="box"><div class="hd k"><span>More at ${esc(j.company)}</span><span>${bySlug.get(j.companySlug).length}</span></div><div class="bd leader">${more.map((m) => `<a href="${jobPath(m)}">${esc(m.title)}<span>${ageShort(m.postedAt)}</span></a>`).join('')}<p style="margin:14px 0 0"><a class="btn sm paper" href="${companyPath(j.companySlug)}">All ${bySlug.get(j.companySlug).length} jobs →</a></p></div></div>` : ''}</aside></div>`;
-        write(jobPath(j), layout({
+<aside>${sheetBox(cfg)}${guides.length ? `<div class="box"><div class="hd k"><span>Tools named in this job</span></div><div class="bd alist">${guides.map((id) => `<a href="${articlePath(toolGuide.get(id).slug)}">${esc(guideNames.get(id))} jobs &amp; learning guide →</a>`).join('')}</div></div>` : ''}${more.length ? `<div class="box"><div class="hd k"><span>More at ${esc(j.company)}</span><span>${bySlug.get(j.companySlug).length}</span></div><div class="bd leader">${more.map((m) => `<a href="${jobPath(m)}">${esc(m.title)}<span>${ageShort(m.postedAt)}</span></a>`).join('')}<p style="margin:14px 0 0"><a class="btn sm paper" href="${companyPath(j.companySlug)}">All ${bySlug.get(j.companySlug).length} jobs →</a></p></div></div>` : ''}</aside></div>`;
+        const path = jobPath(j);
+        modified.set(path, jobLastModified(j, now));
+        write(path, layout({
             cfg,
             title: `${j.title} at ${j.company} (${loc.locality ?? j.location}) | Hit Margin Jobs`,
             description: `${j.company} is hiring: ${j.title}, ${j.location}. ${plainText(j.descriptionHtml, 120)}`,
-            path: jobPath(j),
+            path,
             body,
             hero,
             jsonLd: ok ? jobPostingLd(j, cfg) : null,
@@ -447,23 +470,26 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
     // ---- Company pages ----------------------------------------------------------------
     for (const [slug, list] of bySlug) {
         const c = list[0];
-        const r = rowBySlug[slug];
+        const r = companyChange(slug);
         const cats = Object.entries(list.reduce((a, j) => ((a[j.category] = (a[j.category] ?? 0) + 1), a), {})).sort((a, b) => b[1] - a[1]);
         const remote = list.filter((j) => parseLocation(j.location, j.workplace).remote).length;
-        const change = r && r.net != null ? `<b class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net} vs last week</b>` : '<b>Baseline week</b>';
-        const hero = `<section class="wrap"><div class="ph rise"><span class="k">${c.sector === 'games' ? 'Games' : 'Entertainment'} · <a href="https://${esc(c.companySite)}" rel="nofollow noopener" style="text-decoration:underline">${esc(c.companySite)}</a></span><h1>${esc(c.company)} <span class="serif">is hiring</span></h1></div>
+        const change = r?.net != null ? `<b class="${r.net >= 0 ? 'up' : 'down'}">${r.net > 0 ? '+' : ''}${r.net} openings</b>` : '<b>No comparison yet</b>';
+        const first = cats[0];
+        const mix = first && first[0] !== 'Other' ? ` <a href="${categoryPath(first[0])}" style="text-decoration:underline">${esc(first[0])}</a> accounts for ${n(first[1])} (${Math.round(first[1] / list.length * 100)}%).` : '';
+        const hero = `<section class="wrap job-head"><div class="ph rise"><span class="k">${c.sector === 'games' ? 'Games' : 'Entertainment'} · <a href="https://${esc(c.companySite)}" rel="nofollow noopener" style="text-decoration:underline">${esc(c.companySite)}</a></span><h1>${esc(c.company)} <span class="serif">jobs</span></h1><p>${n(list.length)} open ${list.length === 1 ? 'role' : 'roles'} from ${esc(c.company)}’s careers site.${mix}</p></div>
 <div class="facts"><div><span class="k">Open roles</span><b>${list.length}</b></div><div><span class="k">Week change</span>${change}</div><div><span class="k">Remote-friendly</span><b>${remote}</b></div><div><span class="k">Biggest department</span><b>${esc(cats[0]?.[0] ?? '')}</b></div></div></section>`;
-        const body = `<div class="cols"><section class="left"><div class="sec"><h2>Open <em>roles</em></h2><span class="k">${list.length} listed</span></div><div class="rows">${[...list].sort(byPinThenDate).map((j, i) => jobRow(j, i + 1)).join('')}</div></section>
+        const trend = r?.net != null && sourceDate(index.comparedTo) && sourceDate(index.date)
+            ? `<p class="disc k">${n(r.open)} open postings on ${esc(utcDate(index.date))}, versus ${n(r.prevOpen)} on ${esc(utcDate(index.comparedTo))}. Separately, ${n(r.added)} appeared and ${n(r.closed)} came off the board between snapshots.</p>` : '';
+        const body = `<div class="cols"><section class="left">${trend}<div class="sec"><h2>Open <em>roles</em></h2><span class="k">${list.length} listed</span></div><div class="rows">${[...list].sort(byPinThenDate).map((j, i) => jobRow(j, i + 1)).join('')}</div></section>
 <aside>${sheetBox(cfg)}${articlesBox(`About ${c.company}`, articlesWhere((a) => a.company === slug, 3), esc)}<div class="box"><div class="hd k"><span>By department</span><span>${cats.length}</span></div><div class="bd leader">${cats.map(([k, cnt]) => `<a href="${categoryPath(k)}">${esc(k)}<span>${cnt}</span></a>`).join('')}</div></div></aside></div>`;
         write(companyPath(slug), layout({ cfg, title: `${c.company} Jobs (${list.length} open roles) | Hit Margin Jobs`, description: `${list.length} open jobs at ${c.company}, updated daily from ${c.company}'s career page. ${cats.slice(0, 3).map(([k, cnt]) => `${k}: ${cnt}`).join(', ')}.`, path: companyPath(slug), body, hero, ticker }));
     }
-    const companyRows = topCompanies.map(([slug, list], i) => { const r = rowBySlug[slug]; return `<tr><td><span class="no">${String(i + 1).padStart(2, '0')}</span></td><td><a href="${companyPath(slug)}"><b>${esc(list[0].company)}</b></a></td><td class="k">${list[0].sector === 'games' ? 'Games' : 'Entertainment'}</td><td style="width:32%"><span class="bar" style="width:${Math.max(4, Math.round((list.length / maxOpen) * 100))}%"></span></td><td class="n">${list.length}</td><td class="n">${r?.net == null ? '–' : `<span class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net}</span>`}</td></tr>`; }).join('');
+    const companyRows = topCompanies.map(([slug, list], i) => { const r = companyChange(slug); return `<tr><td><span class="no">${String(i + 1).padStart(2, '0')}</span></td><td><a href="${companyPath(slug)}"><b>${esc(list[0].company)}</b></a></td><td class="k">${list[0].sector === 'games' ? 'Games' : 'Entertainment'}</td><td style="width:32%"><span class="bar" style="width:${Math.max(4, Math.round((list.length / maxOpen) * 100))}%"></span></td><td class="n">${list.length}</td><td class="n">${r?.net == null ? '–' : `<span class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net}</span>`}</td></tr>`; }).join('');
     write('/companies/', layout({ cfg, title: 'Game Studios & Entertainment Companies Hiring Now | Hit Margin Jobs', description: `${bySlug.size} games and entertainment companies and their open roles, updated daily.`, path: '/companies/', ticker,
         hero: `<section class="wrap"><div class="ph rise"><span class="k">Directory · ${bySlug.size} companies</span><h1>Who's <span class="serif">on the</span> board</h1><p>Every studio, publisher, streamer and media company we track, ranked by open roles.</p></div></section>`,
         body: scrollTable('Companies ranked by open roles', `<table class="rank-table"><thead><tr><th>#</th><th>Company</th><th>Sector</th><th>Share of roles</th><th class="n">Open</th><th class="n">Week</th></tr></thead><tbody>${companyRows}</tbody></table>`) }));
 
     // ---- Tool counts (feed the category asides and the /tools/ pages) -------------------
-    const toolStats = computeToolStats(jobs, { minMentions: 3 });
     const toolCats = categories
         .filter((c) => c !== 'Other')
         .filter((c) => toolStats.byCategory[c].total >= 25 && toolStats.byCategory[c].tools.length >= 5)
@@ -522,7 +548,7 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
             jsonLd: itemList('Tools named most often in games and entertainment job postings', ovTop),
             hero: `<section class="wrap"><div class="ph rise"><span class="k">Tools index · Counted ${esc(dataDate)}</span><h1>The tools <span class="serif">studios</span> ask for</h1><p>Which software, engines and languages show up in ${n(ov.total)} open job descriptions at ${ov.companies} games and entertainment companies. ${esc(ovTop[0].tool.name)} is named most, in ${pct(ovTop[0].pct)} of postings.</p></div>
 <div class="facts"><div><span class="k">Postings counted</span><b>${n(ov.total)}</b></div><div><span class="k">Companies</span><b>${ov.companies}</b></div><div><span class="k">Tools tracked</span><b>${TOOLS.length}</b></div><div><span class="k">Named in 3+ postings</span><b>${ov.tools.length}</b></div></div></section>`,
-            body: `${disclosure}<div class="sec"><h2>Top <em>${ovTop.length}</em> overall</h2><span class="k">Share of ${n(ov.total)} postings</span></div>
+            body: `${disclosure}${articlesBox('Tool guides: jobs and where to start', articlesWhere((a) => a.type === 'tool', 4), esc)}<div class="sec"><h2>Top <em>${ovTop.length}</em> overall</h2><span class="k">Share of ${n(ov.total)} postings</span></div>
 ${toolTable(ovTop, 1, ovTop[0].count)}
 <div class="sec" style="margin-top:44px"><h2>By <em>department</em></h2><span class="k">${toolCats.length} departments</span></div>
 ${scrollTable('Tools by department', `<table><thead><tr><th>Department</th><th class="n">Postings</th><th>Most named</th><th></th></tr></thead><tbody>${deptRows}</tbody></table>`)}
@@ -560,7 +586,28 @@ ${method(`Counted from ${n(s.total)} open ${esc(cat.toLowerCase())} job descript
         hero: `<section class="wrap"><div class="ph rise"><span class="k">The Hit Margin hiring index · Weekly</span><h1>Hiring <span class="serif">&amp;</span> cutting</h1><p>${idxLead}</p></div>
 <div class="facts"><div><span class="k">Open roles</span><b>${n(index.totalOpen)}</b></div><div><span class="k">Companies</span><b>${index.companiesTracked ?? idxRows.length}</b></div><div><span class="k">New postings</span><b>${index.baseline ? '–' : n(index.added)}</b></div><div><span class="k">Taken down</span><b>${index.baseline ? '–' : n(index.closed)}</b></div></div></section>`,
         body: `<p class="k" style="margin:22px 0 6px;color:var(--mute)">Counted from each company's public career page. A posting taken down can mean the role was filled, paused or cut. Treat changes as a signal, not proof.</p>
+${report ? `<p><a class="btn sm paper" href="${MONTHLY_PATH}">Monthly hiring report →</a></p>` : ''}
 ${scrollTable('Weekly hiring changes by company', `<table class="hiring-table"><thead><tr><th>#</th><th>Company</th><th>Open roles</th><th class="n">Open</th><th class="n">Change</th><th class="n">New</th><th class="n">Down</th></tr></thead><tbody>${idxRows.map((r, i) => `<tr><td><span class="no">${String(i + 1).padStart(2, '0')}</span></td><td><a href="${companyPath(r.companySlug)}"><b>${esc(r.company)}</b></a></td><td style="width:30%"><span class="bar" style="width:${Math.max(4, Math.round((r.open / idxMax) * 100))}%"></span></td><td class="n">${r.open}</td><td class="n">${r.net == null ? '–' : `<span class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net}</span>`}</td><td class="n">${index.baseline ? '–' : r.added}</td><td class="n">${index.baseline ? '–' : r.closed}</td></tr>`).join('')}</tbody></table>`)}` }));
+
+    if (report) {
+        const asOf = esc(utcDate(report.date));
+        const comparison = report.previousDate ? esc(utcDate(report.previousDate)) : null;
+        const deptLink = (dept) => catCount[dept] ? `<a href="${categoryPath(dept)}"><b>${esc(dept)}</b></a>` : `<b>${esc(dept)}</b>`;
+        const peak = Math.max(1, report.rows[0]?.open ?? 0);
+        const bars = report.rows.filter((r) => r.open).slice(0, 6).map((r) => `<li><b>${esc(r.department)}</b><span class="mono">${n(r.open)}</span><i aria-hidden="true" style="--w:${Math.round(r.open / peak * 100)}%"></i></li>`).join('');
+        const rows = report.rows.map((r) => `<tr><td>${deptLink(r.department)}</td><td class="n">${n(r.open)}</td>${comparison ? `<td class="n">${n(r.before)}</td><td class="n">${r.change > 0 ? '+' : ''}${n(r.change)}</td>` : ''}</tr>`).join('');
+        write(MONTHLY_PATH, layout({ cfg, path: MONTHLY_PATH, title: 'Monthly Game & Entertainment Hiring Report | Hit Margin',
+            description: 'Monthly counts of open games and entertainment jobs by department, measured from employer career pages. Includes the source dates and a downloadable table.',
+            hero: `<section class="wrap"><div class="ph rise"><span class="k">Hiring data · ${comparison ? 'Month-over-month' : 'Baseline'} · ${asOf}</span><h1>Monthly <span class="serif">hiring</span> report</h1><p>${n(report.total)} open postings across ${n(report.companies)} ${report.companies === 1 ? 'company' : 'companies'} in the ${asOf} snapshot.${comparison ? ` Compared with ${comparison} for the same employers.` : ' A month-over-month comparison isn’t available yet.'}</p></div></section>`,
+            body: `<div class="cols"><section class="left"><div class="sec"><h2>Openings <em>by department</em></h2><span class="k">${asOf}</span></div>
+${bars ? `<ol class="report-chart" aria-label="Departments with the most open postings, ${asOf}">${bars}</ol>` : ''}
+${scrollTable('Open postings by department', `<table><thead><tr><th>Department</th><th class="n">Open</th>${comparison ? '<th class="n">Prior</th><th class="n">Change</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>`)}
+<div class="btns"><a class="btn paper" href="${MONTHLY_CSV}" download>Download the CSV ↓</a><a class="btn paper" href="/hiring-index.html">Weekly hiring index →</a></div>
+<div class="sec"><h2>How <em>we count</em></h2></div><div class="method"><p>We count open postings on the employers’ careers sites in the last usable weekly snapshot of each completed calendar month. Comparisons include only employers we observed in both snapshots.${report.provisional ? ' This month is still in progress, so the counts above are preliminary.' : ''}${report.inferredCoverage ? ' For older snapshots without source coverage records, only employers with at least one observed posting in that snapshot count toward coverage.' : ''}</p><p>These are snapshots of open ads, not counts of hires or layoffs. The report covers the companies we track, not the entire industry. <a href="/about.html#data" style="text-decoration:underline">Read the job data methodology</a>.</p></div></section><aside>${sheetBox(cfg)}</aside></div>` }));
+        modified.set(MONTHLY_PATH, report.date);
+        mkdirSync(dirname(`${outDir}${MONTHLY_CSV}`), { recursive: true });
+        writeFileSync(`${outDir}${MONTHLY_CSV}`, monthlyCsv(report));
+    }
 
     // ---- Newsletter -------------------------------------------------------------------
     const nlHero = `<section class="nlhero"><div class="wrap"><div class="rise"><span class="k">Hit Margin Weekly · Free · Every Tuesday</span><h1>Follow <span class="serif">the</span> money.</h1></div>
@@ -599,6 +646,14 @@ ${scrollTable('Weekly hiring changes by company', `<table class="hiring-table"><
         cfg, articles, write, layout, esc, n, sheetBox, subscribeForm, ticker,
         fmtDate: (d) => fmtDate(/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T12:00:00` : d), // plain dates: avoid the UTC-midnight day shift
         writeRaw: (path, text) => { mkdirSync(dirname(`${outDir}${path}`), { recursive: true }); writeFileSync(`${outDir}${path}`, text); },
+        monthlyPath: report ? MONTHLY_PATH : '',
+        liveJobs: (a) => {
+            if (a.type !== 'tool' || !a.tools.length) return [];
+            const ids = new Set(a.tools);
+            return sorted.filter((job) => (toolStats.jobTools.get(job.id) ?? []).some((id) => ids.has(id)))
+                .sort((a, b) => Date.parse(b.postedAt ?? '1970-01-01') - Date.parse(a.postedAt ?? '1970-01-01'))
+                .slice(0, 5).map((job) => ({ href: jobPath(job), title: job.title, company: job.company, category: job.category, categoryHref: categoryPath(job.category) }));
+        },
         // "On the board" links: the live pages an article draws on.
         links: (a) => [
             ...(a.company && bySlug.has(a.company) ? [{ href: companyPath(a.company), label: `${companyName[a.company]} jobs`, meta: String(bySlug.get(a.company).length) }] : []),
@@ -620,7 +675,6 @@ ${scrollTable('Weekly hiring changes by company', `<table class="hiring-table"><
 <h2 id="privacy">Privacy and analytics</h2><p>We use Google Analytics to count visits and see which pages and links people use, such as newsletter signups and clicks to apply for a job. We also use Microsoft Clarity, which records clicks, scrolling and anonymized replays of page visits so we can see what's confusing or broken. Clarity hides anything typed into forms, including your email address. Both set cookies. We run no ads and don't sell data. Visitors in the EU, EEA, UK and Switzerland are only counted with cookies if they accept; otherwise Google gets a cookieless signal with no identifiers. Newsletter signups go to our email provider, Kit, and featured-job payments go to Stripe. We don't see card details.</p>
 </div></section><aside>${sheetBox(cfg)}<div class="box ytbox"><div class="hd k"><span>Hit Margin on YouTube</span></div><div class="bd"><h3>Watch <span class="serif">the</span> money</h3><p>Video breakdowns of who gets paid.</p><a class="btn ink" href="${esc(cfg.youtubeSubscribeUrl ?? cfg.youtubeChannelUrl)}" rel="noopener">Subscribe on YouTube →</a></div></div></aside></div>` }));
 
-    const articleMod = new Map(articles.map((a) => [articlePath(a.slug), a.updated]));
     // ---- Assets + SEO plumbing --------------------------------------------------------
     writeFileSync(`${outDir}/styles.css`, CSS);
     writeFileSync(`${outDir}/favicon.svg`, MARK('').replace('<svg class=""', '<svg xmlns="http://www.w3.org/2000/svg"'));
@@ -648,7 +702,7 @@ ${scrollTable('Weekly hiring changes by company', `<table class="hiring-table"><
     writeFileSync(join(outDir, '_redirects'), dirs.flatMap((r) => (r === '/' ? ['/ /index.html 200'] : [`${r} ${r}index.html 200`, `${r.slice(0, -1)} ${r} 301`])).join('\n') + '\n');
     writeFileSync(`${outDir}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${url(cfg.siteUrl, '/sitemap.xml')}\n`);
     write('/404.html', layout({ cfg, title: 'Job not found | Hit Margin Jobs', description: 'This job is no longer listed.', path: '/404.html', body: `<div class="note"><span class="k">Error 404</span><h1>This one <span class="serif">closed.</span></h1><p>The job was filled or taken down by the employer.</p><div class="btns"><a class="btn" href="/">Browse open roles →</a></div></div>` }));
-    writeFileSync(`${outDir}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => !/\/(thanks|welcome|404)\.html$/.test(p)).map((p) => `<url><loc>${esc(url(cfg.siteUrl, p))}</loc><lastmod>${articleMod.get(p) ?? index.date}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+    writeFileSync(`${outDir}/sitemap.xml`, makeSitemap(pages, (p) => url(cfg.siteUrl, p), esc, modified));
     return { pages: pages.length, withMarkup, jobs: jobs.length };
 }
 

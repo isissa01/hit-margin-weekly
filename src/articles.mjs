@@ -72,7 +72,7 @@ export function articlesBox(title, items, esc) {
     return `<div class="box"><div class="hd k"><span>${esc(title)}</span><a href="/articles/">All →</a></div><div class="bd alist">${items.map((a) => `<a href="${articlePath(a.slug)}"><em class="k">${esc(TYPE_LABEL[a.type])}</em>${esc(a.title)}</a>`).join('')}</div></div>`;
 }
 
-export function buildArticles({ cfg, articles, write, writeRaw, layout, esc, fmtDate, n, sheetBox, subscribeForm, ticker, links }) {
+export function buildArticles({ cfg, articles, write, writeRaw, layout, esc, fmtDate, n, sheetBox, subscribeForm, ticker, links, liveJobs, monthlyPath }) {
     if (!articles.length) return 0;
     const subUrl = cfg.youtubeSubscribeUrl ?? cfg.youtubeChannelUrl;
     const org = { '@type': 'Organization', name: 'Hit Margin', url: url(cfg.siteUrl, '/about.html'), logo: { '@type': 'ImageObject', url: url(cfg.siteUrl, '/logo-512.png') }, sameAs: [cfg.youtubeChannelUrl] };
@@ -84,6 +84,7 @@ export function buildArticles({ cfg, articles, write, writeRaw, layout, esc, fmt
         const image = a.video ? `https://i.ytimg.com/vi/${a.video}/maxresdefault.jpg` : url(cfg.siteUrl, a.image || '/og.png');
         const rel = related(a, articles);
         const extra = links?.(a) ?? [];
+        const openings = liveJobs?.(a) ?? [];
         const graph = [
             { '@type': a.type === 'video' || a.type === 'analysis' ? 'NewsArticle' : 'Article', headline: a.title.slice(0, 110), description: a.dek, image: [image], datePublished: a.date, dateModified: a.updated, author: org, publisher: org, mainEntityOfPage: url(cfg.siteUrl, path), wordCount: a.words, articleSection: TYPE_LABEL[a.type], keywords: [...a.tags, ...a.tools].join(', ') || undefined },
             { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Analysis', item: url(cfg.siteUrl, '/articles/') }, { '@type': 'ListItem', position: 2, name: a.title, item: url(cfg.siteUrl, path) }] },
@@ -99,6 +100,7 @@ export function buildArticles({ cfg, articles, write, writeRaw, layout, esc, fmt
             body = `${body.slice(0, at)}<aside class="nudge"><b class="k">Hit Margin on YouTube</b><p>${a.video ? 'Prefer to watch? The full breakdown is in the video above.' : 'We make videos about who gets paid when a game or movie hits.'}</p><a class="btn sm" href="${esc(subUrl)}" rel="noopener">Subscribe</a></aside>${body.slice(at)}`;
         }
         const sources = a.sources.length ? `<section class="sources"><h2 id="sources">Sources</h2><ol>${a.sources.map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" rel="noopener nofollow" target="_blank">${esc(s.label)}</a>` : esc(s.label)}</li>`).join('')}</ol></section>` : '';
+        const live = openings.length ? `<section class="sources"><h2>Open jobs that mention ${a.tools.length === 1 ? 'this tool' : 'these tools'}</h2><p>These listings refresh with the job board and are separate from the article’s original counts.</p><ul>${openings.map((j) => `<li><a href="${j.href}">${esc(j.title)} at ${esc(j.company)}</a> · <a href="${j.categoryHref}">${esc(j.category)} jobs</a></li>`).join('')}</ul></section>` : '';
         const end = `<div class="endcta"><div><span class="k">The newsletter</span><h3>Get this <span class="serif">every</span> Tuesday</h3><p>Who got paid, who got cut and who's hiring in games and entertainment. Five minutes, every figure sourced.</p>${subscribeForm(cfg)}</div><div class="ink"><span class="k">The channel</span><h3>Watch <span class="serif">the</span> breakdowns</h3><p>The same follow-the-money analysis, on video.</p><a class="btn" href="${esc(subUrl)}" rel="noopener">Subscribe on YouTube →</a></div></div>`;
         const toc = a.toc.length >= 3 ? `<div class="box"><div class="hd k"><span>In this article</span><span>${a.readMin} min</span></div><div class="bd toc">${a.toc.map((t, i) => `<a href="#${t.id}"><span class="no">${String(i + 1).padStart(2, '0')}</span>${esc(t.text)}</a>`).join('')}</div></div>` : '';
         const linkBox = extra.length ? `<div class="box"><div class="hd k"><span>On the board</span></div><div class="bd leader">${extra.map((l) => `<a href="${l.href}">${esc(l.label)}<span>${esc(l.meta ?? '→')}</span></a>`).join('')}</div></div>` : '';
@@ -107,7 +109,7 @@ export function buildArticles({ cfg, articles, write, writeRaw, layout, esc, fmt
             cfg, title: `${a.title} | Hit Margin`, description: a.dek || a.title, path, ogType: 'article', ogImage: image,
             extraHead: `<meta property="article:published_time" content="${esc(a.date)}"><meta property="article:modified_time" content="${esc(a.updated)}"><link rel="alternate" type="application/rss+xml" title="Hit Margin analysis" href="/articles/feed.xml">`,
             jsonLd: { '@context': 'https://schema.org', '@graph': graph }, hero,
-            body: `<div class="cols"><article class="left post">${video}<div class="prose">${body}</div>${sources}${end}</article>
+            body: `<div class="cols"><article class="left post">${video}<div class="prose">${body}</div>${sources}${live}${end}</article>
 <aside>${toc}${a.video ? '' : ytBox}${sheetBox(cfg, 'The weekly sheet')}${linkBox}</aside></div>
 ${rel.length ? `<div class="sec"><h2>Keep <em>reading</em></h2><a class="k" href="/articles/">All analysis →</a></div><div class="arows">${rel.map((r, i) => articleCard(r, esc, fmtDate, i + 1)).join('')}</div>` : ''}${a.video ? YT_SCRIPT : ''}`,
         }));
@@ -127,7 +129,7 @@ ${rel.length ? `<div class="sec"><h2>Keep <em>reading</em></h2><a class="k" href
         body: `<div class="cols"><section class="left">${leadCard}
 <div class="chips k" id="chips"><button class="on" data-t="">All</button>${types.map((t) => `<button data-t="${t}">${esc(TYPE_LABEL[t])}</button>`).join('')}</div>
 <div class="arows" id="alist">${articles.map((a, i) => articleCard(a, esc, fmtDate, i + 1).replace('<a class="arow"', `<a class="arow" data-t="${a.type}"`)).join('')}</div></section>
-<aside>${sheetBox(cfg)}${vids}<div class="box"><div class="hd k"><span>How we work</span></div><div class="bd"><p style="margin:0 0 12px;font-size:14.5px">Figures come from employers' own career pages, company filings and named reporting. Every article lists its sources.</p><a class="btn sm paper" href="/about.html">Methods &amp; corrections →</a></div></div></aside></div>
+<aside>${sheetBox(cfg)}${vids}<div class="box"><div class="hd k"><span>How we work</span></div><div class="bd"><p style="margin:0 0 12px;font-size:14.5px">Figures come from employers' own career pages, company filings and named reporting. Every article lists its sources.</p><a class="btn sm paper" href="/about.html">Methods &amp; corrections →</a>${monthlyPath ? `<p style="margin:14px 0 0"><a class="btn sm paper" href="${monthlyPath}">Monthly hiring report →</a></p>` : ''}</div></div></aside></div>
 <script>document.querySelectorAll('#chips button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#alist .arow').forEach(r=>r.style.display=!b.dataset.t||r.dataset.t===b.dataset.t?'':'none')}))</script>`,
     }));
     void rest;
