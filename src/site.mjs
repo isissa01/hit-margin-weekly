@@ -1,6 +1,7 @@
 // Static job-board site generator (no framework). Output: output/site/
 // Design: "The Trade Sheet" — a trade paper crossed with a box-office board and a stock ticker.
 // Newsprint + ink + marquee yellow; condensed display type, mono data, hairline rules, numbered ledgers.
+import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync, rmSync, existsSync, copyFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,6 +57,7 @@ a{color:inherit;text-decoration:none}
 .brand b{font:900 34px/0.9 var(--disp);letter-spacing:.01em;text-transform:uppercase}.brand small{display:block;margin-top:3px}
 nav.main{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 nav.main a.nl{padding:8px 10px;border-radius:2px}nav.main a.nl i{font-style:normal;color:var(--mute);margin-right:6px}nav.main a.nl:hover{background:var(--ink);color:var(--paper)}nav.main a.nl:hover i{color:var(--sig)}
+.mobile-nav{display:none}
 .btn{display:inline-flex;align-items:center;gap:10px;font:600 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:14px 18px;background:var(--sig);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
 .btn.ink{background:var(--ink);color:var(--paper)}.btn.ink:hover{color:var(--sig)}.btn.paper{background:var(--paper)}.btn.sm{padding:10px 14px;font-size:12px;box-shadow:3px 3px 0 var(--ink)}
@@ -144,15 +146,18 @@ aside>*{margin-top:28px}
 
 /* job article */
 .article{padding:32px 36px 40px 0}
+.job-head,.job-detail{overflow-wrap:anywhere}
+.job-head .ph h1{font-size:clamp(46px,6vw,96px)}
 .article .desc{font-size:16.5px;line-height:1.7;max-width:70ch;color:var(--ink2)}
 .desc h1,.desc h2,.desc h3,.desc h4{font:800 26px/1 var(--disp);text-transform:uppercase;color:var(--ink);margin:30px 0 10px;letter-spacing:.01em}
-.desc p:empty,.desc br+br{display:none}.desc p{margin:10px 0}.desc li{margin:5px 0}.desc ul{padding-left:20px}.desc li::marker{color:var(--ink)}
+.desc p:empty,.desc br+br{display:none}.desc p{margin:10px 0}.desc li{margin:5px 0}.desc ul,.desc ol{padding-inline-start:20px}.desc li::marker{color:var(--ink)}
 .desc a{text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:3px}
 .desc>*:first-child{margin-top:0}
 .applybar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 30px}
 
 /* tables */
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid rgba(17,17,17,.22)}
+.table-scroll{max-width:100%;overflow-x:auto}.table-scroll:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 th{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--ink)}
 td{font-size:15px}td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}td .no{font:500 12px var(--mono);color:var(--mute)}
 tbody tr:hover{background:var(--ink);color:var(--paper)}tbody tr:hover .no{color:var(--sig)}tbody tr:hover .up,tbody tr:hover .down{color:var(--sig)}
@@ -168,6 +173,7 @@ td a.see{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.04em
 .nlhero h1{font:900 clamp(66px,9vw,148px)/.84 var(--disp);text-transform:uppercase;margin:14px 0 0}
 .nlhero .sub{box-shadow:6px 6px 0 var(--ink)}.nlhero .sub input{padding:18px 16px;font-size:17px}.nlhero .sub button{padding:0 22px;font-size:13px}
 .issue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:2px solid var(--ink)}
+.issue.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .issue div{padding:26px 22px 30px;border-right:1px solid var(--ink)}.issue div:last-child{border-right:0}
 .issue b{display:block;font:900 64px/.8 var(--disp);color:var(--ink)}.issue h3{font:800 26px/1 var(--disp);text-transform:uppercase;margin:16px 0 10px}.issue p{margin:0;color:var(--ink2);font-size:15px}
 
@@ -184,14 +190,52 @@ footer .cols3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;padding-
 footer h4{color:var(--sig);margin:0 0 10px}footer p{margin:0;font-size:14px;max-width:460px}footer li{list-style:none;margin:6px 0;font-size:14px}footer ul{margin:0;padding:0}footer a:hover{color:var(--sig)}
 footer .giant{font:900 min(19.5vw,292px)/.78 var(--disp);color:var(--sig);text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;margin:24px 0 -0.06em;user-select:none}
 
-@media(max-width:1060px){.row{grid-template-columns:44px minmax(0,1fr) 140px 46px 20px}.row .ca{display:none}.cols{grid-template-columns:1fr}.cols>.left{padding-right:0;border-right:0}.cols>aside{padding-left:0}aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}aside>*{margin-top:28px}}
-@media(max-width:860px){.hero{grid-template-columns:1fr}.hero .lead{padding-right:0;border-right:0;border-bottom:1px solid var(--ink)}.ledger-stats{display:grid;grid-template-columns:1fr 1fr}.ledger-stats div{padding-left:0;padding-right:12px}
+@media(max-width:1060px){.row{grid-template-columns:44px minmax(0,1fr) 140px 46px 20px}.row .ca{display:none}.cols{grid-template-columns:minmax(0,1fr)}.cols>.left{padding-right:0;border-right:0}.cols>aside{padding-left:0}aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px}aside>*{margin-top:28px}}
+@media(max-width:920px){
+.mast .wrap{position:relative;gap:12px;flex-wrap:nowrap}
+.mast .brand{min-width:0}.brand .mark{flex-shrink:0}
+.mast .desktop-nav{display:none}
+.mobile-nav{display:block;flex:none}
+.mobile-nav summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 10px;border:2px solid var(--ink);background:var(--sig);color:var(--ink);cursor:pointer}
+.mobile-nav summary::-webkit-details-marker{display:none}
+.mobile-nav summary svg{width:18px;height:18px;flex:none}
+.mobile-nav .close-icon,.mobile-nav[open] .menu-icon{display:none}
+.mobile-nav[open] .close-icon{display:block}
+.mobile-nav nav.main{display:none}
+.mobile-nav[open] nav.main{position:absolute;z-index:30;top:100%;inset-inline:0;display:grid;gap:0;max-height:70dvh;overflow:auto;padding:8px 16px 14px;background:var(--paper);border-block:2px solid var(--ink);box-shadow:0 6px 0 rgba(17,17,17,.15)}
+.mobile-nav nav.main a.nl{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid rgba(17,17,17,.22);border-radius:0}
+.mobile-nav nav.main a.btn{min-height:44px;justify-self:start;margin-top:10px}
+.mobile-nav :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.hero .lead{padding-right:0;border-right:0;border-bottom:1px solid var(--ink)}.ledger-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ledger-stats div{padding-left:0;padding-right:12px}
 .filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--ink)}.filters select:nth-child(3){border-right:1px solid var(--ink)}.filters select:last-child{grid-column:1/-1;border-top:1px solid var(--ink)}
-.facts,.issue{grid-template-columns:1fr 1fr}.facts div:nth-child(2),.issue div:nth-child(2){border-right:0}.facts div:nth-child(-n+2),.issue div:nth-child(-n+2){border-bottom:1px solid var(--ink)}
-.nlhero .wrap{grid-template-columns:1fr}footer .cols3{grid-template-columns:1fr}.mast .wrap{flex-wrap:wrap}.article{padding-right:0}}
-@media(max-width:600px){.wrap{padding:0 16px}.strip .wrap,.mast .wrap{padding-left:16px;padding-right:16px}.row{grid-template-columns:34px minmax(0,1fr) 40px;gap:10px}.row .lo,.row .go{display:none}.brand b{font-size:28px}nav.main a.nl i{display:none}.sec h2{font-size:34px}}
+.facts,.issue{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(2),.issue div:nth-child(2){border-right:0}.facts div:nth-child(-n+2),.issue div:nth-child(-n+2){border-bottom:1px solid var(--ink)}
+.nlhero .wrap{grid-template-columns:minmax(0,1fr)}footer .cols3{grid-template-columns:1fr}.article{padding-right:0}}
+@media(max-width:600px){
+.wrap{padding:0 16px}.strip .wrap,.mast .wrap{padding-left:16px;padding-right:16px}.strip .wrap{gap:6px 16px}.mast .wrap{padding-block:12px}
+.row{grid-template-columns:26px minmax(0,1fr) auto;gap:5px 8px;align-items:start}.row .go{display:none}.row .ti,.row .lo{overflow-wrap:anywhere}
+.row .lo{grid-column:2/-1;grid-row:2}.row .ag{grid-column:3;grid-row:1}
+.brand{gap:8px}.brand b{font-size:28px}.brand small{font-size:10px}.brand .mark{width:36px;height:36px}.sec h2{font-size:34px}
+.hero .lead{padding-block:28px}.hero h1{font-size:clamp(48px,12vw,72px);overflow-wrap:anywhere}
+.ledger-stats div{flex-direction:column-reverse;align-items:flex-start;justify-content:flex-end;gap:8px;padding:14px 10px}.ledger-stats span{text-align:left}
+.search input{padding:14px 10px;font-size:16px}.search button,.nlhero .sub button{padding-inline:12px}
+.filters{position:static}.filters select{padding-left:8px;padding-right:24px;font-size:12px;background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%}
+.more{gap:12px;flex-wrap:wrap}.more .btn{min-height:44px}
+.ph h1,.nlhero h1,.note h1{font-size:clamp(44px,11vw,64px);overflow-wrap:anywhere}
+.nlhero .wrap{padding:28px 16px 36px;gap:22px}
+.issue>div{padding:18px 12px}.issue.three{grid-template-columns:minmax(0,1fr)}.issue.three>div{border-right:0}.issue.three>div:not(:last-child){border-bottom:1px solid var(--ink)}
+.table-scroll :is(th,td){padding:10px 6px;overflow-wrap:anywhere}
+.rank-table tr>:nth-child(4),.hiring-table tr>:nth-child(3){display:none}
+.job-head .ph{padding:24px 0 18px}.job-head .ph h1{font-size:clamp(34px,9vw,46px);line-height:.97}
+.job-head .facts>div{padding:12px 10px}.job-head .facts b{font-size:16px}
+.job-detail .article{padding-block:24px 12px}.job-detail .applybar{gap:10px;margin-bottom:24px}
+.job-detail .applybar .btn{width:100%;min-height:48px;justify-content:center;text-align:center;line-height:1.35}
+.job-detail aside{gap:20px}.job-detail aside>*{margin-top:0}
+.sub input,.filters input{font-size:16px}.sub button{min-height:44px}
+}
 @media(prefers-reduced-motion:reduce){.ticker .tape,.rise>*{animation:none;opacity:1;transform:none}}
 ` + ARTICLE_CSS;
+const CSS_VERSION = createHash('sha256').update(CSS).digest('hex').slice(0, 10);
 
 // Security policy as meta tags (GitHub Pages can't send headers). Allows only the services the site uses:
 // Google Analytics/Tag Manager, Microsoft Clarity, Google Fonts, YouTube thumbnails + nocookie embeds, Kit form posts.
@@ -210,20 +254,23 @@ const CSP = [
     'upgrade-insecure-requests',
 ].join('; ');
 const CSP_META = `<meta http-equiv="Content-Security-Policy" content="${CSP}"><meta name="referrer" content="strict-origin-when-cross-origin">`;
+const scrollTable = (label, table) => `<div class="table-scroll" role="region" aria-label="${esc(label)}" tabindex="0">${table}</div>`;
 
 function layout({ cfg, title, description, path, body, jsonLd, hero = '', ticker = '', ogType = 'website', ogImage = '', extraHead = '' }) {
     const canonical = url(cfg.siteUrl, path);
-    const today = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+    const navLinks = `<a class="nl" href="/"><i aria-hidden="true">01</i>Jobs</a><a class="nl" href="/companies/"><i aria-hidden="true">02</i>Companies</a><a class="nl" href="/hiring-index.html"><i aria-hidden="true">03</i>Hiring index</a><a class="nl" href="/tools/"><i aria-hidden="true">04</i>Tools</a><a class="nl" href="/articles/"><i aria-hidden="true">05</i>Analysis</a><a class="nl" href="/newsletter.html"><i aria-hidden="true">06</i>Newsletter</a><a class="btn sm" href="/post-a-job.html">Post a job</a>`;
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${CSP_META}
 <title>${esc(title)}</title>${/\/(thanks|welcome|404)\.html$/.test(path) ? '<meta name="robots" content="noindex">' : ''}<meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonical)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="${ogType}"><meta property="og:image" content="${esc(ogImage || url(cfg.siteUrl, '/og.png'))}"><meta property="og:site_name" content="Hit Margin"><meta name="twitter:card" content="summary_large_image">${extraHead}
 <meta name="theme-color" content="#FFD400"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${FONTS}">
-<link rel="stylesheet" href="/styles.css">${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}${analyticsHead(cfg)}
+<link rel="stylesheet" href="/styles.css?v=${CSS_VERSION}">${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}${analyticsHead(cfg)}
 </head><body>
-<div class="strip k"><div class="wrap"><span>${today} · <b>Refreshed daily</b> from studio career pages</span><a href="/newsletter.html">Hit Margin Weekly, free every Tuesday →</a></div></div>
+<div class="strip k"><div class="wrap"><span><span id="local-date"></span><b>Refreshed daily</b> from studio career pages</span><a href="/newsletter.html">Hit Margin Weekly, free every Tuesday →</a></div></div>
+<script>(()=>{const label=document.getElementById('local-date');const format=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});const update=()=>{const date=format.format(new Date())+' · ';if(label.textContent!==date)label.textContent=date};update();addEventListener('pageshow',update);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});setInterval(update,30000)})();</script>
 <header class="mast"><div class="wrap"><a class="brand" href="/" aria-label="Hit Margin Jobs home">${MARK()}<span><b>Hit Margin</b><small class="k">Jobs · Games &amp; Entertainment</small></span></a>
-<nav class="main k"><a class="nl" href="/"><i>01</i>Jobs</a><a class="nl" href="/companies/"><i>02</i>Companies</a><a class="nl" href="/hiring-index.html"><i>03</i>Hiring index</a><a class="nl" href="/tools/"><i>04</i>Tools</a><a class="nl" href="/articles/"><i>05</i>Analysis</a><a class="nl" href="/newsletter.html"><i>06</i>Newsletter</a><a class="btn sm" href="/post-a-job.html">Post a job</a></nav></div></header>
+<nav class="main desktop-nav k" aria-label="Primary">${navLinks}</nav>
+<details class="mobile-nav"><summary class="k"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path class="menu-icon" d="M3 6h18M3 12h18M3 18h18"/><path class="close-icon" d="m5 5 14 14M19 5 5 19"/></svg>Menu</summary><nav class="main k" aria-label="Primary">${navLinks}</nav></details></div></header>
 ${ticker}${hero}
 <main><div class="wrap">${body}</div></main>
 <footer><div class="wrap"><div class="cols3"><div><h4 class="k">About the board</h4><p>Hit Margin Jobs lists openings published on games and entertainment companies' own career pages, refreshed daily. We don't repost from aggregators, and you always apply on the employer's site.</p></div>
@@ -381,9 +428,9 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
         const more = (bySlug.get(j.companySlug) ?? []).filter((x) => x.id !== j.id).slice(0, 6);
         const salary = j.salaryText ?? (j.salary?.min ? `${j.salary.currency} ${j.salary.min.toLocaleString('en-US')}${j.salary.max ? `–${j.salary.max.toLocaleString('en-US')}` : ''}${j.salary.interval ? ` ${j.salary.interval}` : ''}` : '');
         const apply = `<a class="btn" href="${esc(httpUrl(j.url))}" rel="${j.featured ? 'sponsored nofollow noopener' : 'nofollow noopener'}" target="_blank" data-apply="1" data-company="${esc(j.company)}" data-category="${esc(j.category ?? '')}" data-featured="${j.featured ? 'yes' : 'no'}">Apply on ${esc(j.company)}'s site →</a>`;
-        const hero = `<section class="wrap"><div class="ph rise"><span class="k"><a href="${companyPath(j.companySlug)}" style="text-decoration:underline">${esc(j.company)}</a> · ${esc(j.category)}</span><h1 style="font-size:clamp(46px,6vw,96px)">${esc(j.title)}</h1></div>
+        const hero = `<section class="wrap job-head"><div class="ph rise"><span class="k"><a href="${companyPath(j.companySlug)}" style="text-decoration:underline">${esc(j.company)}</a> · ${esc(j.category)}</span><h1>${esc(j.title)}</h1></div>
 <div class="facts"><div><span class="k">Location</span><b>${esc(j.location)}${loc.remote ? ' · Remote' : ''}</b></div><div><span class="k">Posted</span><b>${esc(fmtDate(j.postedAt) || 'Recently')}</b></div><div><span class="k">Type</span><b>${esc(j.employmentType || 'See listing')}</b></div><div><span class="k">Pay</span><b>${esc(salary || 'Not listed')}</b></div></div></section>`;
-        const body = `<div class="cols"><article class="left article"><div class="applybar">${apply}<span class="k">Opens the employer's own careers page</span></div>
+        const body = `<div class="cols job-detail"><article class="left article"><div class="applybar">${apply}<span class="k">Opens the employer's own careers page</span></div>
 <div class="desc">${j.descriptionHtml || '<p>See the full description on the employer\'s site.</p>'}</div><div class="applybar" style="margin-top:34px">${apply}</div></article>
 <aside>${sheetBox(cfg)}${more.length ? `<div class="box"><div class="hd k"><span>More at ${esc(j.company)}</span><span>${bySlug.get(j.companySlug).length}</span></div><div class="bd leader">${more.map((m) => `<a href="${jobPath(m)}">${esc(m.title)}<span>${ageShort(m.postedAt)}</span></a>`).join('')}<p style="margin:14px 0 0"><a class="btn sm paper" href="${companyPath(j.companySlug)}">All ${bySlug.get(j.companySlug).length} jobs →</a></p></div></div>` : ''}</aside></div>`;
         write(jobPath(j), layout({
@@ -413,7 +460,7 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
     const companyRows = topCompanies.map(([slug, list], i) => { const r = rowBySlug[slug]; return `<tr><td><span class="no">${String(i + 1).padStart(2, '0')}</span></td><td><a href="${companyPath(slug)}"><b>${esc(list[0].company)}</b></a></td><td class="k">${list[0].sector === 'games' ? 'Games' : 'Entertainment'}</td><td style="width:32%"><span class="bar" style="width:${Math.max(4, Math.round((list.length / maxOpen) * 100))}%"></span></td><td class="n">${list.length}</td><td class="n">${r?.net == null ? '–' : `<span class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net}</span>`}</td></tr>`; }).join('');
     write('/companies/', layout({ cfg, title: 'Game Studios & Entertainment Companies Hiring Now | Hit Margin Jobs', description: `${bySlug.size} games and entertainment companies and their open roles, updated daily.`, path: '/companies/', ticker,
         hero: `<section class="wrap"><div class="ph rise"><span class="k">Directory · ${bySlug.size} companies</span><h1>Who's <span class="serif">on the</span> board</h1><p>Every studio, publisher, streamer and media company we track, ranked by open roles.</p></div></section>`,
-        body: `<table><thead><tr><th>#</th><th>Company</th><th>Sector</th><th>Share of roles</th><th class="n">Open</th><th class="n">Week</th></tr></thead><tbody>${companyRows}</tbody></table>` }));
+        body: scrollTable('Companies ranked by open roles', `<table class="rank-table"><thead><tr><th>#</th><th>Company</th><th>Sector</th><th>Share of roles</th><th class="n">Open</th><th class="n">Week</th></tr></thead><tbody>${companyRows}</tbody></table>`) }));
 
     // ---- Tool counts (feed the category asides and the /tools/ pages) -------------------
     const toolStats = computeToolStats(jobs, { minMentions: 3 });
@@ -453,7 +500,7 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
     };
     const pct = (x) => (x >= 10 ? Math.round(x) : x.toFixed(1)).toString().replace(/\.0$/, '') + '%';
     const disclosure = '<p class="k disc">Some tool links may be affiliate links. If you buy through them, Hit Margin may earn a commission at no cost to you. Rankings come only from job-posting counts and are never paid.</p>';
-    const toolTable = (rows, startRank, max, seeCell) => `<table><thead><tr><th>#</th><th>Tool</th><th>Kind</th><th>Share of postings</th><th class="n">Jobs</th><th class="n">%</th>${seeCell ? '<th></th>' : ''}</tr></thead><tbody>${rows.map((r, i) => `<tr><td><span class="no">${String(startRank + i).padStart(2, '0')}</span></td><td>${toolLink(r.tool)}</td><td class="k">${esc(KIND_LABEL[r.tool.kind] ?? r.tool.kind)}</td><td style="width:28%"><span class="bar" style="width:${Math.max(3, Math.round((r.count / max) * 100))}%"></span></td><td class="n">${n(r.count)}</td><td class="n">${pct(r.pct)}</td>${seeCell ? `<td class="n">${seeCell}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+    const toolTable = (rows, startRank, max, seeCell) => scrollTable(`Tool rankings, starting at ${startRank}`, `<table class="rank-table"><thead><tr><th>#</th><th>Tool</th><th>Kind</th><th>Share of postings</th><th class="n">Jobs</th><th class="n">%</th>${seeCell ? '<th></th>' : ''}</tr></thead><tbody>${rows.map((r, i) => `<tr><td><span class="no">${String(startRank + i).padStart(2, '0')}</span></td><td>${toolLink(r.tool)}</td><td class="k">${esc(KIND_LABEL[r.tool.kind] ?? r.tool.kind)}</td><td style="width:28%"><span class="bar" style="width:${Math.max(3, Math.round((r.count / max) * 100))}%"></span></td><td class="n">${n(r.count)}</td><td class="n">${pct(r.pct)}</td>${seeCell ? `<td class="n">${seeCell}</td>` : ''}</tr>`).join('')}</tbody></table>`);
     const method = (scope) => `<div class="sec" style="margin-top:44px"><h2>How <em>we count</em></h2><span class="k">Methodology</span></div><div class="method">
 <p>${scope} A tool counts once per posting when its name appears in the job title or description. Paragraphs a company repeats across most of its postings, like its "About us" section, are left out, so an engine maker's company blurb doesn't count as every one of its jobs asking for its engine.</p>
 <p>A mention is not a requirement. Some postings list a tool as required, some as a nice-to-have, and some name it once in passing. Tools named in fewer than 3 postings are not ranked. We match ${TOOLS.length} tools by name, so a tool we don't track, or one a posting describes without naming, isn't counted.</p>
@@ -478,7 +525,7 @@ $('hform').addEventListener('submit',ev=>{ev.preventDefault();const v=$('hq').va
             body: `${disclosure}<div class="sec"><h2>Top <em>${ovTop.length}</em> overall</h2><span class="k">Share of ${n(ov.total)} postings</span></div>
 ${toolTable(ovTop, 1, ovTop[0].count)}
 <div class="sec" style="margin-top:44px"><h2>By <em>department</em></h2><span class="k">${toolCats.length} departments</span></div>
-<table><thead><tr><th>Department</th><th class="n">Postings</th><th>Most named</th><th></th></tr></thead><tbody>${deptRows}</tbody></table>
+${scrollTable('Tools by department', `<table><thead><tr><th>Department</th><th class="n">Postings</th><th>Most named</th><th></th></tr></thead><tbody>${deptRows}</tbody></table>`)}
 ${method(`Counted from ${n(ov.total)} open job descriptions at ${ov.companies} companies on ${esc(dataDate)}. Department pages are built for departments with at least 25 open postings and at least 5 ranked tools.`)}` }));
     }
 
@@ -513,7 +560,7 @@ ${method(`Counted from ${n(s.total)} open ${esc(cat.toLowerCase())} job descript
         hero: `<section class="wrap"><div class="ph rise"><span class="k">The Hit Margin hiring index · Weekly</span><h1>Hiring <span class="serif">&amp;</span> cutting</h1><p>${idxLead}</p></div>
 <div class="facts"><div><span class="k">Open roles</span><b>${n(index.totalOpen)}</b></div><div><span class="k">Companies</span><b>${index.companiesTracked ?? idxRows.length}</b></div><div><span class="k">New postings</span><b>${index.baseline ? '–' : n(index.added)}</b></div><div><span class="k">Taken down</span><b>${index.baseline ? '–' : n(index.closed)}</b></div></div></section>`,
         body: `<p class="k" style="margin:22px 0 6px;color:var(--mute)">Counted from each company's public career page. A posting taken down can mean the role was filled, paused or cut. Treat changes as a signal, not proof.</p>
-<table><thead><tr><th>#</th><th>Company</th><th>Open roles</th><th class="n">Open</th><th class="n">Change</th><th class="n">New</th><th class="n">Down</th></tr></thead><tbody>${idxRows.map((r, i) => `<tr><td><span class="no">${String(i + 1).padStart(2, '0')}</span></td><td><a href="${companyPath(r.companySlug)}"><b>${esc(r.company)}</b></a></td><td style="width:30%"><span class="bar" style="width:${Math.max(4, Math.round((r.open / idxMax) * 100))}%"></span></td><td class="n">${r.open}</td><td class="n">${r.net == null ? '–' : `<span class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net}</span>`}</td><td class="n">${index.baseline ? '–' : r.added}</td><td class="n">${index.baseline ? '–' : r.closed}</td></tr>`).join('')}</tbody></table>` }));
+${scrollTable('Weekly hiring changes by company', `<table class="hiring-table"><thead><tr><th>#</th><th>Company</th><th>Open roles</th><th class="n">Open</th><th class="n">Change</th><th class="n">New</th><th class="n">Down</th></tr></thead><tbody>${idxRows.map((r, i) => `<tr><td><span class="no">${String(i + 1).padStart(2, '0')}</span></td><td><a href="${companyPath(r.companySlug)}"><b>${esc(r.company)}</b></a></td><td style="width:30%"><span class="bar" style="width:${Math.max(4, Math.round((r.open / idxMax) * 100))}%"></span></td><td class="n">${r.open}</td><td class="n">${r.net == null ? '–' : `<span class="${r.net >= 0 ? 'up' : 'down'}">${r.net >= 0 ? '+' : ''}${r.net}</span>`}</td><td class="n">${index.baseline ? '–' : r.added}</td><td class="n">${index.baseline ? '–' : r.closed}</td></tr>`).join('')}</tbody></table>`)}` }));
 
     // ---- Newsletter -------------------------------------------------------------------
     const nlHero = `<section class="nlhero"><div class="wrap"><div class="rise"><span class="k">Hit Margin Weekly · Free · Every Tuesday</span><h1>Follow <span class="serif">the</span> money.</h1></div>
@@ -536,11 +583,11 @@ ${method(`Counted from ${n(s.total)} open ${esc(cat.toLowerCase())} job descript
     const buy = cfg.postAJobUrl ? `<a class="btn" href="${esc(cfg.postAJobUrl)}">Feature a job for $${cfg.featuredJobPriceUsd} →</a>` : '<p class="k">Checkout opens soon.</p>';
     write('/post-a-job.html', layout({ cfg, title: 'Post a Job to Game & Entertainment Talent | Hit Margin Jobs', description: `Feature your games or entertainment job at the top of Hit Margin Jobs and in Hit Margin Weekly for $${cfg.featuredJobPriceUsd}.`, path: '/post-a-job.html',
         hero: `<section class="wrap"><div class="ph rise"><span class="k">For employers</span><h1>$${cfg.featuredJobPriceUsd} <span class="serif">for</span> 30 days</h1><p>Your listing already appears here for free if it's on your company's public career page. Featuring it moves it into the highlighted block at the top of the board, above every regular listing.</p></div></section>`,
-        body: `<div class="issue" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>01</b><h3>Top of the board</h3><p>Shown in the featured block above the regular listings on the home page and its department page for 30 days, with a Featured tag.</p></div>
+        body: `<div class="issue three"><div><b>01</b><h3>Top of the board</h3><p>Shown in the featured block above the regular listings on the home page and its department page for 30 days, with a Featured tag.</p></div>
 <div><b>02</b><h3>In the newsletter</h3><p>Included in the "Jobs worth a look" section of every Hit Margin Weekly issue while it's featured.</p></div>
 <div><b>03</b><h3>Applicants go to you</h3><p>Every Apply button links straight to your own careers page. No applicant tracking on our side, no extra fees.</p></div></div>
 <div class="sec" style="margin-top:44px"><h2>How <em>it works</em></h2><span class="k">Three steps</span></div>
-<div class="issue" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>01</b><h3>Pay by card</h3><p>Secure Stripe checkout. Paste the link to the job on your careers page and its title.</p></div>
+<div class="issue three"><div><b>01</b><h3>Pay by card</h3><p>Secure Stripe checkout. Paste the link to the job on your careers page and its title.</p></div>
 <div><b>02</b><h3>Live within a day</h3><p>Within one business day, the listing moves into the featured block with its Featured tag.</p></div>
 <div><b>03</b><h3>30 days, no renewal</h3><p>It's a one-time charge. After 30 days the listing drops back into the normal order.</p></div></div>
 <p class="k disc">When more than one job is featured, they share the block, most recent purchase on top, and all of them stay above the regular listings.</p><div class="btns" style="margin-top:30px">${buy}</div>` }));

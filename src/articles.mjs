@@ -188,4 +188,10 @@ export const ARTICLE_CSS = `
 .chips{display:flex;gap:8px;flex-wrap:wrap;padding:18px 0}.chips button{border:1px solid var(--ink);background:transparent;padding:6px 12px;border-radius:99px;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}.chips button.on,.chips button:hover{background:var(--ink);color:var(--sig)}
 .vlist a{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(17,17,17,.3)}.vlist img{width:96px;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--ink)}.vlist b{font:600 14px/1.3 var(--body)}.vlist a:hover b{background:var(--sig)}
 @media(max-width:860px){.endcta{grid-template-columns:1fr}.endcta>div:first-child{border-right:0;border-bottom:2px solid var(--ink)}.alead{grid-template-columns:1fr}.post{padding-right:0}.arow{grid-template-columns:30px minmax(0,1fr)}.arow .ad{display:none}.prose{font-size:17px}}
+@media(max-width:600px){
+.ah,.post,.arow,.alead{overflow-wrap:anywhere}
+.endcta,.nudge,.alead,.alead:not(:has(.th)){grid-template-columns:minmax(0,1fr)}
+.endcta>div{padding:16px}.nudge .btn{grid-row:auto;grid-column:1;justify-self:start;margin-top:8px}
+.chips button,.ytbar .btn{min-height:44px}
+}
 `;
