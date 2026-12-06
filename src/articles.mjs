@@ -95,16 +95,16 @@ export function buildArticles({ cfg, articles, write, writeRaw, layout, esc, fmt
         // Mid-article nudge to the channel, placed before the third section when there is one.
         let body = a.html;
         const h2s = [...body.matchAll(/<h2 /g)];
-        if (h2s.length >= 3) {
+        if (h2s.length >= 3 && a.type !== 'tool') {
             const at = h2s[2].index;
             body = `${body.slice(0, at)}<aside class="nudge"><b class="k">Hit Margin on YouTube</b><p>${a.video ? 'Prefer to watch? The full breakdown is in the video above.' : 'We make videos about who gets paid when a game or movie hits.'}</p><a class="btn sm" href="${esc(subUrl)}" rel="noopener">Subscribe</a></aside>${body.slice(at)}`;
         }
         const sources = a.sources.length ? `<section class="sources"><h2 id="sources">Sources</h2><ol>${a.sources.map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" rel="noopener nofollow" target="_blank">${esc(s.label)}</a>` : esc(s.label)}</li>`).join('')}</ol></section>` : '';
-        const live = openings.length ? `<section class="sources"><h2>Open jobs that mention ${a.tools.length === 1 ? 'this tool' : 'these tools'}</h2><p>These listings refresh with the job board and are separate from the article’s original counts.</p><ul>${openings.map((j) => `<li><a href="${j.href}">${esc(j.title)} at ${esc(j.company)}</a> · <a href="${j.categoryHref}">${esc(j.category)} jobs</a></li>`).join('')}</ul></section>` : '';
+        const live = openings.length ? `<section class="sources" id="current-jobs"><h2>Open jobs that mention ${a.tools.length === 1 ? 'this tool' : 'these tools'}</h2><p>These listings refresh with the job board and are separate from the article’s original counts.</p><ul>${openings.map((j) => `<li><a href="${j.href}">${esc(j.title)} at ${esc(j.company)}</a> · <a href="${j.categoryHref}">${esc(j.category)} jobs</a></li>`).join('')}</ul></section>` : '';
         const end = `<div class="endcta"><div><span class="k">The newsletter</span><h3>Get this <span class="serif">every</span> Tuesday</h3><p>Who got paid, who got cut and who's hiring in games and entertainment. Five minutes, every figure sourced.</p>${subscribeForm(cfg)}</div><div class="ink"><span class="k">The channel</span><h3>Watch <span class="serif">the</span> breakdowns</h3><p>The same follow-the-money analysis, on video.</p><a class="btn" href="${esc(subUrl)}" rel="noopener">Subscribe on YouTube →</a></div></div>`;
         const toc = a.toc.length >= 3 ? `<div class="box"><div class="hd k"><span>In this article</span><span>${a.readMin} min</span></div><div class="bd toc">${a.toc.map((t, i) => `<a href="#${t.id}"><span class="no">${String(i + 1).padStart(2, '0')}</span>${esc(t.text)}</a>`).join('')}</div></div>` : '';
         const linkBox = extra.length ? `<div class="box"><div class="hd k"><span>On the board</span></div><div class="bd leader">${extra.map((l) => `<a href="${l.href}">${esc(l.label)}<span>${esc(l.meta ?? '→')}</span></a>`).join('')}</div></div>` : '';
-        const hero = `<section class="wrap"><div class="ah rise"><span class="k"><a href="/articles/">Analysis</a> · ${esc(TYPE_LABEL[a.type])} · ${esc(fmtDate(a.date))} · ${a.readMin} min read</span><h1>${esc(a.title)}</h1>${a.dek ? `<p class="dek">${esc(a.dek)}</p>` : ''}<div class="byline k">By <a href="/about.html">Hit Margin</a>${a.updated !== a.date ? ` · Updated ${esc(fmtDate(a.updated))}` : ''}</div></div></section>`;
+        const hero = `<section class="wrap"><div class="ah rise"><span class="k"><a href="/articles/">Analysis</a> · ${esc(TYPE_LABEL[a.type])} · ${esc(fmtDate(a.date))} · ${a.readMin} min read</span><h1>${esc(a.title)}</h1>${a.dek ? `<p class="dek">${esc(a.dek)}</p>` : ''}<div class="byline k">By <a href="/about.html">Hit Margin</a>${a.updated !== a.date ? ` · Updated ${esc(fmtDate(a.updated))}` : ''}</div>${openings.length ? `<a class="jump-jobs" href="#current-jobs">See current jobs that mention ${a.tools.length === 1 ? 'this tool' : 'these tools'} ↓</a>` : ''}</div></section>`;
         write(path, layout({
             cfg, title: `${a.title} | Hit Margin`, description: a.dek || a.title, path, ogType: 'article', ogImage: image,
             extraHead: `<meta property="article:published_time" content="${esc(a.date)}"><meta property="article:modified_time" content="${esc(a.updated)}"><link rel="alternate" type="application/rss+xml" title="Hit Margin analysis" href="/articles/feed.xml">`,
@@ -147,6 +147,9 @@ export const ARTICLE_CSS = `
 .ah h1{font:900 clamp(44px,5.6vw,88px)/.9 var(--disp);text-transform:uppercase;margin:14px 0 16px;letter-spacing:-.003em}
 .ah .dek{font:400 italic clamp(21px,2vw,27px)/1.3 var(--serif);color:var(--ink2);max-width:860px;margin:0 0 18px}
 .ah .byline a,.ah>.k a{text-decoration:underline}
+.jump-jobs{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:600;text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:3px;text-underline-offset:3px}
+.jump-jobs:hover{background:var(--sig)}
+#current-jobs{scroll-margin-top:16px}
 .post{padding:30px 36px 40px 0}
 .prose{font-size:18px;line-height:1.72;max-width:70ch;color:var(--ink2)}
 .prose>p:first-child{font-size:20px;color:var(--ink)}
