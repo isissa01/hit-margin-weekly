@@ -5,3 +5,4 @@ data/probe-results.json
 data/jobs.json
 output/
 *.log
+.wrangler/
