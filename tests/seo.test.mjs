@@ -7,6 +7,7 @@ import { sourceDate, jobIsOpen, jobLastModified, makeSitemap } from '../src/seo.
 import { buildSite, jobMarkupOk, jobPostingLd } from '../src/site.mjs';
 import { jobPath } from '../src/paths.mjs';
 import { monthlyHiring, monthlyCsv } from '../src/monthly.mjs';
+import { inline } from '../src/markdown.mjs';
 
 const now = new Date('2026-12-06T12:00:00Z');
 const job = {
@@ -14,6 +15,15 @@ const job = {
     url: 'https://example.org/careers/abc', postedAt: '2026-10-15', updatedAt: '2026-11-28T08:00:00Z',
     descriptionHtml: '<p>Build tools for the art department.</p>',
 };
+
+test('article links only receive sponsored attributes when explicitly marked', () => {
+    assert.equal(
+        inline('[Course](https://example.org/?ref=test){sponsored}'),
+        '<a href="https://example.org/?ref=test" rel="sponsored nofollow noopener" target="_blank">Course</a>',
+    );
+    assert.equal(inline('[Docs](https://example.org)'), '<a href="https://example.org" rel="noopener" target="_blank">Docs</a>');
+    assert.equal(inline('[Jobs](/jobs/)'), '<a href="/jobs/">Jobs</a>');
+});
 
 test('job schema uses a source deadline or leaves the property out', () => {
     const cfg = { siteUrl: 'https://thehitmargin.com' };

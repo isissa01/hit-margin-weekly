@@ -44,6 +44,8 @@ Of the 322 postings, **152 also named C++ and 96 also named Unity**. If you’re
 2. **[Programming and Scripting](https://dev.epicgames.com/community/learning/tutorials/Yarq/unreal-engine-programming-and-scripting)** · Free tutorial collection · After your first Blueprint. Use the Blueprint debugging material if the door opens at the wrong time. Try the Blueprint-and-C++ material when you’re ready to move the key check into code.
 3. **[Unreal Engine Essentials for Games](https://dev.epicgames.com/community/learning/tutorials/PdGj/unreal-engine-essentials-for-games)** · Free tutorial collection · Some engine experience. Pick the section that matches your current project, such as gameplay, animation, or rendering.
 
+If you’d rather learn C++ by building games in Unreal, GameDev.tv offers a paid course: [Unreal 5 C++ Developer](https://gamedev.tv/courses/unreal-c-dev?ref=ywiwmjh){sponsored}. If you buy through this link, Hit Margin may earn a commission at no extra cost to you.
+
 ## How we counted
 
 The snapshot covers 2,506 postings from 46 games and entertainment employers tracked by Hit Margin. We counted each posting once if its title or description named Unreal Engine, excluding boilerplate repeated across most postings from the same employer. A mention can be a requirement or a preference. The live openings on this page change with the board; the December counts above stay fixed.

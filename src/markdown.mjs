@@ -19,14 +19,14 @@ export function slugifyHeading(s) {
     return String(s).toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 }
 
-/** Inline markup. Text is escaped first; links may be internal (/path) or http(s). */
+/** Inline markup. Append {sponsored} to an external Markdown link to mark it as paid. */
 export function inline(text) {
     let s = esc(text);
     const codes = [];
     s = s.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
-    s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/(?![\/\\]))[^\s)]+)\)/g, (_, label, href) => {
+    s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/(?![\/\\]))[^\s)]+)\)(\{sponsored\})?/g, (_, label, href, sponsored) => {
         const ext = /^https?:/.test(href);
-        return `<a href="${href}"${ext ? ' rel="noopener" target="_blank"' : ''}>${label}</a>`;
+        return `<a href="${href}"${ext ? ` rel="${sponsored ? 'sponsored nofollow ' : ''}noopener" target="_blank"` : ''}>${label}</a>${ext ? '' : sponsored ?? ''}`;
     });
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>');
     return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[Number(i)])}</code>`);
