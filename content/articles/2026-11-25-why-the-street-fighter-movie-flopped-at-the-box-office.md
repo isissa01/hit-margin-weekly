@@ -82,4 +82,4 @@ That doesn't mean every movie in the middle is doomed; three movies prove nothin
 
 *Street Fighter* really did open at number one. The number was right. It answered a different question: which movie sold the most that weekend, not how much of the money made it back, or whether that was enough to pay for the movie.
 
-The same math decided a studio chief's job: read [why James Gunn was fired after Superman made $618 million](/articles/why-was-james-gunn-fired-after-superman.html). And the same thing happens when the headline is about a video game: the [GTA 6 breakdown](https://www.youtube.com/watch?v=-uepAlDVRqY) follows the money after you hit buy.
+The same math decided a studio chief's job: read [why James Gunn was fired after Superman made $618 million](/articles/why-was-james-gunn-fired-after-superman.html). And the same thing happens when the headline is about a video game: the [GTA 6 breakdown](/articles/gta-6-beat-endgame-in-one-day-who-gets-paid.html) follows the money after you hit buy.
