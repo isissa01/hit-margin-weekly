@@ -1,470 +1,547 @@
 {
-  "baseline": true,
-  "totalOpen": 2505,
+  "baseline": false,
+  "totalOpen": 2464,
   "companiesTracked": 48,
-  "prevTotalOpen": null,
-  "added": null,
-  "closed": null,
+  "prevTotalOpen": 2505,
+  "added": 77,
+  "closed": 118,
   "rows": [
     {
       "companySlug": "roblox",
-      "open": 257,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
+      "open": 259,
+      "prevOpen": 257,
+      "added": 11,
+      "closed": 9,
+      "newTitles": [
+        "Director, Strategy & Operations",
+        "Director, Tools & Automation, Creator Relations",
+        "Principal Backend Engineer, Real-Time Safety Systems",
+        "Senior Network Engineer, AI Infra",
+        "Senior Network Engineer, Backbone/ Edge Network"
+      ],
       "company": "Roblox",
-      "net": null
-    },
-    {
-      "companySlug": "ubisoft",
-      "open": 240,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Ubisoft",
-      "net": null
-    },
-    {
-      "companySlug": "sony-interactive-entertainment",
-      "open": 202,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Sony Interactive Entertainment",
-      "net": null
+      "net": 2
     },
     {
       "companySlug": "riot-games",
-      "open": 193,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
+      "open": 195,
+      "prevOpen": 193,
+      "added": 4,
+      "closed": 2,
+      "newTitles": [
+        "Game Producer, Cosmetics & Events - FFGS/金铲铲之战",
+        "Principal Rendering Technical Artist, Optimization - Unpublished R&D Product",
+        "Senior 3D Environment Artist - VALORANT, Maps",
+        "Senior User Experience Designer - Unpublished R&D Product"
+      ],
       "company": "Riot Games",
-      "net": null
-    },
-    {
-      "companySlug": "xsolla",
-      "open": 185,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Xsolla",
-      "net": null
+      "net": 2
     },
     {
       "companySlug": "scopely",
-      "open": 162,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
+      "open": 164,
+      "prevOpen": 162,
+      "added": 5,
+      "closed": 3,
+      "newTitles": [
+        "Art & Animation Supervisor",
+        "Corporate Brand & Communications Director",
+        "Intern - Game Design (Slot) - Royal Lounge Casino",
+        "Intern - QA Engineer - Royal Lounge Casino",
+        "Senior Live-Ops QA Tester – WWE Champions"
+      ],
       "company": "Scopely",
-      "net": null
+      "net": 2
     },
     {
-      "companySlug": "epic-games",
-      "open": 119,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Epic Games",
-      "net": null
+      "companySlug": "cd-projekt-red",
+      "open": 57,
+      "prevOpen": 55,
+      "added": 4,
+      "closed": 2,
+      "newTitles": [
+        "Expert Environment Artist",
+        "Senior Previz Artist",
+        "Developer Support Specialist (DevOps)",
+        "Senior UI Arist"
+      ],
+      "company": "CD PROJEKT RED",
+      "net": 2
     },
     {
-      "companySlug": "spotify",
-      "open": 110,
-      "prevOpen": null,
-      "added": 0,
+      "companySlug": "sony-interactive-entertainment",
+      "open": 203,
+      "prevOpen": 202,
+      "added": 13,
+      "closed": 12,
+      "newTitles": [
+        "Employee Relations Partner",
+        "International Media Manager - North America",
+        "Mgr ,Software Eng",
+        "Product Manager, Data & Intelligence",
+        "Senior Global Telco Commercial Planning Manager"
+      ],
+      "company": "Sony Interactive Entertainment",
+      "net": 1
+    },
+    {
+      "companySlug": "keywords-studios",
+      "open": 29,
+      "prevOpen": 28,
+      "added": 1,
       "closed": 0,
-      "newTitles": [],
-      "company": "Spotify",
-      "net": null
+      "newTitles": [
+        "Audio Director"
+      ],
+      "company": "Keywords Studios",
+      "net": 1
+    },
+    {
+      "companySlug": "supercell",
+      "open": 28,
+      "prevOpen": 27,
+      "added": 2,
+      "closed": 1,
+      "newTitles": [
+        "Senior Automation Engineer, Device Farms",
+        "Senior Data Analyst, New Games"
+      ],
+      "company": "Supercell",
+      "net": 1
+    },
+    {
+      "companySlug": "tubi",
+      "open": 20,
+      "prevOpen": 19,
+      "added": 1,
+      "closed": 0,
+      "newTitles": [
+        "Director, Creator Operations"
+      ],
+      "company": "Tubi",
+      "net": 1
     },
     {
       "companySlug": "hasbro",
       "open": 89,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
+      "prevOpen": 89,
+      "added": 9,
+      "closed": 9,
+      "newTitles": [
+        "Art Director, Collectibility",
+        "Associate Creative Producer, Digital Licensing (Mobile Gaming)",
+        "Brand Manager",
+        "CPFR Director - Target",
+        "Digital Designer (Contract/Temporary) - D&D Universes Beyond"
+      ],
       "company": "Hasbro",
-      "net": null
-    },
-    {
-      "companySlug": "roku",
-      "open": 85,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Roku",
-      "net": null
-    },
-    {
-      "companySlug": "2k",
-      "open": 83,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "2K",
-      "net": null
-    },
-    {
-      "companySlug": "crunchyroll",
-      "open": 80,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Crunchyroll",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "krafton",
       "open": 69,
-      "prevOpen": null,
+      "prevOpen": 69,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Krafton",
-      "net": null
-    },
-    {
-      "companySlug": "nintendo-of-america",
-      "open": 64,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Nintendo of America",
-      "net": null
-    },
-    {
-      "companySlug": "cd-projekt-red",
-      "open": 55,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "CD PROJEKT RED",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "twitch",
       "open": 53,
-      "prevOpen": null,
+      "prevOpen": 53,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Twitch",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "larian-studios",
       "open": 47,
-      "prevOpen": null,
+      "prevOpen": 47,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Larian Studios",
-      "net": null
-    },
-    {
-      "companySlug": "thatgamecompany",
-      "open": 40,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "thatgamecompany",
-      "net": null
-    },
-    {
-      "companySlug": "seatgeek",
-      "open": 37,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "SeatGeek",
-      "net": null
-    },
-    {
-      "companySlug": "take-two-interactive",
-      "open": 36,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Take-Two Interactive",
-      "net": null
-    },
-    {
-      "companySlug": "discord",
-      "open": 32,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Discord",
-      "net": null
-    },
-    {
-      "companySlug": "kabam",
-      "open": 31,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Kabam",
-      "net": null
-    },
-    {
-      "companySlug": "keywords-studios",
-      "open": 28,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Keywords Studios",
-      "net": null
-    },
-    {
-      "companySlug": "supercell",
-      "open": 27,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Supercell",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "vox-media",
       "open": 21,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
+      "prevOpen": 21,
+      "added": 1,
+      "closed": 1,
+      "newTitles": [
+        "Podcast Operations and Social Media Manager, On with Kara Swisher"
+      ],
       "company": "Vox Media",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "substack",
       "open": 21,
-      "prevOpen": null,
+      "prevOpen": 21,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Substack",
-      "net": null
-    },
-    {
-      "companySlug": "tubi",
-      "open": 19,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Tubi",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "patreon",
       "open": 18,
-      "prevOpen": null,
+      "prevOpen": 18,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Patreon",
-      "net": null
-    },
-    {
-      "companySlug": "naughty-dog",
-      "open": 13,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Naughty Dog",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "jam-city",
       "open": 12,
-      "prevOpen": null,
+      "prevOpen": 12,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Jam City",
-      "net": null
-    },
-    {
-      "companySlug": "a24",
-      "open": 12,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "A24",
-      "net": null
-    },
-    {
-      "companySlug": "people-can-fly",
-      "open": 10,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "People Can Fly",
-      "net": null
-    },
-    {
-      "companySlug": "insomniac-games",
-      "open": 7,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Insomniac Games",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "fandom",
       "open": 7,
-      "prevOpen": null,
+      "prevOpen": 7,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Fandom",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "crystal-dynamics",
       "open": 6,
-      "prevOpen": null,
+      "prevOpen": 6,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Crystal Dynamics",
-      "net": null
-    },
-    {
-      "companySlug": "digital-extremes",
-      "open": 6,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Digital Extremes",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "fubo",
       "open": 6,
-      "prevOpen": null,
+      "prevOpen": 6,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Fubo",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "spotter",
       "open": 5,
-      "prevOpen": null,
+      "prevOpen": 5,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Spotter",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "iheartmedia",
       "open": 4,
-      "prevOpen": null,
+      "prevOpen": 4,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "iHeartMedia",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "turtle-rock-studios",
       "open": 3,
-      "prevOpen": null,
+      "prevOpen": 3,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Turtle Rock Studios",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "gardens",
       "open": 3,
-      "prevOpen": null,
+      "prevOpen": 3,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Gardens",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "dude-perfect",
       "open": 3,
-      "prevOpen": null,
+      "prevOpen": 3,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Dude Perfect",
-      "net": null
-    },
-    {
-      "companySlug": "bungie",
-      "open": 2,
-      "prevOpen": null,
-      "added": 0,
-      "closed": 0,
-      "newTitles": [],
-      "company": "Bungie",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "bandai-namco",
       "open": 1,
-      "prevOpen": null,
+      "prevOpen": 1,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Bandai Namco",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "avalanche-studios",
       "open": 1,
-      "prevOpen": null,
+      "prevOpen": 1,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Avalanche Studios",
-      "net": null
+      "net": 0
     },
     {
       "companySlug": "skydance",
       "open": 1,
-      "prevOpen": null,
+      "prevOpen": 1,
       "added": 0,
       "closed": 0,
       "newTitles": [],
       "company": "Skydance",
-      "net": null
+      "net": 0
+    },
+    {
+      "companySlug": "roku",
+      "open": 84,
+      "prevOpen": 85,
+      "added": 4,
+      "closed": 5,
+      "newTitles": [
+        "Senior Research Data Scientist",
+        "Senior Software Engineer, Roku Entertainment Assistant AI/ML Platform",
+        "Senior Software Engineer, Roku Streaming Apps",
+        "Senior Technical Program Manager - The Roku Channel"
+      ],
+      "company": "Roku",
+      "net": -1
+    },
+    {
+      "companySlug": "2k",
+      "open": 82,
+      "prevOpen": 83,
+      "added": 1,
+      "closed": 2,
+      "newTitles": [
+        "Localization Language Lead, LATAM Spanish"
+      ],
+      "company": "2K",
+      "net": -1
+    },
+    {
+      "companySlug": "thatgamecompany",
+      "open": 39,
+      "prevOpen": 40,
+      "added": 0,
+      "closed": 1,
+      "newTitles": [],
+      "company": "thatgamecompany",
+      "net": -1
+    },
+    {
+      "companySlug": "seatgeek",
+      "open": 36,
+      "prevOpen": 37,
+      "added": 0,
+      "closed": 1,
+      "newTitles": [],
+      "company": "SeatGeek",
+      "net": -1
+    },
+    {
+      "companySlug": "take-two-interactive",
+      "open": 35,
+      "prevOpen": 36,
+      "added": 2,
+      "closed": 3,
+      "newTitles": [
+        "DevOps Engineer III",
+        "Manager, ITSM"
+      ],
+      "company": "Take-Two Interactive",
+      "net": -1
+    },
+    {
+      "companySlug": "discord",
+      "open": 31,
+      "prevOpen": 32,
+      "added": 1,
+      "closed": 2,
+      "newTitles": [
+        "Strategic Finance Analyst"
+      ],
+      "company": "Discord",
+      "net": -1
+    },
+    {
+      "companySlug": "people-can-fly",
+      "open": 9,
+      "prevOpen": 10,
+      "added": 0,
+      "closed": 1,
+      "newTitles": [],
+      "company": "People Can Fly",
+      "net": -1
+    },
+    {
+      "companySlug": "digital-extremes",
+      "open": 5,
+      "prevOpen": 6,
+      "added": 0,
+      "closed": 1,
+      "newTitles": [],
+      "company": "Digital Extremes",
+      "net": -1
+    },
+    {
+      "companySlug": "bungie",
+      "open": 1,
+      "prevOpen": 2,
+      "added": 1,
+      "closed": 2,
+      "newTitles": [
+        "Social Media Manager, Bungie (Contract)"
+      ],
+      "company": "Bungie",
+      "net": -1
+    },
+    {
+      "companySlug": "crunchyroll",
+      "open": 78,
+      "prevOpen": 80,
+      "added": 3,
+      "closed": 5,
+      "newTitles": [
+        "Senior Communications Associate - UCANZ (Contract)",
+        "Senior Manager, Enterprise Technology Operation",
+        "Senior Technical Recruiter"
+      ],
+      "company": "Crunchyroll",
+      "net": -2
+    },
+    {
+      "companySlug": "nintendo-of-america",
+      "open": 62,
+      "prevOpen": 64,
+      "added": 2,
+      "closed": 4,
+      "newTitles": [
+        "CONTRACT - Content Writer",
+        "CONTRACT - Copyeditor"
+      ],
+      "company": "Nintendo of America",
+      "net": -2
+    },
+    {
+      "companySlug": "naughty-dog",
+      "open": 11,
+      "prevOpen": 13,
+      "added": 0,
+      "closed": 2,
+      "newTitles": [],
+      "company": "Naughty Dog",
+      "net": -2
+    },
+    {
+      "companySlug": "xsolla",
+      "open": 182,
+      "prevOpen": 185,
+      "added": 0,
+      "closed": 3,
+      "newTitles": [],
+      "company": "Xsolla",
+      "net": -3
+    },
+    {
+      "companySlug": "a24",
+      "open": 9,
+      "prevOpen": 12,
+      "added": 0,
+      "closed": 3,
+      "newTitles": [],
+      "company": "A24",
+      "net": -3
+    },
+    {
+      "companySlug": "ubisoft",
+      "open": 234,
+      "prevOpen": 240,
+      "added": 7,
+      "closed": 13,
+      "newTitles": [
+        "Senior Gameplay Animator - [Splinter Cell]",
+        "Spécialiste Fiabilité outils et infrastructures - TGQF",
+        "Voice Designer - Far Cry",
+        "Concepteur·trice de voix - Far Cry",
+        "Data Scientist Assistant - Stage (6 mois) Mars 2027 (F/H/NB)"
+      ],
+      "company": "Ubisoft",
+      "net": -6
+    },
+    {
+      "companySlug": "epic-games",
+      "open": 113,
+      "prevOpen": 119,
+      "added": 3,
+      "closed": 9,
+      "newTitles": [
+        "Senior Gameplay Systems Programmer",
+        "Senior Gameplay Systems Programmer",
+        "Senior Gameplay Systems Programmer"
+      ],
+      "company": "Epic Games",
+      "net": -6
+    },
+    {
+      "companySlug": "spotify",
+      "open": 104,
+      "prevOpen": 110,
+      "added": 2,
+      "closed": 8,
+      "newTitles": [
+        "Data Scientist, Forecasting & Performance",
+        "Senior Technical Product Marketing Manager, Developer Products"
+      ],
+      "company": "Spotify",
+      "net": -6
+    },
+    {
+      "companySlug": "insomniac-games",
+      "open": 1,
+      "prevOpen": 7,
+      "added": 0,
+      "closed": 6,
+      "newTitles": [],
+      "company": "Insomniac Games",
+      "net": -6
+    },
+    {
+      "companySlug": "kabam",
+      "open": 23,
+      "prevOpen": 31,
+      "added": 0,
+      "closed": 8,
+      "newTitles": [],
+      "company": "Kabam",
+      "net": -8
     }
   ],
   "categories": [
@@ -474,59 +551,59 @@
     ],
     [
       "Art & Animation",
-      216
+      215
     ],
     [
       "Marketing & Community",
-      172
-    ],
-    [
-      "Data & Analytics",
-      155
+      173
     ],
     [
       "Business, Sales & Partnerships",
+      155
+    ],
+    [
+      "Data & Analytics",
       154
     ],
     [
       "Game & Product Design",
-      141
-    ],
-    [
-      "People & Operations",
-      129
+      128
     ],
     [
       "Product Management",
-      125
+      120
+    ],
+    [
+      "People & Operations",
+      118
     ],
     [
       "Production & Project Management",
-      100
+      98
     ],
     [
       "Finance & Legal",
-      95
-    ],
-    [
-      "Other",
       93
     ],
     [
+      "Other",
+      90
+    ],
+    [
       "Internships & Early Career",
-      85
+      80
     ],
     [
       "QA & Testing",
-      45
+      44
     ],
     [
       "Customer & Player Support",
-      31
+      29
     ],
     [
       "Writing & Narrative",
-      21
+      22
     ],
     [
       "Localization",
@@ -534,9 +611,9 @@
     ],
     [
       "Audio",
-      12
+      14
     ]
   ],
-  "date": "2026-12-05",
-  "comparedTo": null
+  "date": "2026-12-08",
+  "comparedTo": "2026-12-05"
 }
