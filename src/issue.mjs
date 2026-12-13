@@ -176,38 +176,244 @@ export function renderMarkdown(issue, cfg) {
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const safe = (u) => (/^https?:\/\//i.test(String(u ?? '').trim()) ? String(u).trim() : '#');
+const fmtIssueDate = (iso) => {
+    if (!iso) return '';
+    const d = new Date(`${iso}T12:00:00Z`);
+    return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).toUpperCase();
+};
 
 export function renderEmailHtml(issue, cfg) {
-    const S = {
-        h2: 'font-family:Georgia,serif;font-size:21px;font-weight:600;color:#14110f;margin:34px 0 12px;border-top:3px solid #e8a317;padding-top:10px',
-        h3: 'font-size:16px;color:#14110f;margin:20px 0 4px;line-height:1.35',
-        p: 'font-size:15.5px;line-height:1.65;color:#3b3631;margin:0 0 10px',
-        small: 'font-size:13px;color:#7a7268;margin:0 0 14px',
-        a: 'color:#9a6a00',
-        big: 'font-family:Georgia,serif;font-size:44px;font-weight:600;color:#14110f;margin:0;line-height:1.1',
-    };
-    const H = [];
-    H.push(`<p style="${S.p}">${esc(issue.intro)}</p>`);
+    const FONT_SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+    const FONT_MONO = "'SFMono-Regular',Consolas,'Liberation Mono',Menlo,Courier,monospace";
+    const FONT_DISP = "'Arial Narrow',Impact,'Helvetica Neue',Arial,sans-serif";
+    const INK = '#111111';
+    const BODY = '#26231F';
+    const MUTE = '#6B665C';
+    const PAPER = '#EFEBE1';
+    const PAPER_LIGHT = '#FAF8F3';
+    const SIG = '#FFD400';
+    const RULE = '#DDD7C9';
+    const UP = '#0B7A3B';
+    const DOWN = '#C8251A';
+
+    const siteUrl = safe(cfg.siteUrl || 'https://thehitmargin.com');
+    const logoUrl = `${siteUrl.replace(/\/$/, '')}/logo-512.png`;
+    const dateLabel = fmtIssueDate(issue.date);
+
+    let secNum = 0;
+    const nextSec = () => String(++secNum).padStart(2, '0');
+    const secHeader = (label, right = '') => `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 14px 0;border-top:2px solid ${INK};border-bottom:1px solid ${INK};background:${PAPER}">
+  <tr>
+    <td style="padding:8px 12px;font-family:${FONT_MONO};font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:${INK}">${esc(nextSec())} &middot; ${esc(label)}</td>
+    ${right ? `<td align="right" style="padding:8px 12px;font-family:${FONT_MONO};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:${MUTE}">${esc(right)}</td>` : ''}
+  </tr>
+</table>`;
+
+    const parts = [];
+
+    // 1. Top ink strip + Trade Sheet masthead
+    parts.push(`
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${INK}">
+  <tr>
+    <td style="padding:9px 20px;font-family:${FONT_MONO};font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:${SIG}">HIT MARGIN WEEKLY</td>
+    <td align="right" style="padding:9px 20px;font-family:${FONT_MONO};font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#CFC9BB">${esc(dateLabel || 'TUESDAY EDITION')}</td>
+  </tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${PAPER};border-bottom:2px solid ${INK}">
+  <tr>
+    <td style="padding:20px 20px 18px 20px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td width="46" valign="middle" style="padding-right:12px">
+            <a href="${esc(siteUrl)}" style="text-decoration:none"><img src="${esc(logoUrl)}" width="40" height="40" alt="Hit Margin" style="display:block;border:2px solid ${INK};background:${SIG}"></a>
+          </td>
+          <td valign="middle">
+            <div style="font-family:${FONT_DISP};font-size:28px;font-weight:900;line-height:1;letter-spacing:0.5px;text-transform:uppercase;color:${INK}"><a href="${esc(siteUrl)}" style="color:${INK};text-decoration:none">HIT MARGIN</a></div>
+            <div style="font-family:${FONT_SANS};font-size:13px;line-height:1.4;color:${MUTE};margin-top:4px">Who got paid, who got cut, and who&rsquo;s hiring in games &amp; entertainment.</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>`);
+
+    // 2. Editor's opening dispatch
+    parts.push(`
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${PAPER_LIGHT};border-bottom:1px solid ${RULE}">
+  <tr>
+    <td style="padding:22px 20px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td width="4" style="background:${SIG};font-size:0;line-height:0">&nbsp;</td>
+          <td style="padding-left:14px;font-family:${FONT_SANS};font-size:16px;line-height:1.6;color:${INK}">${esc(issue.intro)}</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>`);
+
+    // Inner body container starts
+    const body = [];
+
+    // 3. The Big Number marquee card
     if (issue.bigNumber) {
-        H.push(`<h2 style="${S.h2}">The big number</h2>`, `<p style="${S.big}">${esc(issue.bigNumber.value)}</p>`,
-            `<p style="${S.p}">${esc(issue.bigNumber.line)} <a style="${S.a}" href="${esc(issue.bigNumber.link)}">${esc(issue.bigNumber.source)}</a></p>`);
+        body.push(`
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 8px 0;background:${SIG};border:2px solid ${INK}">
+  <tr>
+    <td style="padding:8px 16px;border-bottom:1px solid ${INK};font-family:${FONT_MONO};font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:${INK}">${esc(nextSec())} &middot; THE BIG NUMBER</td>
+  </tr>
+  <tr>
+    <td style="padding:18px 16px 20px 16px">
+      <div style="font-family:${FONT_DISP};font-size:48px;font-weight:900;line-height:1;letter-spacing:-0.5px;color:${INK};margin:0 0 10px 0">${esc(issue.bigNumber.value)}</div>
+      <div style="font-family:${FONT_SANS};font-size:15.5px;line-height:1.55;color:${INK};margin:0 0 10px 0">${esc(issue.bigNumber.line)}</div>
+      <div style="font-family:${FONT_MONO};font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:${INK}">SOURCE: <a href="${esc(safe(issue.bigNumber.link))}" style="color:${INK};font-weight:700;text-decoration:underline">${esc(issue.bigNumber.source)} &#8599;</a></div>
+    </td>
+  </tr>
+</table>`);
     }
-    H.push(`<h2 style="${S.h2}">The money this week</h2>`);
-    for (const s of issue.stories) {
-        H.push(`<h3 style="${S.h3}">${esc(s.headline)}</h3>`, `<p style="${S.p}">${esc(s.summary)}${s.whyItMatters ? ` ${esc(s.whyItMatters)}` : ''}</p>`,
-            `<p style="${S.small}">Source: <a style="${S.a}" href="${esc(safe(s.link))}">${esc(s.source)}</a></p>`);
-    }
+
+    // 4. The Money This Week (numbered ledger)
+    body.push(secHeader('The money this week', `${issue.stories.length} stories`));
+    issue.stories.forEach((s, i) => {
+        const idx = String(i + 1).padStart(2, '0');
+        const sector = s.sector ? String(s.sector).toUpperCase() : '';
+        const borderTop = i === 0 ? '' : `border-top:1px solid ${RULE};`;
+        body.push(`
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${borderTop}">
+  <tr>
+    <td style="padding:16px 0">
+      <div style="margin:0 0 6px 0;font-family:${FONT_MONO};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:${MUTE}">
+        <span style="display:inline-block;background:${INK};color:${SIG};padding:2px 6px;font-weight:700;margin-right:6px">${idx}</span>${sector ? `<span style="display:inline-block;background:${PAPER};color:${INK};border:1px solid ${INK};padding:1px 6px;font-weight:600">${esc(sector)}</span>` : ''}
+      </div>
+      <div style="font-family:${FONT_SANS};font-size:18px;font-weight:700;line-height:1.3;color:${INK};margin:0 0 7px 0">${esc(s.headline)}</div>
+      <div style="font-family:${FONT_SANS};font-size:15px;line-height:1.6;color:${BODY};margin:0 0 8px 0">${esc(s.summary)}${s.whyItMatters ? ` ${esc(s.whyItMatters)}` : ''}</div>
+      <div style="font-family:${FONT_MONO};font-size:11px;letter-spacing:0.6px;text-transform:uppercase;color:${MUTE}">Source: <a href="${esc(safe(s.link))}" style="color:${INK};font-weight:600;text-decoration:underline">${esc(s.source)} &#8599;</a></div>
+    </td>
+  </tr>
+</table>`);
+    });
+
+    // 5. Who's Hiring (Trade Sheet data ledger box)
     const h = issue.hiring;
-    H.push(`<h2 style="${S.h2}">${esc(h.title)}</h2>`, `<p style="${S.p}">${esc(h.lead)}</p>`, '<ul style="padding-left:20px;margin:0 0 10px">',
-        ...h.rows.map((r) => `<li style="${S.p}"><a style="${S.a}" href="${esc(r.link)}"><b>${esc(r.company)}</b></a>: ${esc(r.text)}</li>`), '</ul>');
-    if (h.categories?.length) H.push(`<p style="${S.small}">Most open roles: ${esc(h.categories.join(' · '))}</p>`);
-    if (h.note) H.push(`<p style="${S.small}"><i>${esc(h.note)}</i></p>`);
-    if (issue.video?.url) H.push(`<h2 style="${S.h2}">New on the channel</h2>`, `<p style="${S.p}"><a style="${S.a}" href="${esc(issue.video.url)}"><b>${esc(issue.video.title)}</b></a>${issue.video.oneLiner ? `: ${esc(issue.video.oneLiner)}` : ''}</p>`);
-    H.push(`<h2 style="${S.h2}">Jobs worth a look</h2>`, '<ul style="padding-left:20px;margin:0 0 10px">',
-        ...issue.jobs.map((j) => `<li style="${S.p}"><a style="${S.a}" href="${esc(safe(j.link))}">${esc(j.title)}</a> at <b>${esc(j.company)}</b> <span style="color:#64748b">(${esc(j.location)})</span>${j.sponsored ? ' <b style="color:#16a34a">Featured</b>' : ''}</li>`), '</ul>',
-        `<p style="${S.p}"><a style="${S.a}" href="${esc(cfg.siteUrl)}"><b>See all ${issue.totalJobs.toLocaleString('en-US')} open roles →</b></a></p>`);
-    if (cfg.postAJobUrl) H.push(`<p style="${S.small}">Hiring? <a style="${S.a}" href="${esc(cfg.postAJobUrl)}">Feature your job here for $${cfg.featuredJobPriceUsd}</a>.</p>`);
-    if (cfg.youtubeSubscribeUrl) H.push(`<p style="${S.small}">Hit Margin is also a YouTube channel about who gets paid when a game or movie hits. <a style="${S.a}" href="${esc(cfg.youtubeSubscribeUrl)}"><b>Subscribe on YouTube</b></a>.</p>`);
-    const masthead = `<p style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#9a6a00;font-weight:700;margin:0 0 18px">Hit Margin Weekly</p>`;
-    return `<div style="max-width:620px;margin:0 auto;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif">${masthead}${H.join('\n')}</div>`;
+    body.push(`
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 12px 0;border:2px solid ${INK};background:#FFFFFF">
+  <tr>
+    <td style="background:${INK};padding:10px 14px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td style="font-family:${FONT_MONO};font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:${SIG}">${esc(nextSec())} &middot; ${esc(h.title)}</td>
+          <td align="right" style="font-family:${FONT_MONO};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#CFC9BB">HIRING INDEX</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:14px 16px 10px 16px;font-family:${FONT_SANS};font-size:14.5px;line-height:1.55;color:${BODY};background:${PAPER_LIGHT};border-bottom:1px solid ${RULE}">${esc(h.lead)}</td>
+  </tr>
+  <tr>
+    <td style="padding:0 16px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        ${h.rows.map((r, i) => {
+            const isUp = /^\+/.test(r.text);
+            const isDown = /^-/.test(r.text);
+            const deltaColor = isUp ? UP : isDown ? DOWN : INK;
+            const rowRule = i === 0 ? '' : `border-top:1px solid ${RULE};`;
+            return `
+        <tr>
+          <td style="${rowRule}padding:10px 8px 10px 0;font-family:${FONT_SANS};font-size:14.5px;font-weight:700;color:${INK}"><a href="${esc(safe(r.link))}" style="color:${INK};text-decoration:none">${esc(r.company)}</a></td>
+          <td align="right" style="${rowRule}padding:10px 0;font-family:${FONT_MONO};font-size:12.5px;font-weight:600;color:${deltaColor}">${esc(r.text)}</td>
+        </tr>`;
+        }).join('')}
+      </table>
+    </td>
+  </tr>
+  ${h.categories?.length ? `
+  <tr>
+    <td style="padding:10px 16px;background:${PAPER};border-top:1px solid ${INK};font-family:${FONT_MONO};font-size:11px;line-height:1.6;color:${INK}"><b>TOP DEPARTMENTS:</b> ${esc(h.categories.join('  /  '))}</td>
+  </tr>` : ''}
+  ${h.note ? `
+  <tr>
+    <td style="padding:8px 16px 12px 16px;background:${PAPER_LIGHT};border-top:1px solid ${RULE};font-family:${FONT_SANS};font-size:12px;line-height:1.45;color:${MUTE};font-style:italic">${esc(h.note)}</td>
+  </tr>` : ''}
+</table>`);
+
+    // 6. New on the channel (dark cinema card)
+    if (issue.video?.url) {
+        body.push(`
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 8px 0;background:${INK};border:2px solid ${INK}">
+  <tr>
+    <td style="padding:18px 18px 20px 18px">
+      <div style="font-family:${FONT_MONO};font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:${SIG};margin:0 0 8px 0">${esc(nextSec())} &middot; NEW ON YOUTUBE</div>
+      <div style="font-family:${FONT_SANS};font-size:19px;font-weight:700;line-height:1.3;color:#FFFFFF;margin:0 0 8px 0"><a href="${esc(safe(issue.video.url))}" style="color:#FFFFFF;text-decoration:none">${esc(issue.video.title)}</a></div>
+      ${issue.video.oneLiner ? `<div style="font-family:${FONT_SANS};font-size:14.5px;line-height:1.55;color:#D5CFC2;margin:0 0 14px 0">${esc(issue.video.oneLiner)}</div>` : '<div style="height:8px;font-size:0;line-height:0">&nbsp;</div>'}
+      <a href="${esc(safe(issue.video.url))}" style="display:inline-block;background:${SIG};color:${INK};font-family:${FONT_MONO};font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:10px 16px;border:2px solid ${SIG}">Watch on YouTube &rarr;</a>
+    </td>
+  </tr>
+</table>`);
+    }
+
+    // 7. Jobs worth a look
+    body.push(secHeader('Jobs worth a look', `${issue.totalJobs.toLocaleString('en-US')} open`));
+    issue.jobs.forEach((j, i) => {
+        const borderTop = i === 0 ? '' : `border-top:1px solid ${RULE};`;
+        const rowBg = j.sponsored ? `background:${PAPER_LIGHT};padding:12px 12px;border:1px solid ${INK};margin-bottom:6px;` : `padding:11px 0;`;
+        body.push(`
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${j.sponsored ? 'margin-bottom:8px;border:1px solid ' + INK + ';background:' + PAPER_LIGHT : borderTop}">
+  <tr>
+    <td style="${j.sponsored ? 'padding:12px 14px' : 'padding:11px 0'}">
+      <div style="font-family:${FONT_SANS};font-size:15.5px;font-weight:700;line-height:1.35;color:${INK};margin:0 0 3px 0">
+        <a href="${esc(safe(j.link))}" style="color:${INK};text-decoration:none">${esc(j.title)}</a>${j.sponsored ? ` <span style="display:inline-block;background:${SIG};color:${INK};border:1px solid ${INK};font-family:${FONT_MONO};font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;padding:1px 6px;vertical-align:middle;margin-left:6px">Featured</span>` : ''}
+      </div>
+      <div style="font-family:${FONT_MONO};font-size:12px;line-height:1.4;color:${MUTE}"><b style="color:${INK}">${esc(j.company)}</b> &middot; ${esc(j.location)}</div>
+    </td>
+    <td width="24" align="right" valign="middle" style="${j.sponsored ? 'padding-right:12px;' : ''}font-family:${FONT_MONO};font-size:14px;font-weight:700;color:${INK}">
+      <a href="${esc(safe(j.link))}" style="color:${INK};text-decoration:none">&rarr;</a>
+    </td>
+  </tr>
+</table>`);
+    });
+
+    // Primary job-board button
+    body.push(`
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0 8px 0">
+  <tr>
+    <td align="left">
+      <a href="${esc(siteUrl)}" style="display:inline-block;background:${SIG};color:${INK};font-family:${FONT_MONO};font-size:12.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:13px 20px;border:2px solid ${INK}">See all ${issue.totalJobs.toLocaleString('en-US')} open roles &rarr;</a>
+    </td>
+  </tr>
+</table>`);
+
+    parts.push(`
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FFFFFF">
+  <tr>
+    <td style="padding:4px 20px 24px 20px">${body.join('\n')}</td>
+  </tr>
+</table>`);
+
+    // 8. Footer strip
+    const footLines = [];
+    if (cfg.postAJobUrl) footLines.push(`Hiring? <a href="${esc(safe(cfg.postAJobUrl))}" style="color:${INK};font-weight:700;text-decoration:underline">Feature your job for $${cfg.featuredJobPriceUsd}</a>.`);
+    if (cfg.youtubeSubscribeUrl) footLines.push(`Prefer video? <a href="${esc(safe(cfg.youtubeSubscribeUrl))}" style="color:${INK};font-weight:700;text-decoration:underline">Subscribe to Hit Margin on YouTube</a>.`);
+    if (footLines.length) {
+        parts.push(`
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${PAPER};border-top:2px solid ${INK}">
+  <tr>
+    <td style="padding:16px 20px;font-family:${FONT_SANS};font-size:13px;line-height:1.65;color:${BODY}">${footLines.join('<br>')}</td>
+  </tr>
+</table>`);
+    }
+
+    return `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${PAPER};padding:16px 8px">
+  <tr>
+    <td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:620px;border:2px solid ${INK};background:#FFFFFF">
+        <tr>
+          <td style="padding:0">${parts.join('\n')}</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>`.trim();
 }

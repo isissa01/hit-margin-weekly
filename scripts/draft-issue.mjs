@@ -1,10 +1,10 @@
 // Draft this week's issue into output/issues/<date>/ (issue.md, email.html, issue.json, REVIEW.md).
-// If KIT_API_KEY is set, also creates the issue as an unscheduled DRAFT in Kit for approval.
-// Usage: node scripts/draft-issue.mjs
+// If KIT_API_KEY is set, creates the broadcast in Kit (auto-scheduled when --send or KIT_AUTO_SEND=true).
+// Usage: node scripts/draft-issue.mjs [--send]
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { ROOT, loadConfig, loadEnv } from '../src/env.mjs';
 import { draftStories, hiringSection, featuredJobs, renderMarkdown, renderEmailHtml, latestVideo } from '../src/issue.mjs';
-import { createKitDraft } from '../src/kit.mjs';
+import { createKitBroadcast } from '../src/kit.mjs';
 import { loadFeatured, applyFeatured } from '../src/featured.mjs';
 
 loadEnv();
@@ -37,7 +37,7 @@ const md = renderMarkdown(issue, cfg);
 const html = renderEmailHtml(issue, cfg);
 writeFileSync(`${dir}/issue.json`, JSON.stringify(issue, null, 2));
 writeFileSync(`${dir}/issue.md`, md);
-writeFileSync(`${dir}/email.html`, `<!doctype html><meta charset="utf-8"><title>${issue.subject}</title><body style="background:#faf7f2;padding:24px"><div style="background:#fff;padding:24px;max-width:660px;margin:auto;border-radius:12px">${html}</div></body>`);
+writeFileSync(`${dir}/email.html`, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${issue.subject}</title><body style="margin:0;padding:0;background:#EFEBE1">${html}</body>`);
 
 const review = [
     `# Review: ${issue.subject}`, '',
@@ -52,12 +52,16 @@ const review = [
 ].join('\n');
 writeFileSync(`${dir}/REVIEW.md`, review);
 
+const autoSend = process.argv.includes('--send') || process.env.KIT_AUTO_SEND === 'true';
 let kit = null;
 if (process.env.KIT_API_KEY) {
-    kit = await createKitDraft({ subject: issue.subject, previewText: issue.previewText, html, description: `Hit Margin Weekly ${date}` });
-    console.error(`Kit draft created (id ${kit.id}). Approve and schedule it in Kit.`);
+    const sendAt = autoSend ? new Date(Date.now() + 5 * 60_000).toISOString() : null;
+    kit = await createKitBroadcast({ subject: issue.subject, previewText: issue.previewText, html, description: `Hit Margin Weekly ${date}`, sendAt });
+    console.error(sendAt
+        ? `Kit broadcast scheduled (id ${kit.id}) to send at ${sendAt}.`
+        : `Kit draft created (id ${kit.id}). Approve and schedule it in Kit.`);
 } else {
-    console.error('KIT_API_KEY not set: skipped creating the Kit draft.');
+    console.error('KIT_API_KEY not set: skipped creating the Kit broadcast.');
 }
 console.error(`\nDraft written to output/issues/${date}/  (${issue.stories.length} stories, ${issue.flags.length} flag(s))`);
 console.error(`Subject: ${issue.subject}`);

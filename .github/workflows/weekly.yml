@@ -10,9 +10,13 @@ on:
   workflow_dispatch:
     inputs:
       draft:
-        description: 'Create the newsletter draft in Kit (untick to only refresh the site)'
+        description: 'Create the newsletter in Kit (untick to only refresh the site)'
         type: boolean
         default: true
+      send:
+        description: 'Auto-send immediately (5 min delay) instead of saving as a draft'
+        type: boolean
+        default: false
 
 # Least privilege: the build job (which handles untrusted job-board data) can only push data commits;
 # only the small deploy job can publish to Pages.
@@ -56,12 +60,13 @@ jobs:
       - name: Build site
         run: node scripts/build-site.mjs
 
-      - name: Draft issue (Kit draft, no send)
+      - name: Draft & send issue in Kit (auto-sends on Tuesdays)
         if: env.WEEKLY == 'true'
         run: node scripts/draft-issue.mjs
         env:
           KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          KIT_AUTO_SEND: ${{ (github.event_name == 'schedule' && github.event.schedule == '0 13 * * 2') || (github.event_name == 'workflow_dispatch' && inputs.send) }}
 
       - name: Upload issue for review
         if: env.WEEKLY == 'true'

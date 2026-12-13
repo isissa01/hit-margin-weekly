@@ -1,10 +1,9 @@
-// Kit (ConvertKit) API v4: create the weekly issue as an unscheduled draft broadcast.
-// Approval stays in Kit: open the draft, review, then schedule or send.
+// Kit (ConvertKit) API v4: create a broadcast — draft (sendAt=null) or scheduled to send automatically.
 import { loadEnv } from './env.mjs';
 
 loadEnv();
 
-export async function createKitDraft({ subject, previewText, html, description }) {
+export async function createKitBroadcast({ subject, previewText, html, description, sendAt = null }) {
     const key = process.env.KIT_API_KEY;
     if (!key) throw new Error('KIT_API_KEY is not set.');
     const res = await fetch('https://api.kit.com/v4/broadcasts', {
@@ -15,12 +14,13 @@ export async function createKitDraft({ subject, previewText, html, description }
             preview_text: previewText,
             description,
             content: html,
-            public: false, // web archive copy is published when you send from Kit, if you choose
-            send_at: null, // null = draft. Nothing is sent without your approval.
-            // No subscriber_filter = all subscribers (Kit default). Verify on the first real draft.
+            public: false,
+            send_at: sendAt, // null = draft; ISO-8601 UTC timestamp = scheduled auto-send
         }),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(`Kit HTTP ${res.status}: ${JSON.stringify(body).slice(0, 300)}`);
     return body.broadcast;
 }
+
+export const createKitDraft = createKitBroadcast;
