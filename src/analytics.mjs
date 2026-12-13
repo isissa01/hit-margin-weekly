@@ -55,7 +55,7 @@ if(/(^|\\s)sponsored(\\s|$)/.test(a.rel)){gtag('event','affiliate_click',{link_u
 var l=a.closest('ol,ul'),p=l&&l.previousElementSibling;while(p&&!/^H[23]$/.test(p.tagName))p=p.previousElementSibling;
 if(p&&/^Where to learn /.test(p.textContent)){var li=a.closest('li');gtag('event','learn_click',{tool:p.textContent.replace(/^Where to learn /,''),link_domain:a.hostname,rank:li?[].indexOf.call(l.children,li)+1:0})}
 },true);
-document.addEventListener('submit',function(e){if(e.target.classList&&e.target.classList.contains('sub'))gtag('event','sign_up',{method:'newsletter',page_section:sec()})},true);
+document.addEventListener('submit',function(e){if(e.target.classList&&e.target.classList.contains('sub'))gtag('event','sign_up',{method:'newsletter',page_section:sec(),form_location:e.target.getAttribute('data-loc')||'page'})},true);
 var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
 var asked=null;try{asked=localStorage.getItem('hm_consent')}catch(e){}
 if(/^Europe\\//.test(tz)&&!asked)document.addEventListener('DOMContentLoaded',function(){

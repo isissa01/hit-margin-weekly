@@ -90,6 +90,7 @@ nav.main a.nl{padding:8px 10px;border-radius:2px}nav.main a.nl i{font-style:norm
 .ledger-stats div:last-child{border-bottom:0}
 .ledger-stats b{font:800 clamp(52px,5.4vw,84px)/.85 var(--disp)}.ledger-stats span{text-align:right}
 .ledger-stats .yel{background:var(--sig)}
+.ledger-stats div.sub-cell{display:block;flex:none;padding:20px 0 18px 32px}.ledger-stats .sub-cell .k{display:block;text-align:left;margin:0 0 8px}.ledger-stats .sub-cell p{margin:0 0 12px;font-size:15px;line-height:1.45}.ledger-stats .sub-cell p.fine{font-size:11px;margin:8px 0 0}
 
 /* sections */
 main{padding:0 0 40px}
@@ -212,7 +213,7 @@ footer .giant{font:900 min(19.5vw,292px)/.78 var(--disp);color:var(--sig);text-t
 .mobile-nav nav.main a.btn{min-height:44px;justify-self:start;margin-top:10px}
 .mobile-nav :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 }
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.hero .lead{padding-right:0;border-right:0;border-bottom:1px solid var(--ink)}.ledger-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ledger-stats div{padding-left:0;padding-right:12px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.hero .lead{padding-right:0;border-right:0;border-bottom:1px solid var(--ink)}.ledger-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ledger-stats div{padding-left:0;padding-right:12px}.ledger-stats div.sub-cell,.ledger-stats div:last-child{grid-column:1/-1}.ledger-stats div.sub-cell{padding:18px 12px 16px}
 .filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--ink)}.filters select:nth-child(3){border-right:1px solid var(--ink)}.filters select:last-child{grid-column:1/-1;border-top:1px solid var(--ink)}
 .facts,.issue{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(2),.issue div:nth-child(2){border-right:0}.facts div:nth-child(-n+2),.issue div:nth-child(-n+2){border-bottom:1px solid var(--ink)}
 .nlhero .wrap{grid-template-columns:minmax(0,1fr)}footer .cols3{grid-template-columns:1fr}.article{padding-right:0}}
@@ -289,9 +290,9 @@ ${ticker}${hero}
 }
 
 // Native Kit form: posts straight to Kit, which redirects to /thanks.html (set in the Kit form settings).
-function subscribeForm(cfg) {
+function subscribeForm(cfg, loc = '') {
     if (!cfg.kitFormId) return '<a class="btn" href="/newsletter.html">Get it free</a>';
-    return `<form class="sub" action="https://app.kit.com/forms/${cfg.kitFormId}/subscriptions" method="post">
+    return `<form class="sub"${loc ? ` data-loc="${esc(loc)}"` : ''} action="https://app.kit.com/forms/${cfg.kitFormId}/subscriptions" method="post">
 <input type="email" name="email_address" placeholder="you@email.com" aria-label="Email address" required autocomplete="email"><button type="submit">Subscribe</button></form>
 <p class="fine">Free · One email a week · Unsubscribe in one click</p>`;
 }
@@ -414,10 +415,10 @@ export function buildSite({ jobs, companies, index, cfg, outDir, articles = [], 
     // ---- Home -------------------------------------------------------------------------
     const hero = `<section class="wrap"><div class="hero"><div class="lead rise"><span class="k">The job board for the business of play · Est. 2026</span>
 <h1>Who's <span class="hl">hiring</span><span class="serif">in games &amp; entertainment</span>this week.</h1>
-<p class="dek">${n(jobs.length)} open roles at ${bySlug.size} studios, publishers, streamers and media companies, pulled straight from their own career pages every day. Nothing reposted, nothing behind a paywall.</p>
+<p class="dek">${n(jobs.length)} open roles at ${bySlug.size} studios, publishers, streamers and media companies, pulled straight from their own career pages every day, ${n(remoteCount)} of them remote-friendly. Nothing reposted, nothing behind a paywall.</p>
 <form class="search" id="hform"><input id="hq" placeholder="Try animator, Riot, producer or remote" aria-label="Search jobs"><button type="submit">Search →</button></form>
 <div class="pop"><span class="k">Popular</span>${['Engineering', 'Art & Animation', 'Game & Product Design', 'Marketing & Community'].filter((c) => categories.includes(c)).map((c) => `<a href="${categoryPath(c)}">${esc(c)}</a>`).join('')}</div></div>
-<div class="ledger-stats rise"><div><span class="k">Open roles</span><b>${n(jobs.length)}</b></div><div><span class="k">Companies tracked</span><b>${bySlug.size}</b></div><div><span class="k">Posted in the last 7 days</span><b>${n(newThisWeek)}</b></div><div class="yel"><span class="k">Remote-friendly</span><b>${n(remoteCount)}</b></div></div></div></section>`;
+<div class="ledger-stats rise"><div class="yel sub-cell"><span class="k">Hit Margin Weekly · Free every Tuesday</span><p>Who got paid, who got cut and who's hiring in games and entertainment. Five minutes, every figure sourced.</p>${subscribeForm(cfg, 'home-hero')}</div><div><span class="k">Open roles</span><b>${n(jobs.length)}</b></div><div><span class="k">Companies tracked</span><b>${bySlug.size}</b></div><div><span class="k">Posted in the last 7 days</span><b>${n(newThisWeek)}</b></div></div></div></section>`;
     const filters = `<div class="filters"><input id="q" placeholder="Filter by title, company or city" aria-label="Filter"><select id="cat" aria-label="Category"><option value="">All departments</option>${categories.map((c) => `<option>${esc(c)}</option>`).join('')}</select>
 <select id="sec" aria-label="Sector"><option value="">All sectors</option><option value="games">Games</option><option value="entertainment">Film, TV &amp; music</option></select>
 <select id="rem" aria-label="Remote"><option value="">Any location</option><option value="1">Remote only</option></select></div>`;
