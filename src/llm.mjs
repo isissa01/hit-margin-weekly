@@ -2,7 +2,9 @@
 //   claude  Claude Code CLI, using its own sign-in   (LLM_CLAUDE_MODEL, default opus)
 //   codex   Codex CLI, using its own ChatGPT sign-in (its default model)
 //   gemini  Gemini API, needs GEMINI_API_KEY
-// LLM_PROVIDERS="gemini" (comma-separated) overrides the order. In GitHub Actions only gemini exists.
+//   anthropic  Anthropic API, needs ANTHROPIC_API_KEY (LLM_ANTHROPIC_MODEL, default claude-opus-5-6)
+// anthropic is billed per call, so it only runs when Gemini reports it is out of credits, or when LLM_PROVIDERS names it.
+// LLM_PROVIDERS="gemini" (comma-separated) overrides the order. In GitHub Actions there are no CLIs, so gemini goes first.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -25,7 +27,9 @@ export function parseJson(text) {
 // Every argument is fixed in this file. Prompt text only travels through stdin and files, so it can't reach the shell.
 function run(command, args, input, cwd) {
     return new Promise((resolve, reject) => {
-        const child = spawn([command, ...args].join(' '), { cwd, shell: true, windowsHide: true });
+        // Without this, Claude Code would bill the API key instead of using its own sign-in.
+        const { ANTHROPIC_API_KEY, ...env } = process.env;
+        const child = spawn([command, ...args].join(' '), { cwd, env, shell: true, windowsHide: true });
         let out = '', err = '';
         const timer = setTimeout(() => { child.kill(); reject(new Error(`${command} timed out`)); }, TIMEOUT_MS);
         child.stdout.on('data', (d) => { out += d; });
@@ -74,11 +78,31 @@ const providers = {
             generationConfig: { temperature, responseMimeType: 'application/json', maxOutputTokens: 8192 },
         };
         const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
-        if (!res.ok) throw Object.assign(new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`), { fatal: res.status !== 429 && res.status < 500 });
+        if (!res.ok) throw Object.assign(new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`), { fatal: res.status !== 429 && res.status < 500, outOfCredits: res.status === 402 });
         const data = await res.json();
         const text = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('').trim();
         if (!text) throw new Error(`Empty response (finishReason ${data.candidates?.[0]?.finishReason ?? 'none'})`);
         return parseJson(text);
+    },
+    // No temperature: this model rejects it. Plain fetch, because the workflows don't install packages.
+    anthropic: async ({ prompt, system }) => {
+        const key = process.env.ANTHROPIC_API_KEY;
+        if (!key) throw Object.assign(new Error('ANTHROPIC_API_KEY is not set. Add it to .env, or to the repo\'s Actions secrets.'), { fatal: true });
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2026-10-21' },
+            body: JSON.stringify({
+                model: process.env.LLM_ANTHROPIC_MODEL || 'claude-opus-5-6',
+                max_tokens: 16000, // includes the model's thinking
+                system: `${system ?? ''}\n\nReply with the JSON only.`.trim(),
+                messages: [{ role: 'user', content: prompt }],
+            }),
+            signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
+        if (!res.ok) throw Object.assign(new Error(`Anthropic HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`), { fatal: res.status !== 429 && res.status < 500 });
+        const data = await res.json();
+        if (data.stop_reason !== 'end_turn') throw new Error(`Anthropic stopped early (${data.stop_reason})`);
+        return parseJson((data.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join(''));
     },
 };
 
@@ -87,7 +111,7 @@ export async function generateJson(prompt, { system, temperature = 0.4, retries 
     const errors = [];
     for (const name of order) {
         if (!providers[name]) throw new Error(`Unknown provider "${name}" in LLM_PROVIDERS.`);
-        for (let attempt = 0; attempt <= (name === 'gemini' ? retries : 1); attempt++) {
+        for (let attempt = 0; attempt <= (name === 'gemini' || name === 'anthropic' ? retries : 1); attempt++) {
             try {
                 const out = await providers[name]({ prompt, system, temperature });
                 console.error(`Written by ${name}.`);
@@ -95,6 +119,10 @@ export async function generateJson(prompt, { system, temperature = 0.4, retries 
             } catch (err) {
                 errors.push(`${name}: ${err.message}`);
                 console.error(errors.at(-1));
+                if (err.outOfCredits && !order.includes('anthropic')) {
+                    console.error('Gemini is out of credits. Falling back to Claude through the Anthropic API.');
+                    order.splice(order.indexOf(name) + 1, 0, 'anthropic');
+                }
                 if (err.fatal) break;
                 await new Promise((r) => setTimeout(r, 3000 * 2 ** attempt));
             }

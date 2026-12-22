@@ -66,6 +66,7 @@ jobs:
         env:
           KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }} # used only when Gemini is out of credits
           KIT_AUTO_SEND: ${{ (github.event_name == 'schedule' && github.event.schedule == '0 13 * * 2') || (github.event_name == 'workflow_dispatch' && inputs.send) }}
 
       - name: Upload issue for review
