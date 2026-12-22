@@ -1,20 +1,20 @@
 {
   "date": "2026-12-22",
   "subject": "Moon Active reportedly cuts 200 jobs in a record year",
-  "previewText": "AppLovin offers $27.50 per share for Criteo, a deal worth around $1.5 billion.",
-  "intro": "Coin Master developer Moon Active is reportedly laying off around 200 people, roughly 10% of its workforce, in a record revenue year. AppLovin has offered around $1.5 billion for Criteo, the ad company that serves around 17,000 performance advertisers.",
+  "previewText": "Elliott is reportedly in talks over a £1.5 billion bid for cinema chain Vue.",
+  "intro": "AppLovin has offered $27.50 per share for Criteo, in a deal worth around $1.5 billion. NC plans to spend $126 million on a 70% stake in the rewards platform Scrambly.",
   "bigNumber": {
-    "storyIndex": 5,
+    "storyIndex": 6,
     "value": "$42.1 billion",
-    "line": "That's what mobile players spent on Google Play and the App Store in the first 11 months of 2026, down from $43.5bn in the same stretch of 2025, according to AppMagic.",
+    "line": "That's what mobile players spent on Google Play and the App Store in the first 11 months of 2026, down from $43.5bn in the same period of 2025, according to AppMagic.",
     "source": "PocketGamer.biz",
     "link": "https://www.pocketgamer.biz/asia-dominates-as-trkiye-breaks-into-mobiles-most-lucrative-new-games-in-2026/"
   },
   "stories": [
     {
-      "storyIndex": 15,
-      "headline": "Moon Active reportedly cuts 200 jobs despite record revenue",
-      "summary": "The Coin Master developer is reportedly laying off around 200 employees. That's roughly 10% of its workforce, in a record year for revenue.",
+      "storyIndex": 14,
+      "headline": "Coin Master's Moon Active reportedly cuts around 200 jobs",
+      "summary": "Moon Active is reportedly laying off around 200 employees, roughly 10% of its workforce. The Coin Master developer is also reported to be having a record revenue year.",
       "whyItMatters": "",
       "source": "GamesIndustry.biz",
       "link": "https://www.gamesindustry.biz/coin-master-developer-moon-active-reportedly-cutting-200-jobs-despite-record-revenue-year",
@@ -22,19 +22,29 @@
       "publishedAt": "2026-12-14T16:26:50.000Z"
     },
     {
-      "storyIndex": 2,
-      "headline": "AppLovin bids $1.5 billion for ad company Criteo",
-      "summary": "AppLovin has offered $27.50 per share for Criteo, which connects brands, retailers and media owners through its own advertising tools. Criteo serves around 17,000 performance advertisers.",
-      "whyItMatters": "Criteo's shareholders would collect the $27.50 per share if the offer goes through.",
+      "storyIndex": 0,
+      "headline": "Cinema chain Vue weighs a £1.5 billion bid",
+      "summary": "Vue is up for sale, and Elliott Advisors is reported to be among those discussing a £1.5 billion ($1.92 billion) bid. The cinema chain's owners appointed Rothschild in May to look into a sale or a stock market flotation.",
+      "whyItMatters": "A sale would pay Vue's current owners, who also asked Rothschild to look at listing the chain.",
+      "source": "Variety",
+      "link": "https://variety.com/2026/film/global/vue-bid-box-office-surges-1236982402/",
+      "sector": "entertainment",
+      "publishedAt": "2026-12-22T11:11:36.000Z"
+    },
+    {
+      "storyIndex": 3,
+      "headline": "AppLovin offers around $1.5 billion for Criteo",
+      "summary": "AppLovin has submitted an offer of $27.50 per share for Criteo, a commerce intelligence platform. Criteo connects brands, retailers and media owners, and serves around 17,000 performance advertisers.",
+      "whyItMatters": "Criteo's shareholders would collect the $27.50 per share if the deal goes through.",
       "source": "PocketGamer.biz",
       "link": "https://www.pocketgamer.biz/applovin-makes-15bn-offer-to-acquire-criteo/",
       "sector": "games",
       "publishedAt": "2026-12-17T10:32:00.000Z"
     },
     {
-      "storyIndex": 13,
+      "storyIndex": 16,
       "headline": "'Dunesday' helps bring $1.1 billion to the global box office",
-      "summary": "Theaters ran 2 a.m. screenings to handle the 'Dunesday' crowds, and $1.1 billion poured into the global box office. TheWrap says it was everything theaters hoped for.",
+      "summary": "Theaters put on 2 a.m. screenings during 'Dunesday', helping $1.1 billion pour into the global box office.",
       "whyItMatters": "",
       "source": "TheWrap",
       "link": "https://www.thewrap.com/commentary-analysis/columns/reel-to-real-dunesday-movie-theaters-analysis/",
@@ -42,34 +52,24 @@
       "publishedAt": "2026-12-22T01:04:14.000Z"
     },
     {
-      "storyIndex": 1,
-      "headline": "NC to pay $126 million for 70% of Scrambly",
-      "summary": "NC's board approved the deal for the European rewards platform on December 17th. NC is buying the stake through VeroPlay, its mobile casual subsidiary, and expects to close in January 2027.",
-      "whyItMatters": "The other 30% of Scrambly sits outside this deal.",
+      "storyIndex": 2,
+      "headline": "NC to buy 70% of Scrambly for $126 million",
+      "summary": "NC's board approved the purchase of a 70% stake in Scrambly, a European rewards platform, on December 17th. The $126 million deal runs through VeroPlay, NC's mobile casual subsidiary, and should close in January 2027.",
+      "whyItMatters": "",
       "source": "PocketGamer.biz",
       "link": "https://www.pocketgamer.biz/nc-to-acquire-scrambly-for-126m-to-expand-mobile-casual-business/",
       "sector": "games",
       "publishedAt": "2026-12-21T12:57:00.000Z"
     },
     {
-      "storyIndex": 21,
+      "storyIndex": 25,
       "headline": "Saudi Arabia's PIF names EA's Andrew Wilson to run Savvy Entertainment",
-      "summary": "The Public Investment Fund has unveiled Savvy Entertainment, the next stage of the Savvy Games Group it set up in 2021, with Electronic Arts chief executive Andrew Wilson as CEO. PIF plans to add EA to a portfolio that includes Scopely and ESL FACEIT Group.",
-      "whyItMatters": "Wilson's new job would put EA, Scopely and ESL FACEIT Group under the same Saudi owner.",
+      "summary": "Saudi Arabia's Public Investment Fund has unveiled Savvy Entertainment, with Electronic Arts chief executive Andrew Wilson as CEO. The new company is the next stage of Savvy Games Group, which PIF set up in 2021.",
+      "whyItMatters": "PIF plans to add EA to a portfolio that already includes Scopely and ESL FACEIT Group.",
       "source": "PocketGamer.biz",
       "link": "https://www.pocketgamer.biz/pif-launches-savvy-entertainment-with-eas-andrew-wilson-as-ceo/",
       "sector": "games",
       "publishedAt": "2026-12-16T13:49:00.000Z"
-    },
-    {
-      "storyIndex": 3,
-      "headline": "Original Splitgate investors save 1047 Games from closure",
-      "summary": "1047 Games says it avoided shutting down after the original Splitgate investors put up new funding. \"We made a lot of mistakes over the years,\" the developer said.",
-      "whyItMatters": "",
-      "source": "GamesIndustry.biz",
-      "link": "https://www.gamesindustry.biz/splitgate-developer-1047-games-avoids-closure-after-securing-funding-from-original-investors",
-      "sector": "games",
-      "publishedAt": "2026-12-16T11:30:40.000Z"
     }
   ],
   "flags": []
