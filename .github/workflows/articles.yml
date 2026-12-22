@@ -48,6 +48,7 @@ jobs:
       - name: Draft article
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }} # used only when Gemini is out of credits
           SKIP_SUBJECTS: ${{ steps.skip.outputs.list }}
           # Inputs go through env vars, never straight into the script, so they can't inject shell commands.
           IN_TYPE: ${{ inputs.type }}
