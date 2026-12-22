@@ -115,11 +115,13 @@ export function hiringSection(index, siteUrl) {
             categories: index.categories.slice(0, 4).map(([k, n]) => `${k}: ${fmt(n)}`),
         };
     }
+    const gapDays = index.comparedTo && index.date ? (Date.parse(index.date) - Date.parse(index.comparedTo)) / 864e5 : 7;
+    const since = gapDays > 8 ? new Date(`${index.comparedTo}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'last week';
     const growing = index.rows.filter((r) => r.net > 0).slice(0, 4);
     const shrinking = [...index.rows].filter((r) => r.net < 0).sort((a, b) => a.net - b.net).slice(0, 3);
     return {
         title: "Who's hiring, who's pulling back",
-        lead: `${fmt(index.totalOpen)} open roles this week across ${index.companiesTracked ?? index.rows.length} companies (${index.totalOpen >= index.prevTotalOpen ? '+' : ''}${fmt(index.totalOpen - index.prevTotalOpen)} vs. last week). ${fmt(index.added)} new postings, ${fmt(index.closed)} taken down.`,
+        lead: `${fmt(index.totalOpen)} open roles this week across ${index.companiesTracked ?? index.rows.length} companies (${index.totalOpen >= index.prevTotalOpen ? '+' : ''}${fmt(index.totalOpen - index.prevTotalOpen)} vs. ${since}). ${fmt(index.added)} new postings, ${fmt(index.closed)} taken down.`,
         rows: [
             ...growing.map((r) => ({ company: r.company, text: `+${r.net} roles (now ${r.open})${r.newTitles[0] ? `, incl. ${r.newTitles[0]}` : ''}`, link: url(siteUrl, companyPath(r.companySlug)) })),
             ...shrinking.map((r) => ({ company: r.company, text: `${r.net} roles (now ${r.open})`, link: url(siteUrl, companyPath(r.companySlug)) })),

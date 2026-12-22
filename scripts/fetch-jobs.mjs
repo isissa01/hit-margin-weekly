@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fetchAllJobs, companySlug } from '../src/ats.mjs';
-import { saveSnapshot, listSnapshots, loadSnapshot, hiringIndex } from '../src/snapshots.mjs';
+import { saveSnapshot, listSnapshots, loadSnapshot, loadHistory, hiringIndex, emptiedFeeds } from '../src/snapshots.mjs';
 import { jobIsOpen } from '../src/seo.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -29,10 +29,19 @@ if (process.argv.includes('--no-index')) {
 
 const snapDir = `${root}/data/snapshots`;
 const before = listSnapshots(snapDir).filter((f) => f < `${today}.json`);
-saveSnapshot(snapDir, today, unique, results.filter((r) => !r.error).map((r) => companySlug(r.company)));
-const prev = before.length ? loadSnapshot(snapDir, before.at(-1)) : null;
+const prevDay = before.length ? loadHistory(snapDir).find((h) => `${h.date}.json` === before.at(-1)) : null;
+const slim = unique.map((j) => ({ c: j.companySlug }));
+const emptied = new Set(emptiedFeeds(slim, prevDay?.jobs));
+if (emptied.size) console.error(`Left out of the index, feed came back empty: ${[...emptied].join(', ')}`);
+const covered = new Set(results.filter((r) => !r.error).map((r) => companySlug(r.company)).filter((s) => !emptied.has(s)));
+saveSnapshot(snapDir, today, unique, [...covered]);
+// Compare only companies read successfully both times, so a failed feed never looks like mass cuts (or hiring, when it returns).
+const prevCovered = prevDay?.coverage ? new Set(prevDay.coverage) : null;
+const inBoth = (j) => covered.has(j.c) && (!prevCovered || prevCovered.has(j.c));
+const prev = prevDay ? prevDay.jobs.filter(inBoth) : null;
 const slugMap = companies.map((c) => ({ slug: companySlug(c), name: c.name }));
-const index = hiringIndex(loadSnapshot(snapDir, `${today}.json`), prev, slugMap);
+const now = loadSnapshot(snapDir, `${today}.json`);
+const index = hiringIndex(prev ? now.filter(inBoth) : now, prev, slugMap);
 index.date = today;
 index.comparedTo = before.at(-1)?.replace('.json', '') ?? null;
 writeFileSync(`${root}/data/hiring-index.json`, JSON.stringify(index, null, 2));

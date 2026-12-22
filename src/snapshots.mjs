@@ -28,6 +28,14 @@ export function loadHistory(dir) {
     });
 }
 
+/** Companies that had plenty of roles and now show none: almost always a broken feed, not a real drop. */
+export function emptiedFeeds(current, prev, min = 10) {
+    const now = new Set(current.map((j) => j.c));
+    const before = new Map();
+    for (const j of prev ?? []) before.set(j.c, (before.get(j.c) ?? 0) + 1);
+    return [...before].filter(([slug, n]) => n >= min && !now.has(slug)).map(([slug]) => slug);
+}
+
 /**
  * Compare two snapshots. Returns per-company open-role counts, new and closed roles,
  * and sector/category totals. `prev` may be null on the first run (baseline).

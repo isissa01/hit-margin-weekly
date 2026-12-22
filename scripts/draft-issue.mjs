@@ -1,7 +1,7 @@
 // Draft this week's issue into output/issues/<date>/ (issue.md, email.html, issue.json, REVIEW.md).
 // If KIT_API_KEY is set, creates the broadcast in Kit (auto-scheduled when --send or KIT_AUTO_SEND=true).
 // Usage: node scripts/draft-issue.mjs [--send]
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { ROOT, loadConfig, loadEnv } from '../src/env.mjs';
 import { draftStories, hiringSection, featuredJobs, renderMarkdown, renderEmailHtml, latestVideo } from '../src/issue.mjs';
 import { createKitBroadcast } from '../src/kit.mjs';
@@ -15,10 +15,15 @@ const jobs = applyFeatured(JSON.parse(readFileSync(`${ROOT}/data/jobs.json`, 'ut
 const index = JSON.parse(readFileSync(`${ROOT}/data/hiring-index.json`, 'utf8'));
 
 console.error(`Drafting from ${news.items.length} stories and ${jobs.length} jobs…`);
-const ai = await draftStories(news.items, { maxStories: cfg.issue.maxStories });
+// Stories written on the PC (scripts/pc-daily.mjs) win if they're from today or yesterday; GitHub's cron can start hours late.
+const storiesPath = `${ROOT}/data/stories.json`;
+const written = existsSync(storiesPath) ? JSON.parse(readFileSync(storiesPath, 'utf8')) : null;
+const fresh = written && Date.parse(date) - Date.parse(written.date) <= 864e5;
+console.error(fresh ? `Using the stories written on ${written.date}.` : 'No fresh stories in the repo, writing them now.');
+const ai = fresh ? written : await draftStories(news.items, { maxStories: cfg.issue.maxStories });
 const issue = {
-    date,
     ...ai,
+    date,
     hiring: hiringSection(index, cfg.siteUrl),
     jobs: featuredJobs(jobs, cfg.issue.featuredJobs, cfg.siteUrl, jobs.filter((j) => j.featured)),
     totalJobs: jobs.length,
@@ -52,7 +57,9 @@ const review = [
 ].join('\n');
 writeFileSync(`${dir}/REVIEW.md`, review);
 
-const autoSend = process.argv.includes('--send') || process.env.KIT_AUTO_SEND === 'true';
+const wantSend = process.argv.includes('--send') || process.env.KIT_AUTO_SEND === 'true';
+const autoSend = wantSend && !issue.flags.length;
+if (wantSend && !autoSend) console.error('Not sending by itself: the issue has flags to check. Saving a draft in Kit.');
 let kit = null;
 if (process.env.KIT_API_KEY) {
     const sendAt = autoSend ? new Date(Date.now() + 5 * 60_000).toISOString() : null;

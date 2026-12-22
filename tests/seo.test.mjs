@@ -1,3 +1,4 @@
+import { emptiedFeeds } from '../src/snapshots.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
@@ -97,4 +98,9 @@ test('the build drops expired jobs from the filesystem and sitemap and links the
     assert.match(read('sitemap.xml'), /monthly-hiring-report\.html<\/loc><lastmod>2026-12-05/);
     assert.match(read('hiring-index.html'), /href="\/monthly-hiring-report\.html"/);
     assert.doesNotMatch(read(jobPath(current)), /"validThrough"/);
+});
+
+test('a feed that comes back empty is not reported as job cuts', () => {
+    const prev = [...Array(12)].map((_, i) => ({ id: `s${i}`, c: 'spotify' })).concat([{ id: 'x', c: 'small' }]);
+    assert.deepEqual(emptiedFeeds([{ id: 'r', c: 'roku' }], prev), ['spotify']);
 });
