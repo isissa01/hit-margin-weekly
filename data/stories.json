@@ -1,20 +1,20 @@
 {
   "date": "2026-12-22",
   "subject": "Moon Active reportedly cuts 200 jobs in a record year",
-  "previewText": "AppLovin offers $27.50 a share for Criteo, a deal worth around $1.5 billion.",
-  "intro": "Coin Master developer Moon Active is reportedly laying off around 200 people, roughly 10% of its workforce, in a record revenue year. Over in theaters, 2 a.m. 'Dunesday' screenings helped bring $1.1 billion into the global box office.",
+  "previewText": "AppLovin offers $27.50 per share for Criteo, a deal worth around $1.5 billion.",
+  "intro": "Coin Master developer Moon Active is reportedly laying off around 200 people, roughly 10% of its workforce, in a record revenue year. AppLovin has offered around $1.5 billion for Criteo, the ad company that serves around 17,000 performance advertisers.",
   "bigNumber": {
-    "storyIndex": 18,
-    "value": "55%",
-    "line": "Three weeks after launch, Grand Theft Auto 6 still took 55% of its players' total gaming time, leaving every rival title to split the rest.",
-    "source": "GamesIndustry.biz",
-    "link": "https://www.gamesindustry.biz/gta-6-still-accounts-for-55-of-players-gaming-time-three-weeks-after-launch-according-to-new-data"
+    "storyIndex": 5,
+    "value": "$42.1 billion",
+    "line": "That's what mobile players spent on Google Play and the App Store in the first 11 months of 2026, down from $43.5bn in the same stretch of 2025, according to AppMagic.",
+    "source": "PocketGamer.biz",
+    "link": "https://www.pocketgamer.biz/asia-dominates-as-trkiye-breaks-into-mobiles-most-lucrative-new-games-in-2026/"
   },
   "stories": [
     {
-      "storyIndex": 13,
+      "storyIndex": 15,
       "headline": "Moon Active reportedly cuts 200 jobs despite record revenue",
-      "summary": "The Coin Master developer is reportedly laying off around 200 employees. That's roughly 10% of its workforce, and it comes in a record revenue year.",
+      "summary": "The Coin Master developer is reportedly laying off around 200 employees. That's roughly 10% of its workforce, in a record year for revenue.",
       "whyItMatters": "",
       "source": "GamesIndustry.biz",
       "link": "https://www.gamesindustry.biz/coin-master-developer-moon-active-reportedly-cutting-200-jobs-despite-record-revenue-year",
@@ -23,18 +23,18 @@
     },
     {
       "storyIndex": 2,
-      "headline": "AppLovin bids around $1.5 billion for Criteo",
-      "summary": "AppLovin has offered $27.50 per share for Criteo, a commerce intelligence platform that connects brands, retailers and media owners through its own advertising tools.",
-      "whyItMatters": "If the deal closes, AppLovin gets a business that serves around 17,000 performance advertisers.",
+      "headline": "AppLovin bids $1.5 billion for ad company Criteo",
+      "summary": "AppLovin has offered $27.50 per share for Criteo, which connects brands, retailers and media owners through its own advertising tools. Criteo serves around 17,000 performance advertisers.",
+      "whyItMatters": "Criteo's shareholders would collect the $27.50 per share if the offer goes through.",
       "source": "PocketGamer.biz",
       "link": "https://www.pocketgamer.biz/applovin-makes-15bn-offer-to-acquire-criteo/",
       "sector": "games",
       "publishedAt": "2026-12-17T10:32:00.000Z"
     },
     {
-      "storyIndex": 15,
+      "storyIndex": 13,
       "headline": "'Dunesday' helps bring $1.1 billion to the global box office",
-      "summary": "Theaters ran 2 a.m. screenings to handle 'Dunesday', and $1.1 billion poured into the global box office. TheWrap says it was everything theaters hoped for.",
+      "summary": "Theaters ran 2 a.m. screenings to handle the 'Dunesday' crowds, and $1.1 billion poured into the global box office. TheWrap says it was everything theaters hoped for.",
       "whyItMatters": "",
       "source": "TheWrap",
       "link": "https://www.thewrap.com/commentary-analysis/columns/reel-to-real-dunesday-movie-theaters-analysis/",
@@ -42,34 +42,34 @@
       "publishedAt": "2026-12-22T01:04:14.000Z"
     },
     {
-      "storyIndex": 5,
-      "headline": "Mobile game spending slips 3% to $42.1 billion",
-      "summary": "Players spent $42.1 billion on Google Play and the App Store in the first 11 months of 2026, according to AppMagic. The same stretch of 2025 brought in $43.5bn.",
-      "whyItMatters": "Those totals cover just the two big stores, so money players pay developers directly doesn't show up in the drop.",
-      "source": "PocketGamer.biz",
-      "link": "https://www.pocketgamer.biz/asia-dominates-as-trkiye-breaks-into-mobiles-most-lucrative-new-games-in-2026/",
-      "sector": "games",
-      "publishedAt": "2026-12-21T15:48:00.000Z"
-    },
-    {
       "storyIndex": 1,
       "headline": "NC to pay $126 million for 70% of Scrambly",
-      "summary": "NC is buying a 70% stake in the European rewards platform through VeroPlay, the subsidiary that runs its mobile casual business. The board approved the deal on December 17th, and it's expected to close in January 2027.",
-      "whyItMatters": "",
+      "summary": "NC's board approved the deal for the European rewards platform on December 17th. NC is buying the stake through VeroPlay, its mobile casual subsidiary, and expects to close in January 2027.",
+      "whyItMatters": "The other 30% of Scrambly sits outside this deal.",
       "source": "PocketGamer.biz",
       "link": "https://www.pocketgamer.biz/nc-to-acquire-scrambly-for-126m-to-expand-mobile-casual-business/",
       "sector": "games",
       "publishedAt": "2026-12-21T12:57:00.000Z"
     },
     {
-      "storyIndex": 24,
+      "storyIndex": 21,
       "headline": "Saudi Arabia's PIF names EA's Andrew Wilson to run Savvy Entertainment",
-      "summary": "The Public Investment Fund has unveiled Savvy Entertainment, the next stage of the Savvy Games Group it set up in 2021. Electronic Arts chief executive Andrew Wilson is its CEO.",
-      "whyItMatters": "PIF plans to add EA to a portfolio that already holds Scopely and ESL FACEIT Group.",
+      "summary": "The Public Investment Fund has unveiled Savvy Entertainment, the next stage of the Savvy Games Group it set up in 2021, with Electronic Arts chief executive Andrew Wilson as CEO. PIF plans to add EA to a portfolio that includes Scopely and ESL FACEIT Group.",
+      "whyItMatters": "Wilson's new job would put EA, Scopely and ESL FACEIT Group under the same Saudi owner.",
       "source": "PocketGamer.biz",
       "link": "https://www.pocketgamer.biz/pif-launches-savvy-entertainment-with-eas-andrew-wilson-as-ceo/",
       "sector": "games",
       "publishedAt": "2026-12-16T13:49:00.000Z"
+    },
+    {
+      "storyIndex": 3,
+      "headline": "Original Splitgate investors save 1047 Games from closure",
+      "summary": "1047 Games says it avoided shutting down after the original Splitgate investors put up new funding. \"We made a lot of mistakes over the years,\" the developer said.",
+      "whyItMatters": "",
+      "source": "GamesIndustry.biz",
+      "link": "https://www.gamesindustry.biz/splitgate-developer-1047-games-avoids-closure-after-securing-funding-from-original-investors",
+      "sector": "games",
+      "publishedAt": "2026-12-16T11:30:40.000Z"
     }
   ],
   "flags": []
