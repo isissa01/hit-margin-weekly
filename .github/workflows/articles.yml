@@ -3,8 +3,7 @@ name: Daily article draft
 # Drafts one data article a day and opens a pull request. Nothing is published until the PR is merged;
 # merging pushes to main, which triggers the site deploy in weekly.yml.
 on:
-  schedule:
-    - cron: '0 11 * * *' # 11:00 UTC (6-7 AM ET)
+  # The daily run is on the PC (scripts/pc-daily.mjs), where Claude is signed in. This is for manual runs with Gemini.
   workflow_dispatch:
     inputs:
       type:
