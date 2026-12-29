@@ -1,178 +1,232 @@
 {
   "baseline": false,
-  "totalOpen": 2260,
+  "totalOpen": 2176,
   "companiesTracked": 48,
-  "prevTotalOpen": 2360,
-  "added": 433,
-  "closed": 533,
+  "prevTotalOpen": 2260,
+  "added": 46,
+  "closed": 130,
   "rows": [
     {
-      "companySlug": "roku",
-      "open": 92,
-      "prevOpen": 84,
-      "added": 16,
-      "closed": 8,
+      "companySlug": "discord",
+      "open": 26,
+      "prevOpen": 24,
+      "added": 3,
+      "closed": 1,
       "newTitles": [
-        "Account Executive",
-        "Account Executive",
-        "Account Executive",
-        "Account Manager",
-        "Account Manager"
+        "Account Executive (Restaurants, CPG & Retail)",
+        "IT Ops Engineer, Networking",
+        "Senior IT Ops Engineer, Endpoints"
       ],
-      "company": "Roku",
-      "net": 8
+      "company": "Discord",
+      "net": 2
+    },
+    {
+      "companySlug": "scopely",
+      "open": 159,
+      "prevOpen": 158,
+      "added": 5,
+      "closed": 4,
+      "newTitles": [
+        "Art Director - Pikmin Bloom | アートディレクター",
+        "Principal Environment Artist - Unannounced Project",
+        "Senior Manager of Game Economy - Yahtzee! With Buddies",
+        "Senior Manager, Product Marketing - Royal Lounge Casino",
+        "Senior Manager, Product Marketing - Royal Lounge Casino"
+      ],
+      "company": "Scopely",
+      "net": 1
+    },
+    {
+      "companySlug": "2k",
+      "open": 68,
+      "prevOpen": 67,
+      "added": 1,
+      "closed": 0,
+      "newTitles": [
+        "Senior Materials Artist"
+      ],
+      "company": "2K",
+      "net": 1
+    },
+    {
+      "companySlug": "riot-games",
+      "open": 189,
+      "prevOpen": 189,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Riot Games",
+      "net": 0
+    },
+    {
+      "companySlug": "sony-interactive-entertainment",
+      "open": 169,
+      "prevOpen": 169,
+      "added": 2,
+      "closed": 2,
+      "newTitles": [
+        "Senior Network Systems Engineer - Network Automation & DevOps",
+        "Senior Software Eng"
+      ],
+      "company": "Sony Interactive Entertainment",
+      "net": 0
+    },
+    {
+      "companySlug": "epic-games",
+      "open": 105,
+      "prevOpen": 105,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Epic Games",
+      "net": 0
     },
     {
       "companySlug": "crunchyroll",
       "open": 85,
-      "prevOpen": 78,
-      "added": 18,
-      "closed": 11,
+      "prevOpen": 85,
+      "added": 1,
+      "closed": 1,
       "newTitles": [
-        "Creative Executive",
-        "Director, Business Affairs",
-        "Director, Process Transformation",
-        "Director, Theatrical Marketing - Europe",
-        "Finance Process Architect"
+        "Senior Software Engineer"
       ],
       "company": "Crunchyroll",
-      "net": 7
+      "net": 0
+    },
+    {
+      "companySlug": "twitch",
+      "open": 46,
+      "prevOpen": 46,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Twitch",
+      "net": 0
+    },
+    {
+      "companySlug": "larian-studios",
+      "open": 45,
+      "prevOpen": 45,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Larian Studios",
+      "net": 0
     },
     {
       "companySlug": "take-two-interactive",
       "open": 41,
-      "prevOpen": 35,
-      "added": 13,
-      "closed": 7,
-      "newTitles": [
-        "Associate Director & Counsel (IP Enforcement)",
-        "Cloud Platform Architect",
-        "Employee Relations Specialist",
-        "Engineering Manager - Cloud Infrastructure",
-        "FinOps Cloud Engineer II"
-      ],
-      "company": "Take-Two Interactive",
-      "net": 6
-    },
-    {
-      "companySlug": "tubi",
-      "open": 26,
-      "prevOpen": 20,
-      "added": 7,
-      "closed": 1,
-      "newTitles": [
-        "Computer and Information Systems Manager",
-        "Computer and Information Systems Manager",
-        "Digital Producer (Temporary)",
-        "Executive Business Partner, Tech",
-        "Senior Automation Engineer"
-      ],
-      "company": "Tubi",
-      "net": 6
-    },
-    {
-      "companySlug": "kabam",
-      "open": 27,
-      "prevOpen": 23,
-      "added": 6,
-      "closed": 2,
-      "newTitles": [
-        "Concepteur·trice d'économie principal·e - Contractuel",
-        "Designer UX/UI - Contractuel",
-        "Senior Director, Strategic Initiatives (CEO Office)",
-        "Senior Economy Designer - Contractor",
-        "Senior QA Analyst (Temp Full-Time)"
-      ],
-      "company": "Kabam",
-      "net": 4
-    },
-    {
-      "companySlug": "ubisoft",
-      "open": 237,
-      "prevOpen": 234,
-      "added": 74,
-      "closed": 71,
-      "newTitles": [
-        "Game Security Programmer [Ubisoft Anti-Cheat] (F/M/NB)",
-        "Game Security Programmer [Ubisoft Anti-Cheat] (f/m/d)",
-        "Development Tester",
-        "Testeur.euse de développement",
-        "Juriste Droit Boursier (F/H/NB)"
-      ],
-      "company": "Ubisoft",
-      "net": 3
-    },
-    {
-      "companySlug": "keywords-studios",
-      "open": 31,
-      "prevOpen": 29,
-      "added": 2,
+      "prevOpen": 41,
+      "added": 0,
       "closed": 0,
-      "newTitles": [
-        "Art Director",
-        "Account Manager - Japan"
-      ],
-      "company": "Keywords Studios",
-      "net": 2
-    },
-    {
-      "companySlug": "supercell",
-      "open": 30,
-      "prevOpen": 28,
-      "added": 8,
-      "closed": 6,
-      "newTitles": [
-        "Senior Animator, Unannounced Game",
-        "Senior Narrative Designer, Unannounced Game",
-        "Technical Director, Clash Royale",
-        "Character Concept Artist, Unannounced Game",
-        "Senior Machine Learning Engineer"
-      ],
-      "company": "Supercell",
-      "net": 2
-    },
-    {
-      "companySlug": "vox-media",
-      "open": 22,
-      "prevOpen": 21,
-      "added": 3,
-      "closed": 2,
-      "newTitles": [
-        "Account Manager",
-        "Director of Production, Brand Studio",
-        "Staff Editor, Intelligencer"
-      ],
-      "company": "Vox Media",
-      "net": 1
-    },
-    {
-      "companySlug": "substack",
-      "open": 22,
-      "prevOpen": 21,
-      "added": 4,
-      "closed": 3,
-      "newTitles": [
-        "Partnerships Manager, France",
-        "Partnerships Manager AUNZ",
-        "Partnerships Manager, Spain",
-        "Product Designer"
-      ],
-      "company": "Substack",
-      "net": 1
+      "newTitles": [],
+      "company": "Take-Two Interactive",
+      "net": 0
     },
     {
       "companySlug": "thatgamecompany",
       "open": 39,
       "prevOpen": 39,
-      "added": 4,
-      "closed": 4,
-      "newTitles": [
-        "Senior Data Analyst",
-        "HRBP-APAC",
-        "Player Trust & Safety Specialist",
-        "Corporate Development Intern"
-      ],
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
       "company": "thatgamecompany",
+      "net": 0
+    },
+    {
+      "companySlug": "seatgeek",
+      "open": 34,
+      "prevOpen": 34,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "SeatGeek",
+      "net": 0
+    },
+    {
+      "companySlug": "supercell",
+      "open": 30,
+      "prevOpen": 30,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Supercell",
+      "net": 0
+    },
+    {
+      "companySlug": "tubi",
+      "open": 26,
+      "prevOpen": 26,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Tubi",
+      "net": 0
+    },
+    {
+      "companySlug": "vox-media",
+      "open": 22,
+      "prevOpen": 22,
+      "added": 1,
+      "closed": 1,
+      "newTitles": [
+        "Equipment & Studio Technician, Production Technology"
+      ],
+      "company": "Vox Media",
+      "net": 0
+    },
+    {
+      "companySlug": "substack",
+      "open": 22,
+      "prevOpen": 22,
+      "added": 1,
+      "closed": 1,
+      "newTitles": [
+        "Recruiter"
+      ],
+      "company": "Substack",
+      "net": 0
+    },
+    {
+      "companySlug": "jam-city",
+      "open": 8,
+      "prevOpen": 8,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Jam City",
+      "net": 0
+    },
+    {
+      "companySlug": "people-can-fly",
+      "open": 8,
+      "prevOpen": 8,
+      "added": 1,
+      "closed": 1,
+      "newTitles": [
+        "Junior HR Specialist"
+      ],
+      "company": "People Can Fly",
+      "net": 0
+    },
+    {
+      "companySlug": "crystal-dynamics",
+      "open": 5,
+      "prevOpen": 5,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Crystal Dynamics",
+      "net": 0
+    },
+    {
+      "companySlug": "fubo",
+      "open": 5,
+      "prevOpen": 5,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Fubo",
       "net": 0
     },
     {
@@ -199,13 +253,50 @@
       "companySlug": "gardens",
       "open": 3,
       "prevOpen": 3,
-      "added": 2,
-      "closed": 2,
-      "newTitles": [
-        "Character Art Lead",
-        "Animation Lead"
-      ],
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
       "company": "Gardens",
+      "net": 0
+    },
+    {
+      "companySlug": "turtle-rock-studios",
+      "open": 2,
+      "prevOpen": 2,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Turtle Rock Studios",
+      "net": 0
+    },
+    {
+      "companySlug": "digital-extremes",
+      "open": 2,
+      "prevOpen": 2,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Digital Extremes",
+      "net": 0
+    },
+    {
+      "companySlug": "fandom",
+      "open": 2,
+      "prevOpen": 2,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Fandom",
+      "net": 0
+    },
+    {
+      "companySlug": "dude-perfect",
+      "open": 2,
+      "prevOpen": 2,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Dude Perfect",
       "net": 0
     },
     {
@@ -216,6 +307,16 @@
       "closed": 0,
       "newTitles": [],
       "company": "Bungie",
+      "net": 0
+    },
+    {
+      "companySlug": "naughty-dog",
+      "open": 1,
+      "prevOpen": 1,
+      "added": 0,
+      "closed": 0,
+      "newTitles": [],
+      "company": "Naughty Dog",
       "net": 0
     },
     {
@@ -239,429 +340,210 @@
       "net": 0
     },
     {
-      "companySlug": "xsolla",
-      "open": 181,
-      "prevOpen": 182,
-      "added": 13,
-      "closed": 14,
-      "newTitles": [
-        "Experiential Marketing Event Manager",
-        "Financial specialist",
-        "Financial Specialist",
-        "Gift Card Expansion Lead, APAC",
-        "Gift Card Expansion Lead, LatAm"
-      ],
-      "company": "Xsolla",
-      "net": -1
-    },
-    {
       "companySlug": "hasbro",
-      "open": 88,
-      "prevOpen": 89,
-      "added": 14,
-      "closed": 15,
+      "open": 87,
+      "prevOpen": 88,
+      "added": 1,
+      "closed": 2,
       "newTitles": [
-        "Analyst, Data Governance - Process & Supply Chain",
-        "Assoc Client Services Analyst",
-        "Associate Manager, Global Events (Contingent/Contract)",
-        "Director, Digital Transformation and Network Operations",
-        "Electrical Engineer"
+        "Contracts Administrator"
       ],
       "company": "Hasbro",
       "net": -1
     },
     {
-      "companySlug": "nintendo-of-america",
-      "open": 61,
-      "prevOpen": 62,
-      "added": 10,
-      "closed": 11,
-      "newTitles": [
-        "Ambassador - Nintendo REDMOND",
-        "Assoc Engineer (NTD)",
-        "CONTRACT - Sr Engineer, ML (NTD)",
-        "CONTRACT - Sr Tester (NTD)",
-        "CONTRACT - Support Content Writer"
-      ],
-      "company": "Nintendo of America",
-      "net": -1
-    },
-    {
       "companySlug": "cd-projekt-red",
-      "open": 56,
-      "prevOpen": 57,
-      "added": 55,
-      "closed": 56,
-      "newTitles": [
-        "Senior Narrative Designer",
-        "Senior Tech QA Analyst - Audio",
-        "Build Engineer, DevOps",
-        "Senior Gameplay Programmer (Camera)",
-        "Expert Gameplay Programmer - AI"
-      ],
+      "open": 55,
+      "prevOpen": 56,
+      "added": 0,
+      "closed": 1,
+      "newTitles": [],
       "company": "CD PROJEKT RED",
       "net": -1
     },
     {
-      "companySlug": "people-can-fly",
-      "open": 8,
-      "prevOpen": 9,
-      "added": 4,
-      "closed": 5,
-      "newTitles": [
-        "Animateur technique senior / Senior Technical Animator",
-        "Senior Animator with gameplay focus",
-        "HR Specialist (Global HR Operations)",
-        "Payroll Specialist"
-      ],
-      "company": "People Can Fly",
-      "net": -1
-    },
-    {
-      "companySlug": "crystal-dynamics",
-      "open": 5,
-      "prevOpen": 6,
-      "added": 4,
-      "closed": 5,
-      "newTitles": [
-        "Development QA II",
-        "Lead Combat Designer",
-        "Lead Narrative Designer",
-        "Production Intern [Summer 2027]"
-      ],
-      "company": "Crystal Dynamics",
-      "net": -1
-    },
-    {
-      "companySlug": "fubo",
-      "open": 5,
-      "prevOpen": 6,
+      "companySlug": "patreon",
+      "open": 10,
+      "prevOpen": 11,
       "added": 0,
       "closed": 1,
       "newTitles": [],
-      "company": "Fubo",
+      "company": "Patreon",
       "net": -1
-    },
-    {
-      "companySlug": "turtle-rock-studios",
-      "open": 2,
-      "prevOpen": 3,
-      "added": 0,
-      "closed": 1,
-      "newTitles": [],
-      "company": "Turtle Rock Studios",
-      "net": -1
-    },
-    {
-      "companySlug": "dude-perfect",
-      "open": 2,
-      "prevOpen": 3,
-      "added": 0,
-      "closed": 1,
-      "newTitles": [],
-      "company": "Dude Perfect",
-      "net": -1
-    },
-    {
-      "companySlug": "insomniac-games",
-      "open": 0,
-      "prevOpen": 1,
-      "added": 0,
-      "closed": 1,
-      "newTitles": [],
-      "company": "Insomniac Games",
-      "net": -1
-    },
-    {
-      "companySlug": "avalanche-studios",
-      "open": 0,
-      "prevOpen": 1,
-      "added": 0,
-      "closed": 1,
-      "newTitles": [],
-      "company": "Avalanche Studios",
-      "net": -1
-    },
-    {
-      "companySlug": "roblox",
-      "open": 257,
-      "prevOpen": 259,
-      "added": 41,
-      "closed": 43,
-      "newTitles": [
-        "[2027] Analytics Data Product Intern",
-        "[2027] Data Scientist - PhD Early Career - Economy",
-        "[2027] Engine Software Engineer, Early Career",
-        "[2027] Frontend Software Engineer, Early Career",
-        "[2027] Machine Learning Engineer, Early Career"
-      ],
-      "company": "Roblox",
-      "net": -2
-    },
-    {
-      "companySlug": "larian-studios",
-      "open": 45,
-      "prevOpen": 47,
-      "added": 0,
-      "closed": 2,
-      "newTitles": [],
-      "company": "Larian Studios",
-      "net": -2
-    },
-    {
-      "companySlug": "seatgeek",
-      "open": 34,
-      "prevOpen": 36,
-      "added": 3,
-      "closed": 5,
-      "newTitles": [
-        "Senior Product Manager",
-        "Senior Product Manager",
-        "UX Design - New Grad"
-      ],
-      "company": "SeatGeek",
-      "net": -2
     },
     {
       "companySlug": "a24",
-      "open": 7,
-      "prevOpen": 9,
+      "open": 6,
+      "prevOpen": 7,
       "added": 0,
-      "closed": 2,
+      "closed": 1,
       "newTitles": [],
       "company": "A24",
+      "net": -1
+    },
+    {
+      "companySlug": "nintendo-of-america",
+      "open": 59,
+      "prevOpen": 61,
+      "added": 1,
+      "closed": 3,
+      "newTitles": [
+        "Sr Manager, Gaming Platforms & Services"
+      ],
+      "company": "Nintendo of America",
       "net": -2
     },
     {
-      "companySlug": "digital-extremes",
-      "open": 2,
-      "prevOpen": 5,
+      "companySlug": "kabam",
+      "open": 25,
+      "prevOpen": 27,
       "added": 0,
-      "closed": 3,
+      "closed": 2,
       "newTitles": [],
-      "company": "Digital Extremes",
+      "company": "Kabam",
+      "net": -2
+    },
+    {
+      "companySlug": "ubisoft",
+      "open": 234,
+      "prevOpen": 237,
+      "added": 9,
+      "closed": 12,
+      "newTitles": [
+        "Associate Director Quality",
+        "Senior Data Scientist",
+        "VFX Artist",
+        "Consolideur.se (H/F/NB) - Carentoir (Bretagne)",
+        "Artiste effets spéciaux"
+      ],
+      "company": "Ubisoft",
       "net": -3
     },
     {
-      "companySlug": "jam-city",
-      "open": 8,
-      "prevOpen": 12,
-      "added": 2,
-      "closed": 6,
+      "companySlug": "roku",
+      "open": 89,
+      "prevOpen": 92,
+      "added": 1,
+      "closed": 4,
       "newTitles": [
-        "HRIS Generalist",
-        "Senior Product Manager"
+        "Director, Software Engineering, Advertiser Experiences and Business Applications"
       ],
-      "company": "Jam City",
+      "company": "Roku",
+      "net": -3
+    },
+    {
+      "companySlug": "roblox",
+      "open": 253,
+      "prevOpen": 257,
+      "added": 3,
+      "closed": 7,
+      "newTitles": [
+        "Moderation Escalation Specialist",
+        "Senior Product Support Specialist",
+        "Senior Software Engineer, Data Infrastructure"
+      ],
+      "company": "Roblox",
       "net": -4
     },
     {
-      "companySlug": "fandom",
-      "open": 2,
-      "prevOpen": 7,
-      "added": 0,
-      "closed": 5,
-      "newTitles": [],
-      "company": "Fandom",
+      "companySlug": "xsolla",
+      "open": 176,
+      "prevOpen": 181,
+      "added": 6,
+      "closed": 11,
+      "newTitles": [
+        "Application Security Engineer (Mid-level / Senior)",
+        "Detection Engineer (Mid-level / Senior)",
+        "DevSecOps Engineer (Mid-level / Senior)",
+        "Incident and Security Operations Lead",
+        "Program Manager, Shop Builder"
+      ],
+      "company": "Xsolla",
       "net": -5
     },
     {
-      "companySlug": "riot-games",
-      "open": 189,
-      "prevOpen": 195,
-      "added": 35,
-      "closed": 41,
-      "newTitles": [
-        "Concept Artist - Unpublished R&D Product",
-        "Consumer Products Creative Developer (Contract)",
-        "Director of Production - Film/TV Animation",
-        "Esports Product Manager III - VCT Americas",
-        "HR Business Partner"
-      ],
-      "company": "Riot Games",
-      "net": -6
-    },
-    {
-      "companySlug": "scopely",
-      "open": 158,
-      "prevOpen": 164,
-      "added": 27,
-      "closed": 33,
-      "newTitles": [
-        "Accessibility Program Lead - (F2P Mobile, Live Ops & Events)",
-        "Accessibility Program Lead (F2P Mobile, Live Ops & Events)",
-        "D2C Payments Lead",
-        "D2C Payments Lead",
-        "Director, Corporate Operations - India"
-      ],
-      "company": "Scopely",
-      "net": -6
-    },
-    {
-      "companySlug": "twitch",
-      "open": 46,
-      "prevOpen": 53,
-      "added": 6,
-      "closed": 13,
-      "newTitles": [
-        "Senior Corporate Accountant",
-        "Senior Corporate Accountant",
-        "Senior Corporate Accountant",
-        "Senior Corporate Accountant",
-        "Software Engineer I, Creator Monetization"
-      ],
-      "company": "Twitch",
-      "net": -7
-    },
-    {
-      "companySlug": "discord",
-      "open": 24,
+      "companySlug": "keywords-studios",
+      "open": 22,
       "prevOpen": 31,
-      "added": 3,
-      "closed": 10,
+      "added": 10,
+      "closed": 19,
       "newTitles": [
-        "Director, Business Development - Platform Partnerships",
-        "QA Automation Engineer, Oracle ERP",
-        "Senior Manager, Critical Harms Programs"
+        "Technical Artist",
+        "エフェクトアーティスト (VFX)",
+        "3D 背景アーティスト",
+        "3D キャラクターアーティスト",
+        "テクニカルアーティスト"
       ],
-      "company": "Discord",
-      "net": -7
-    },
-    {
-      "companySlug": "patreon",
-      "open": 11,
-      "prevOpen": 18,
-      "added": 0,
-      "closed": 7,
-      "newTitles": [],
-      "company": "Patreon",
-      "net": -7
-    },
-    {
-      "companySlug": "epic-games",
-      "open": 105,
-      "prevOpen": 113,
-      "added": 17,
-      "closed": 25,
-      "newTitles": [
-        "Art Director",
-        "Art Director",
-        "Développeur back-end sénior, plateforme de serveurs dédiés",
-        "Lead Character Artist",
-        "Lead Character Artist"
-      ],
-      "company": "Epic Games",
-      "net": -8
-    },
-    {
-      "companySlug": "krafton",
-      "open": 60,
-      "prevOpen": 69,
-      "added": 0,
-      "closed": 9,
-      "newTitles": [],
-      "company": "Krafton",
+      "company": "Keywords Studios",
       "net": -9
     },
     {
-      "companySlug": "naughty-dog",
-      "open": 1,
-      "prevOpen": 11,
+      "companySlug": "krafton",
+      "open": 4,
+      "prevOpen": 60,
       "added": 0,
-      "closed": 10,
+      "closed": 56,
       "newTitles": [],
-      "company": "Naughty Dog",
-      "net": -10
-    },
-    {
-      "companySlug": "2k",
-      "open": 67,
-      "prevOpen": 82,
-      "added": 22,
-      "closed": 37,
-      "newTitles": [
-        "Associate Manager, Brand Marketing – 2K Sports",
-        "Associate Manager, Integrated Marketing, NBA 2K",
-        "Director of Creative Production, NBA",
-        "Expert Environment Concept Artist",
-        "Global Integrated Marketing Manager, NBA 2K"
-      ],
-      "company": "2K",
-      "net": -15
-    },
-    {
-      "companySlug": "sony-interactive-entertainment",
-      "open": 169,
-      "prevOpen": 203,
-      "added": 20,
-      "closed": 54,
-      "newTitles": [
-        "Director, Marketing Sourcing",
-        "Director, Product Innovation",
-        "Front End Software Engineer II (Contract)",
-        "Level Designer",
-        "Paid Media Programs"
-      ],
-      "company": "Sony Interactive Entertainment",
-      "net": -34
+      "company": "Krafton",
+      "net": -56
     }
   ],
   "categories": [
     [
       "Engineering",
-      836
+      823
     ],
     [
       "Art & Animation",
-      191
+      189
     ],
     [
       "Marketing & Community",
-      163
+      157
     ],
     [
       "Business, Sales & Partnerships",
-      150
+      146
     ],
     [
       "Data & Analytics",
-      133
+      120
     ],
     [
       "Game & Product Design",
-      122
+      117
     ],
     [
       "People & Operations",
-      118
+      109
     ],
     [
       "Other",
-      101
+      94
     ],
     [
       "Product Management",
-      93
+      90
     ],
     [
       "Production & Project Management",
-      87
+      85
     ],
     [
       "Finance & Legal",
-      87
+      79
     ],
     [
       "Internships & Early Career",
-      65
+      61
     ],
     [
       "QA & Testing",
-      41
+      39
     ],
     [
       "Customer & Player Support",
-      29
+      24
     ],
     [
       "Writing & Narrative",
@@ -669,13 +551,13 @@
     ],
     [
       "Localization",
-      13
+      12
     ],
     [
       "Audio",
       10
     ]
   ],
-  "date": "2026-12-22",
-  "comparedTo": "2026-12-08"
+  "date": "2026-12-29",
+  "comparedTo": "2026-12-22"
 }
